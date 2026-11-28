@@ -260,6 +260,181 @@
 		renderEbitda( mes );
 	}
 
+	// ─── As contas em gráfico (cascata) ─────────────────────────────────────
+	// Como na Work (visao_financeira.cascata_grafico): começa nas vendas, cada
+	// custo desce, os rendimentos sobem, os totais (margem, EBITDA, lucro)
+	// assentam no zero. O mês ou o acumulado do ano. Tocar numa barra mostra
+	// por baixo de que é feita — não muda de mês.
+
+	var elCascata = document.getElementById( 'cp-vf-cascata' );
+	var modoCascata = 'valor';
+	var barraCascata = null;
+	var CORES_CASCATA = { vendas: '#2A5C8A', rendimento: '#8FAECB', custo: '#D9A15B', subtotal: '#1F2A24', negativo: '#B14B3D' };
+
+	function passoEixo( amplitude ) {
+		if ( amplitude <= 0 ) return 1;
+		var bruto = amplitude / 5, base = Math.pow( 10, Math.floor( Math.log10( bruto ) ) );
+		var fs = [ 1, 2, 2.5, 5, 10 ];
+		for ( var i = 0; i < fs.length; i++ ) if ( fs[ i ] * base >= bruto ) return fs[ i ] * base;
+		return 10 * base;
+	}
+	function eurosCurto( v ) {
+		return ( v < 0 ? '−' : '' ) + new Intl.NumberFormat( 'pt-PT', { maximumFractionDigits: 0, useGrouping: 'always' } ).format( Math.abs( v ) ) + ' €';
+	}
+	function geometriaCascata( contas, campo ) {
+		var corrida = 0, seg = [];
+		contas.forEach( function ( b ) {
+			var v = b[ campo ] || 0;
+			if ( b.tipo === 'rendimento' ) { seg.push( [ corrida, corrida + v ] ); corrida += v; }
+			else if ( b.tipo === 'custo' ) { seg.push( [ corrida, corrida - v ] ); corrida -= v; }
+			else { seg.push( [ 0, v ] ); corrida = v; }
+		} );
+		var lo = Math.min.apply( null, [ 0 ].concat( seg.map( function ( x ) { return Math.min( x[0], x[1] ); } ) ) );
+		var hi = Math.max.apply( null, [ 0 ].concat( seg.map( function ( x ) { return Math.max( x[0], x[1] ); } ) ) );
+		var passo = passoEixo( hi - lo );
+		lo = Math.floor( lo / passo ) * passo;
+		hi = Math.ceil( hi / passo ) * passo;
+		var amp = ( hi - lo ) || 1;
+		function pct( x ) { return ( x - lo ) / amp * 100; }
+		var vendas = null;
+		contas.forEach( function ( b ) { if ( b.tipo === 'vendas' && vendas === null ) vendas = b[ campo ]; } );
+		var barras = contas.map( function ( b, i ) {
+			var v = b[ campo ] || 0, a = seg[ i ][0], z = seg[ i ][1];
+			var cor = b.tipo === 'subtotal' && v < -0.5 ? CORES_CASCATA.negativo : ( CORES_CASCATA[ b.tipo ] || CORES_CASCATA.subtotal );
+			return {
+				conta: b, cor: cor, base: pct( Math.min( a, z ) ), altura: Math.max( pct( Math.max( a, z ) ) - pct( Math.min( a, z ) ), 0.6 ),
+				nivel: pct( z ), rotulo: Math.round( Math.abs( v ) ) >= 1 ? eurosCurto( b.tipo === 'custo' ? -v : v ) : '—',
+				pctVendas: vendas && b.tipo !== 'vendas' && Math.round( Math.abs( v ) ) >= 1 ? Math.abs( v ) / vendas * 100 : null,
+			};
+		} );
+		var marcas = [];
+		for ( var x = lo; x <= hi + passo / 1000; x += passo ) marcas.push( { pct: pct( x ), rotulo: Math.abs( x ) < 1e-9 ? '0 €' : eurosCurto( x ), zero: Math.abs( x ) < 1e-9 } );
+		return { barras: barras, marcas: marcas };
+	}
+
+	function renderCascata( mes ) {
+		limpar( elCascata );
+		var contas = mes.contas || [];
+		if ( ! contas.length ) return;
+		var p = partesMes( mes.mes );
+		var modos = el( 'div', 'ac-vf-vista ac-vf-cx-modo' );
+		[ [ 'valor', NOMES_MES[ p.mes - 1 ].replace( /^./, function ( c ) { return c.toUpperCase(); } ) ], [ 'acumulado', 'Janeiro a ' + NOMES_MES[ p.mes - 1 ] ] ].forEach( function ( m ) {
+			var b = el( 'button', '', m[1] );
+			b.type = 'button';
+			b.setAttribute( 'aria-pressed', modoCascata === m[0] ? 'true' : 'false' );
+			b.addEventListener( 'click', function () { modoCascata = m[0]; renderCascata( mes ); } );
+			modos.appendChild( b );
+		} );
+		elCascata.appendChild( modos );
+
+		var g = geometriaCascata( contas, modoCascata );
+		var graf = el( 'div', 'ac-vf-cx' );
+		var eixo = el( 'div', 'ac-vf-cx-eixo' );
+		var area = el( 'div', 'ac-vf-cx-area' );
+		g.marcas.forEach( function ( t ) {
+			var r = el( 'span', '', t.rotulo ); r.style.bottom = ( t.pct * 0.86 ) + '%'; eixo.appendChild( r );
+			var l = el( 'div', 'ac-vf-cx-grade' + ( t.zero ? ' is-zero' : '' ) ); l.style.bottom = ( t.pct * 0.86 ) + '%'; area.appendChild( l );
+		} );
+		var detalhe = el( 'div', 'ac-vf-cx-detalhe' );
+		g.barras.forEach( function ( b, i ) {
+			var col = el( 'button', 'ac-vf-cx-col' + ( barraCascata === b.conta.id ? ' is-sel' : '' ) );
+			col.type = 'button';
+			col.title = b.conta.nome + ': ' + b.rotulo;
+			var rot = el( 'span', 'ac-vf-cx-rot' + ( b.cor === CORES_CASCATA.negativo ? ' is-negativo' : '' ), b.rotulo );
+			rot.style.bottom = 'calc(' + ( ( b.base + b.altura ) * 0.86 ) + '% + 4px)';
+			var barra = el( 'span', 'ac-vf-cx-barra' );
+			barra.style.bottom = ( b.base * 0.86 ) + '%';
+			barra.style.height = ( b.altura * 0.86 ) + '%';
+			barra.style.background = b.cor;
+			col.appendChild( rot );
+			col.appendChild( barra );
+			if ( i < g.barras.length - 1 ) { var liga = el( 'span', 'ac-vf-cx-liga' ); liga.style.bottom = ( b.nivel * 0.86 ) + '%'; col.appendChild( liga ); }
+			col.addEventListener( 'click', function () { barraCascata = b.conta.id; renderCascata( mes ); } );
+			area.appendChild( col );
+		} );
+		graf.appendChild( eixo );
+		graf.appendChild( area );
+		var nomes = el( 'div', 'ac-vf-cx-nomes' );
+		g.barras.forEach( function ( b ) {
+			var n = el( 'span', b.conta.tipo === 'custo' ? '' : 'is-forte' );
+			n.textContent = b.conta.nome;
+			if ( b.pctVendas !== null ) n.appendChild( el( 'small', '', fmtPct( b.pctVendas ) + ' das vendas' ) );
+			nomes.appendChild( n );
+		} );
+		var rolo = el( 'div', 'ac-vf-cx-rolo' );
+		var dentro = el( 'div', 'ac-vf-cx-dentro' );
+		dentro.appendChild( graf );
+		dentro.appendChild( nomes );
+		rolo.appendChild( dentro );
+		elCascata.appendChild( rolo );
+
+		// Detalhe da barra escolhida: o valor e de que é feita.
+		var sel = g.barras.filter( function ( b ) { return b.conta.id === barraCascata; } )[0];
+		if ( sel ) {
+			var c = sel.conta, v = c[ modoCascata ];
+			detalhe.appendChild( el( 'strong', '', '' ) ).textContent = ( c.titulo || c.nome ) + ': ' + valorConta( c, v ) + ( sel.pctVendas !== null ? ' · ' + fmtPct( sel.pctVendas ) + ' das vendas' : '' );
+			if ( c.explicacao ) detalhe.appendChild( el( 'div', 'ac-vf-cx-exp' ) ).textContent = c.explicacao;
+			if ( modoCascata === 'valor' && c.composicao && c.composicao.length > 1 ) {
+				var base = c.composicao.reduce( function ( s, it ) { return s + Math.abs( it.valor || 0 ); }, 0 ) || 1;
+				c.composicao.slice().sort( function ( a, b2 ) { return Math.abs( b2.valor || 0 ) - Math.abs( a.valor || 0 ); } ).forEach( function ( it ) {
+					var linha = el( 'div', 'ac-vf-cx-parcela' );
+					linha.appendChild( el( 'span', '' ) ).textContent = it.nome;
+					linha.appendChild( el( 'span', 'num' ) ).textContent = fmtEuro( it.valor || 0 ) + ' · ' + Math.round( Math.abs( it.valor || 0 ) / base * 100 ) + '%';
+					detalhe.appendChild( linha );
+				} );
+			}
+		} else {
+			detalhe.appendChild( el( 'div', 'ac-vf-cx-exp', 'Toque numa barra para ver o valor e de que é feita.' ) );
+		}
+		elCascata.appendChild( detalhe );
+	}
+
+	// Tabela ou gráfico — a escolha fica neste browser.
+	var vistaContas = 'tabela';
+	try { vistaContas = localStorage.getItem( 'cp-vf-contas-vista' ) || 'tabela'; } catch ( e ) {}
+	function mostrarVistaContas() {
+		elContas.hidden = vistaContas !== 'tabela';
+		elCascata.hidden = vistaContas !== 'grafico';
+		root.querySelectorAll( '[data-vf-vista]' ).forEach( function ( b ) { b.setAttribute( 'aria-pressed', b.getAttribute( 'data-vf-vista' ) === vistaContas ? 'true' : 'false' ); } );
+	}
+	root.querySelectorAll( '[data-vf-vista]' ).forEach( function ( b ) {
+		b.addEventListener( 'click', function () {
+			vistaContas = b.getAttribute( 'data-vf-vista' );
+			try { localStorage.setItem( 'cp-vf-contas-vista', vistaContas ); } catch ( e ) {}
+			mostrarVistaContas();
+		} );
+	} );
+
+	// ─── Valores ao tocar num gráfico (Work 2026-11-28) ───────────────────────
+	// Tocar numa barra ou num ponto mostra os valores desse mês por baixo do
+	// gráfico; mudar de mês é um atalho à parte ("Ver este mês").
+	function caixaValor( elGraf ) {
+		var c = elGraf.nextElementSibling;
+		if ( ! c || ! c.classList.contains( 'ac-vf-valor' ) ) {
+			c = el( 'div', 'ac-vf-valor' );
+			elGraf.parentNode.insertBefore( c, elGraf.nextSibling );
+		}
+		return c;
+	}
+	function mostrarValor( elGraf, alvo, texto, chaveMes ) {
+		elGraf.querySelectorAll( '.is-sel' ).forEach( function ( x ) { x.classList.remove( 'is-sel' ); } );
+		alvo.classList.add( 'is-sel' );
+		var c = caixaValor( elGraf );
+		limpar( c );
+		c.appendChild( document.createTextNode( texto ) );
+		var idx = chaveMes ? meses.findIndex( function ( x ) { return x.mes === chaveMes; } ) : -1;
+		if ( idx > -1 && idx !== indiceAtual ) {
+			var a = el( 'button', 'ac-vf-valor-ir', 'Ver este mês' );
+			a.type = 'button';
+			a.addEventListener( 'click', function () { irParaMes( idx ); } );
+			c.appendChild( a );
+		}
+	}
+	function nomeMesAno( chave ) {
+		var q = partesMes( chave );
+		return NOMES_MES[ q.mes - 1 ].replace( /^./, function ( c ) { return c.toUpperCase(); } ) + ' ' + q.ano;
+	}
+
 	function renderEbitda( mes ) {
 		limpar( elEbitda );
 		var e = mes.ebitda;
@@ -338,6 +513,7 @@
 	// Tocar num mês deste ano com dados vai para esse mês.
 	function desenharBarrasAno( elGraf, pontos, mes ) {
 		limpar( elGraf );
+		limpar( caixaValor( elGraf ) );
 		var anoAtual = partesMes( mes.mes ).ano;
 		var porMesAno = {};
 		pontos.forEach( function ( p ) { porMesAno[ p.mes ] = p.valor; } );
@@ -355,14 +531,14 @@
 			linhaZero( par, esc );
 			par.appendChild( barAnt );
 			par.appendChild( barAtual );
-			if ( vAtual !== undefined ) {
-				( function ( chave ) {
-					par.addEventListener( 'click', function () {
-						var idx = meses.findIndex( function ( x ) { return x.mes === chave; } );
-						if ( idx > -1 ) irParaMes( idx );
-					} );
-				} )( anoAtual + '-' + mm );
-				par.style.cursor = 'pointer';
+			if ( vAtual !== undefined || vAnt !== undefined ) {
+				( function ( chave, va, vp, m, alvo ) {
+					var texto = NOMES_MES[ m - 1 ].replace( /^./, function ( c ) { return c.toUpperCase(); } ) + ' ' + anoAtual + ': ' + ( va === undefined ? 'sem dados' : fmtEuro( va ) )
+						+ ' · ' + NOMES_MES[ m - 1 ] + ' ' + ( anoAtual - 1 ) + ': ' + ( vp === undefined ? 'sem dados' : fmtEuro( vp ) )
+						+ ( va !== undefined && vp ? ' · ' + ( va >= vp ? '+' : '−' ) + fmtPct( Math.abs( ( va - vp ) / vp * 100 ) ) : '' );
+					alvo.addEventListener( 'click', function () { mostrarValor( elGraf, alvo, texto, va !== undefined ? chave : null ); } );
+				} )( anoAtual + '-' + mm, vAtual, vAnt, m, col );
+				col.style.cursor = 'pointer';
 			}
 			col.appendChild( par );
 			col.appendChild( el( 'span', 'ac-vf-vendas-mes-label', ABREV_MES[ m - 1 ] ) );
@@ -442,6 +618,7 @@
 
 	function desenharLinha( alvo, pontos, cor ) {
 		limpar( alvo );
+		limpar( caixaValor( alvo ) );
 		if ( pontos.length < 2 ) return;
 		var w = 600, h = 120, pad = 8;
 		var vals = pontos.map( function ( p ) { return p.valor; } );
@@ -457,6 +634,18 @@
 			+ '<polyline fill="none" stroke="' + cor + '" stroke-width="2.5" vector-effect="non-scaling-stroke" points="' + coords.map( function ( c ) { return c.join( ',' ); } ).join( ' ' ) + '"></polyline>'
 			+ '<circle cx="' + ult[0] + '" cy="' + ult[1] + '" r="4" fill="var(--ac-gold)"></circle>'
 			+ '</svg>';
+		alvo.style.position = 'relative';
+		coords.forEach( function ( c, i ) {
+			var ponto = el( 'button', 'ac-vf-ponto' );
+			ponto.type = 'button';
+			ponto.style.left = ( c[0] / w * 100 ) + '%';
+			ponto.style.top = ( c[1] / h * 100 ) + '%';
+			var p = pontos[ i ], ant = i > 0 ? pontos[ i - 1 ].valor : null;
+			var texto = nomeMesAno( p.mes ) + ': ' + fmtEuro( p.valor ) + ( ant !== null ? ' · ' + ( p.valor >= ant ? '+' : '−' ) + fmtEuro( Math.abs( p.valor - ant ) ) + ' que no mês anterior' : '' );
+			ponto.setAttribute( 'aria-label', nomeMesAno( p.mes ) );
+			ponto.addEventListener( 'click', function () { mostrarValor( alvo, ponto, texto, p.mes ); } );
+			alvo.appendChild( ponto );
+		} );
 	}
 
 	function renderTesouraria( mes ) {
@@ -512,14 +701,25 @@
 
 	function renderEstado( mes ) {
 		var estado = mes.estado || {};
-		document.getElementById( 'cp-vf-estado-total' ).textContent = fmtEuro( estado.total );
+		// Um imposto pode estar a favor da empresa (ex: pagamentos por conta de
+		// IRC já feitos, IVA a recuperar): vem negativo e desconta no total.
+		var totalEstado = estado.total || 0;
+		document.getElementById( 'cp-vf-estado-total' ).textContent = fmtEuro( Math.abs( totalEstado ) );
+		var badgeEstado = document.getElementById( 'cp-vf-estado-badge' );
+		if ( badgeEstado ) {
+			badgeEstado.className = 'ac-badge ' + ( totalEstado < -0.005 ? 'ac-badge-green' : 'ac-badge-amber' );
+			badgeEstado.textContent = totalEstado < -0.005 ? 'A favor da empresa' : 'A pagar em breve';
+		}
 		// Por tipo de imposto (Work 2026-11-28): IVA, Segurança Social, IRS retido…
 		var tiposEl = document.getElementById( 'cp-vf-estado-tipos' );
 		limpar( tiposEl );
 		( estado.por_tipo || [] ).forEach( function ( t ) {
 			var linha = el( 'div', 'ac-vf-estado-tipo' );
-			linha.appendChild( el( 'span', '' ) ).textContent = t.nome;
-			linha.appendChild( el( 'strong', '' ) ).textContent = fmtEuro( t.valor );
+			if ( t.valor < 0 ) linha.classList.add( 'is-favor' );
+			var nomeT = linha.appendChild( el( 'span', '' ) );
+			nomeT.textContent = t.nome;
+			if ( t.valor < 0 ) nomeT.appendChild( el( 'small', '', ' a favor' ) );
+			linha.appendChild( el( 'strong', '' ) ).textContent = ( t.valor < 0 ? '−' : '' ) + fmtEuro( Math.abs( t.valor ) );
 			tiposEl.appendChild( linha );
 		} );
 
@@ -583,6 +783,8 @@
 		document.getElementById( 'cp-vf-d-pendentes-val' ).textContent = pendentes + ( pendentes === 1 ? ' item' : ' itens' );
 
 		renderContas( mes );
+		renderCascata( mes );
+		mostrarVistaContas();
 		renderVendas( mes );
 		// Num mês previsto o dinheiro, as compras, a tesouraria e o Estado não se
 		// preveem: os blocos estão escondidos ([data-vf-so-real]).

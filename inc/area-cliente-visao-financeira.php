@@ -203,11 +203,17 @@ function cp_ac_vista_visao_financeira() {
 		<div class="ac-vf-secao-head">
 			<h2 style="font-size:18px"><?php esc_html_e( 'As contas do mês', 'contabilidade-pro' ); ?></h2>
 			<?php cp_ac_info( __( 'A Demonstração de Resultados, de cima para baixo: começa nas vendas, tira cada custo e mostra o que fica (margem, EBITDA e lucro). O mês escolhido, o acumulado do ano e o mesmo período do ano passado.', 'contabilidade-pro' ) ); ?>
+			<!-- Tabela ou gráfico em cascata (Work 2026-11-28); a escolha fica neste browser. -->
+			<div class="ac-vf-vista" role="group" aria-label="<?php esc_attr_e( 'Ver as contas em', 'contabilidade-pro' ); ?>">
+				<button type="button" data-vf-vista="tabela" aria-pressed="true"><?php esc_html_e( 'Tabela', 'contabilidade-pro' ); ?></button>
+				<button type="button" data-vf-vista="grafico" aria-pressed="false"><?php esc_html_e( 'Gráfico', 'contabilidade-pro' ); ?></button>
+			</div>
 		</div>
 		<!-- Tabela das contas e, ao lado, o EBITDA (empilham em ecrãs estreitos). -->
 		<div class="ac-vf-contas-grid">
 			<div class="ac-card" style="padding:10px 14px 16px">
 				<div id="cp-vf-contas"></div>
+				<div id="cp-vf-cascata" hidden></div>
 			</div>
 			<div class="ac-card" id="cp-vf-ebitda" style="padding:22px"></div>
 		</div>
@@ -218,7 +224,7 @@ function cp_ac_vista_visao_financeira() {
 			<div class="ac-card" style="padding:22px">
 				<div class="ac-vf-card-head">
 					<div class="ac-stat-label"><?php esc_html_e( 'Vendas por mês', 'contabilidade-pro' ); ?></div>
-					<?php cp_ac_info( __( 'Cada par de barras é um mês: a escura é este ano, a clara é o ano passado. Toque numa barra para ver esse mês.', 'contabilidade-pro' ) ); ?>
+					<?php cp_ac_info( __( 'Cada par de barras é um mês: a escura é este ano, a clara é o ano passado. Toque numa barra para ver os valores desse mês.', 'contabilidade-pro' ) ); ?>
 				</div>
 				<div style="display:flex;align-items:baseline;gap:10px;margin-top:4px;flex-wrap:wrap">
 					<div class="ac-vf-destaque-val" id="cp-vf-vendas-total" style="font-size:28px"></div>
@@ -290,7 +296,7 @@ function cp_ac_vista_visao_financeira() {
 			<div class="ac-card" style="padding:22px">
 				<div style="display:flex;align-items:center;justify-content:space-between">
 					<div class="ac-stat-label"><?php esc_html_e( 'Devido ao Estado', 'contabilidade-pro' ); ?></div>
-					<span class="ac-badge ac-badge-amber"><?php esc_html_e( 'A pagar em breve', 'contabilidade-pro' ); ?></span>
+					<span id="cp-vf-estado-badge" class="ac-badge ac-badge-amber"><?php esc_html_e( 'A pagar em breve', 'contabilidade-pro' ); ?></span>
 				</div>
 				<div class="ac-vf-destaque-val" id="cp-vf-estado-total"></div>
 				<div id="cp-vf-estado-tipos" class="ac-vf-estado-tipos"></div>

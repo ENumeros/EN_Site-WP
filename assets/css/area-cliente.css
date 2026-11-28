@@ -434,6 +434,44 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 
 .ac-vf-linha-grafico svg{display:block;width:100%;height:auto}
 
+/* As contas: Tabela | Gráfico, e a cascata (Work 2026-11-28) */
+.ac-vf-secao-head .ac-vf-vista{margin-left:auto}
+.ac-vf-vista{display:inline-flex;border:1px solid var(--ac-line);border-radius:999px;padding:2px;gap:2px}
+.ac-vf-vista button{border:0;background:none;color:var(--ac-muted);font:inherit;font-size:12.5px;padding:4px 12px;border-radius:999px;cursor:pointer}
+.ac-vf-vista button[aria-pressed="true"]{background:var(--ac-navy);color:#fff;font-weight:600}
+.ac-vf-cx-modo{margin:6px 0 12px}
+.ac-vf-cx-rolo{overflow-x:auto}
+.ac-vf-cx-dentro{min-width:520px}
+.ac-vf-cx{display:grid;grid-template-columns:64px 1fr}
+.ac-vf-cx-eixo{position:relative;height:280px}
+.ac-vf-cx-eixo span{position:absolute;right:8px;transform:translateY(50%);font-size:11px;color:var(--ac-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ac-vf-cx-area{position:relative;height:280px;display:flex;gap:8px}
+.ac-vf-cx-grade{position:absolute;left:0;right:0;border-top:1px solid var(--ac-hairline);pointer-events:none}
+.ac-vf-cx-grade.is-zero{border-top:1.5px solid var(--ac-muted)}
+.ac-vf-cx-col{position:relative;flex:1 1 0;min-width:0;height:100%;border:0;padding:0;background:transparent;cursor:pointer;border-radius:6px 6px 0 0}
+.ac-vf-cx-col:hover,.ac-vf-cx-col.is-sel{background:var(--ac-bg)}
+.ac-vf-cx-barra{position:absolute;left:18%;right:18%;border-radius:3px}
+.ac-vf-cx-rot{position:absolute;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ac-text)}
+.ac-vf-cx-rot.is-negativo{color:var(--ac-badge-red-fg)}
+.ac-vf-cx-liga{position:absolute;left:82%;width:calc(36% + 8px);border-top:1px dashed var(--ac-muted);opacity:.7;pointer-events:none}
+.ac-vf-cx-nomes{display:flex;gap:8px;padding:8px 0 0 64px}
+.ac-vf-cx-nomes span{flex:1 1 0;min-width:0;text-align:center;font-size:11.5px;line-height:1.3}
+.ac-vf-cx-nomes span.is-forte{font-weight:600}
+.ac-vf-cx-nomes small{display:block;color:var(--ac-muted);font-size:10.5px;font-weight:400}
+.ac-vf-cx-detalhe{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--ac-bg);font-size:13.5px}
+.ac-vf-cx-exp{font-size:12.5px;color:var(--ac-muted);margin-top:4px}
+.ac-vf-cx-parcela{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:13px}
+.ac-vf-cx-parcela .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Tocar num gráfico mostra os valores (Work 2026-11-28) */
+.ac-vf-valor{min-height:20px;margin-top:10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.ac-vf-valor:empty::before{content:"Toque num mês para ver os valores.";color:var(--ac-muted)}
+.ac-vf-valor-ir{border:0;background:none;padding:0;margin-left:10px;color:var(--ac-blue);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
+.ac-vf-vendas-mes.is-sel{background:var(--ac-bg);border-radius:6px}
+.ac-vf-ponto{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:0;padding:0;border-radius:50%;background:transparent;cursor:pointer}
+.ac-vf-ponto::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--ac-muted);opacity:.35}
+.ac-vf-ponto:hover::after,.ac-vf-ponto.is-sel::after{inset:4px;background:var(--ac-gold);opacity:1}
+.ac-vf-estado-tipo.is-favor{color:var(--ac-badge-green-fg)}
+.ac-vf-estado-tipo small{font-size:11px}
 /* Devido ao Estado por tipo de imposto (2026-11-28) */
 .ac-vf-estado-tipos{margin-top:10px;border-top:1px solid var(--ac-line)}
 .ac-vf-estado-tipos:empty{display:none}

@@ -293,9 +293,8 @@ function cp_ac_vista_visao_financeira() {
 					<span class="ac-badge ac-badge-amber"><?php esc_html_e( 'A pagar em breve', 'contabilidade-pro' ); ?></span>
 				</div>
 				<div class="ac-vf-destaque-val" id="cp-vf-estado-total"></div>
+				<div id="cp-vf-estado-tipos" class="ac-vf-estado-tipos"></div>
 				<div style="font-size:12.5px;color:var(--ac-muted);margin-top:4px"><?php esc_html_e( 'Valores já devidos no fim do mês e ainda não pagos: IVA, IRS retido nos salários e Segurança Social.', 'contabilidade-pro' ); ?></div>
-				<div style="font-size:11px;font-weight:600;color:var(--ac-muted);text-transform:uppercase;letter-spacing:.04em;margin-top:16px"><?php esc_html_e( 'Prazos do mês seguinte', 'contabilidade-pro' ); ?></div>
-				<div id="cp-vf-prazos" style="margin-top:8px"></div>
 			</div>
 			<div class="ac-card" style="padding:22px">
 				<div class="ac-stat-label"><?php esc_html_e( 'A sua equipa', 'contabilidade-pro' ); ?></div>
@@ -366,11 +365,7 @@ function cp_ac_vf_payload_exemplo( $cenario ) {
 		],
 		'estado' => [
 			'total' => 9636.0,
-			'prazos' => [
-				[ 'data' => '2026-11-10', 'titulo' => 'Declaração de remunerações (Segurança Social e Finanças)', 'valor' => null, 'nota' => 'Entrega — tratamos nós' ],
-				[ 'data' => '2026-11-20', 'titulo' => 'Pagamento da Segurança Social e do IRS retido', 'valor' => 2722.0, 'nota' => null ],
-				[ 'data' => '2026-11-25', 'titulo' => 'Pagamento do IVA de setembro', 'valor' => 3215.0, 'nota' => null ],
-			],
+			'por_tipo' => [ [ 'tipo' => '243', 'nome' => 'IVA', 'valor' => 5700.0 ], [ 'tipo' => '245', 'nome' => 'Segurança Social', 'valor' => 2722.0 ], [ 'tipo' => '242', 'nome' => 'IRS e outras retenções na fonte', 'valor' => 1214.0 ] ],
 		],
 		'equipa'        => [ 'pessoas' => 5, 'custo_mes' => 7232.0 ],
 		'autonomia_pct' => 41.0,

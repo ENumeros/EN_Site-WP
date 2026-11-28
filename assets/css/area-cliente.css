@@ -434,6 +434,11 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 
 .ac-vf-linha-grafico svg{display:block;width:100%;height:auto}
 
+/* Devido ao Estado por tipo de imposto (2026-11-28) */
+.ac-vf-estado-tipos{margin-top:10px;border-top:1px solid var(--ac-line)}
+.ac-vf-estado-tipos:empty{display:none}
+.ac-vf-estado-tipo{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--ac-line);font-size:13.5px}
+.ac-vf-estado-tipo strong{font-variant-numeric:tabular-nums}
 .ac-vf-autonomia-barra{position:relative;height:8px;border-radius:999px;background:var(--ac-line);margin:10px 0 4px;overflow:visible}
 .ac-vf-autonomia-fill{position:absolute;inset:0;border-radius:999px;background:var(--ac-navy);width:0}
 .ac-vf-autonomia-marca{position:absolute;top:-4px;bottom:-4px;left:30%;width:2px;background:var(--ac-muted)}
@@ -445,12 +450,6 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-vf-detalhe-nota{font-size:12px;color:var(--ac-muted);margin-top:-5px}
 .ac-vf-detalhe-nota.is-destaque{color:var(--ac-badge-amber-fg)}
 
-.ac-vf-prazo{display:flex;align-items:center;gap:12px;padding:8px 0}
-.ac-vf-prazo-data{flex:none;width:46px;height:46px;border-radius:10px;background:var(--ac-bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ac-vf-prazo-data .dia{font-family:'Fraunces',serif;font-size:16px;line-height:1}
-.ac-vf-prazo-data .mes{font-size:9px;text-transform:uppercase;color:var(--ac-muted)}
-.ac-vf-prazo-titulo{font-size:13px;font-weight:600}
-.ac-vf-prazo-valor{font-size:12px;color:var(--ac-muted)}
 
 /* Modal (ex.: enviar documento) */
 .ac-modal-backdrop{position:fixed;inset:0;background:rgba(15,22,32,.5);z-index:49}

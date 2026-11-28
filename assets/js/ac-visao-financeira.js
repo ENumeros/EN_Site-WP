@@ -513,15 +513,14 @@
 	function renderEstado( mes ) {
 		var estado = mes.estado || {};
 		document.getElementById( 'cp-vf-estado-total' ).textContent = fmtEuro( estado.total );
-		var prazosEl = document.getElementById( 'cp-vf-prazos' );
-		limpar( prazosEl );
-		( estado.prazos || [] ).forEach( function ( prazo ) {
-			var p = prazo.data.split( '-' );
-			var linha = el( 'div', 'ac-vf-prazo' );
-			linha.innerHTML =
-				'<div class="ac-vf-prazo-data"><span class="dia">' + p[2] + '</span><span class="mes">' + ABREV_MES[ parseInt( p[1], 10 ) - 1 ] + '</span></div>'
-				+ '<div><div class="ac-vf-prazo-titulo">' + prazo.titulo + '</div><div class="ac-vf-prazo-valor">' + ( prazo.valor ? fmtEuro( prazo.valor ) : ( prazo.nota || '' ) ) + '</div></div>';
-			prazosEl.appendChild( linha );
+		// Por tipo de imposto (Work 2026-11-28): IVA, Segurança Social, IRS retido…
+		var tiposEl = document.getElementById( 'cp-vf-estado-tipos' );
+		limpar( tiposEl );
+		( estado.por_tipo || [] ).forEach( function ( t ) {
+			var linha = el( 'div', 'ac-vf-estado-tipo' );
+			linha.appendChild( el( 'span', '' ) ).textContent = t.nome;
+			linha.appendChild( el( 'strong', '' ) ).textContent = fmtEuro( t.valor );
+			tiposEl.appendChild( linha );
 		} );
 
 		var equipa = mes.equipa || {};

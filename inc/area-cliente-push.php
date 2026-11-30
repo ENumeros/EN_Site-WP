@@ -402,7 +402,7 @@ function cp_push_notificar_equipa( $titulo, $corpo, $url = '', $empresa_id = 0, 
 
 // ─── Rotas estáticas: service worker e manifesto PWA ───────────────────────
 // Hand-rolled, sem add_rewrite_rule/flush — mesmo padrão já usado por
-// cp_portao_site_publico() em functions.php.
+// outras rotas em template_redirect (sem regras de reescrita).
 
 function cp_push_rotas_estaticas() {
 	$pedido = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ) : '';

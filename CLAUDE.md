@@ -1,10 +1,8 @@
 # contabilidade-pro — guidelines
 
-Tema WordPress da Entre Números. **Ainda não está em produção** — nem o
-site público nem a Área de Cliente têm os textos finais aprovados
-(`cp_portao_site_publico()` em `functions.php` fecha o site ao público por
-isso). Isso dá margem para consolidar a estrutura agora, antes de haver
-tráfego real a proteger.
+Tema WordPress da Entre Números. **Está em produção** (enumeros.pt) desde
+novembro de 2026 — o site público está aberto a visitantes anónimos.
+Alterações à estrutura passam a ter tráfego real a proteger.
 
 Este tema tem **três superfícies distintas dentro do mesmo
 repositório**, e as diferenças entre elas são propositadas, não
@@ -38,10 +36,6 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   `:root[data-theme="dark"]`. Nunca cor literal fora dali.
 - `page-servicos.php` gera o conteúdo a partir do array `$all_services` —
   o título/conteúdo da página no wp-admin é ignorado de propósito.
-- Enquanto o site estiver fechado (`cp_portao_site_publico()`), qualquer
-  alteração a páginas novas deve ter em conta que visitantes anónimos são
-  redirecionados para a home — só a Área de Cliente e `wp-admin` escapam a
-  isso.
 - Formulário de contacto é nativo (`admin_post_cp_contact`), sem plugin.
   Mantém esse padrão (nonce + sanitização + `wp_mail`) se adicionares
   outro formulário no site público.
@@ -108,7 +102,7 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   `vendor/` ou acrescentar `composer install --no-dev` ao `.cpanel.yml`).
   Chaves VAPID vivem na opção `cp_push_vapid_keys` (geradas uma única vez,
   lazy). `/sw-push.js` e `/manifest.webmanifest` são servidos à mão em
-  `template_redirect`, com o mesmo padrão de `cp_portao_site_publico()` —
+  `template_redirect`, tratados à mão nesse hook —
   não usam `add_rewrite_rule`. Antes de disparar uma notificação nova,
   confirma sempre `cp_ac_empresa_tem_ferramenta( $empresa_id, 'chave' )`
   primeiro — nunca notificar sobre uma ferramenta que a empresa não tem

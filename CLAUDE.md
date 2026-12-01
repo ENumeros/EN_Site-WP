@@ -36,6 +36,12 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   `:root[data-theme="dark"]`. Nunca cor literal fora dali.
 - `page-servicos.php` gera o conteúdo a partir do array `$all_services` —
   o título/conteúdo da página no wp-admin é ignorado de propósito.
+- SEO técnico vive em `inc/seo.php`, sem plugin (meta description por
+  slug em `cp_seo_descricoes()`, Open Graph, canonical da página inicial,
+  JSON-LD `AccountingService`, `noindex` + fora do sitemap para Área de
+  Cliente/Backoffice). Página pública nova → acrescentar a descrição lá.
+  Se algum dia se instalar Yoast/Rank Math, deixar de carregar este
+  ficheiro para não duplicar tags.
 - Formulário de contacto é nativo (`admin_post_cp_contact`), sem plugin.
   Mantém esse padrão (nonce + sanitização + `wp_mail`) se adicionares
   outro formulário no site público.

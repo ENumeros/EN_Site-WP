@@ -16,6 +16,7 @@ require_once get_template_directory() . '/inc/area-cliente-documentos.php';
 require_once get_template_directory() . '/inc/area-cliente-limpeza.php';
 require_once get_template_directory() . '/inc/area-cliente-mensagens.php';
 require_once get_template_directory() . '/inc/area-cliente-visao-financeira.php';
+require_once get_template_directory() . '/inc/seo.php';
 require_once get_template_directory() . '/inc/area-cliente-pagamentos.php';
 require_once get_template_directory() . '/inc/area-cliente-faturas.php';
 require_once get_template_directory() . '/inc/area-cliente-colaboradores.php';
@@ -244,7 +245,7 @@ function cp_customizer( $wp_customize ) {
         'cp_address'  => [ 'label' => __( 'Morada', 'contabilidade-pro' ),  'default' => 'Coimbra' ],
         'cp_phone'    => [ 'label' => __( 'Telefone', 'contabilidade-pro' ), 'default' => '+351 968 339 687' ],
         'cp_email'    => [ 'label' => __( 'E-mail', 'contabilidade-pro' ),   'default' => 'geral@enumeros.pt' ],
-        'cp_linkedin'  => [ 'label' => __( 'LinkedIn URL', 'contabilidade-pro' ), 'default' => 'https://www.google.pt' ],
+        'cp_linkedin'  => [ 'label' => __( 'LinkedIn URL', 'contabilidade-pro' ), 'default' => '' ],
         'cp_instagram' => [ 'label' => __( 'Instagram URL', 'contabilidade-pro' ), 'default' => 'https://www.instagram.com/e.numeros' ],
         'cp_facebook'  => [ 'label' => __( 'Facebook URL', 'contabilidade-pro' ), 'default' => 'https://www.facebook.com/profile.php?id=100070119392664&locale=pt_PT' ],
         'cp_client_area_url' => [ 'label' => __( 'Área de Cliente — URL', 'contabilidade-pro' ), 'default' => home_url( '/area-de-cliente' ) ],
@@ -317,6 +318,17 @@ add_action( 'customize_register', 'cp_customizer' );
 
 function cp_opt( $key, $fallback = '' ) {
     return get_theme_mod( $key, $fallback );
+}
+
+// URL de uma rede social do Personalizar, ignorando placeholders (o
+// LinkedIn chegou a ter https://www.google.pt por omissão, e pode ter
+// ficado gravado assim). Devolve '' se não for um URL real dessa rede.
+function cp_url_rede_social( $key, $fallback = '' ) {
+    $url = trim( (string) cp_opt( $key, $fallback ) );
+    if ( ! $url ) return '';
+    $host = (string) wp_parse_url( $url, PHP_URL_HOST );
+    if ( '' === $host || preg_match( '/(^|\.)google\./i', $host ) ) return '';
+    return $url;
 }
 
 // ─── Ícone do site (favicon) ────────────────────────────────────────────

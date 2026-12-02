@@ -120,6 +120,16 @@ function cp_seo_meta_tags() {
 }
 add_action( 'wp_head', 'cp_seo_meta_tags', 1 );
 
+// ─── Verificação do Google Search Console ───────────────────────────────
+// Propriedade "Prefixo do URL" https://enumeros.pt/. Não remover: o Google
+// volta a verificar periodicamente e a propriedade perde-se sem a tag.
+
+function cp_seo_verificacao_google() {
+    if ( ! is_front_page() ) return;
+    echo '<meta name="google-site-verification" content="TrV0u4dpgm0OsRyLWup4S-BfKyw5AMYn255wa2KXZos">' . "\n";
+}
+add_action( 'wp_head', 'cp_seo_verificacao_google', 1 );
+
 // ─── Dados estruturados (JSON-LD) na página inicial ─────────────────────
 
 function cp_seo_json_ld() {

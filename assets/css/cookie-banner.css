@@ -1,0 +1,62 @@
+/* ─── Banner de cookies (plugin Complianz) com a identidade da marca ──────
+   O Complianz define as cores em variáveis --cmplz_* no :root. Redefini-las
+   no próprio banner tem prioridade e não depende das definições do plugin
+   no wp-admin. Carregado no site público, na Área de Cliente e no
+   Backoffice — por isso as cores estão aqui em literal (as variáveis --c-*
+   de main.css não existem nas páginas da app). Mesma paleta de main.css:
+   navy #1F3752, dourado #C9A227. O modo escuro segue a chave cp-theme
+   (atributo data-theme), comum às três superfícies. */
+
+.cmplz-cookiebanner,
+#cmplz-manage-consent .cmplz-manage-consent {
+  --cmplz_banner_background_color: #FFFFFF;
+  --cmplz_banner_border_color: #D8DEE8;
+  --cmplz_banner_border_width: 1px;
+  --cmplz_banner_border_radius: 4px;
+  --cmplz_text_color: #1A1E29;
+  --cmplz_hyperlink_color: #1F3752;
+  --cmplz_button_border_radius: 2px;
+  --cmplz_button_accept_background_color: #1F3752;
+  --cmplz_button_accept_border_color: #1F3752;
+  --cmplz_button_accept_text_color: #FFFFFF;
+  --cmplz_button_deny_background_color: #FFFFFF;
+  --cmplz_button_deny_border_color: #1F3752;
+  --cmplz_button_deny_text_color: #1F3752;
+  --cmplz_button_settings_background_color: #FFFFFF;
+  --cmplz_button_settings_border_color: #D8DEE8;
+  --cmplz_button_settings_text_color: #3C4454;
+  --cmplz_slider_active_color: #1F3752;
+  --cmplz_slider_inactive_color: #6B7589;
+  --cmplz_category_header_always_active_color: #1F3752;
+  font-family: 'Public Sans', system-ui, sans-serif;
+}
+
+.cmplz-cookiebanner .cmplz-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 500;
+}
+
+.cmplz-cookiebanner .cmplz-btn {
+  font-family: 'Public Sans', system-ui, sans-serif;
+  font-weight: 600;
+}
+
+:root[data-theme="dark"] .cmplz-cookiebanner,
+:root[data-theme="dark"] #cmplz-manage-consent .cmplz-manage-consent {
+  --cmplz_banner_background_color: #1A2333;
+  --cmplz_banner_border_color: rgba(255, 255, 255, 0.12);
+  --cmplz_text_color: #E7ECF4;
+  --cmplz_hyperlink_color: #C9A227;
+  --cmplz_button_accept_background_color: #C9A227;
+  --cmplz_button_accept_border_color: #C9A227;
+  --cmplz_button_accept_text_color: #2A2210;
+  --cmplz_button_deny_background_color: transparent;
+  --cmplz_button_deny_border_color: #E7ECF4;
+  --cmplz_button_deny_text_color: #E7ECF4;
+  --cmplz_button_settings_background_color: transparent;
+  --cmplz_button_settings_border_color: rgba(255, 255, 255, 0.24);
+  --cmplz_button_settings_text_color: #C3CBDA;
+  --cmplz_slider_active_color: #C9A227;
+  --cmplz_slider_inactive_color: #8D96AC;
+  --cmplz_category_header_always_active_color: #C9A227;
+}

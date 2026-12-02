@@ -72,6 +72,14 @@ function cp_enqueue_assets() {
         [],
         '1.0.0-' . filemtime( get_template_directory() . '/assets/css/fonts.css' )
     );
+    // Cores da marca no banner de cookies do Complianz (todas as superfícies).
+    // Ficheiro pequeno e inócuo sem o plugin, por isso carrega sempre.
+    wp_enqueue_style(
+        'cp-cookie-banner',
+        get_template_directory_uri() . '/assets/css/cookie-banner.css',
+        [ 'cp-fonts' ],
+        '1.0.0-' . filemtime( get_template_directory() . '/assets/css/cookie-banner.css' )
+    );
     wp_enqueue_style(
         'cp-main',
         get_template_directory_uri() . '/assets/css/main.css',

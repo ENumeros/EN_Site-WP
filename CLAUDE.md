@@ -46,6 +46,11 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   (`assets/fonts/` + `assets/css/fonts.css`, handle `cp-fonts`), nunca via
   `fonts.googleapis.com` — evita pedidos ao Google antes do consentimento
   de cookies. Peso/estilo novo → acrescentar o `@font-face` lá.
+- Banner de cookies = plugin Complianz (configurado no wp-admin). As cores
+  da marca vêm de `assets/css/cookie-banner.css` (redefine as variáveis
+  `--cmplz_*` no próprio banner, claro/escuro), não das definições de cor
+  do plugin. É a única exceção à regra "cores só em main.css", porque
+  também carrega na Área de Cliente/Backoffice, onde `--c-*` não existe.
 - Formulário de contacto é nativo (`admin_post_cp_contact`), sem plugin.
   Mantém esse padrão (nonce + sanitização + `wp_mail`) se adicionares
   outro formulário no site público.

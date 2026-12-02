@@ -63,16 +63,19 @@ add_action( 'after_setup_theme', 'cp_setup' );
 // ─── Enqueue styles & scripts ─────────────────────────────────────────────
 
 function cp_enqueue_assets() {
+    // Fraunces + Public Sans alojadas no tema (assets/fonts), sem pedidos
+    // ao Google — assim nenhum dado do visitante sai para terceiros antes do
+    // consentimento de cookies. Ver assets/css/fonts.css.
     wp_enqueue_style(
-        'cp-google-fonts',
-        'https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Public+Sans:wght@400;500;600;700&display=swap',
+        'cp-fonts',
+        get_template_directory_uri() . '/assets/css/fonts.css',
         [],
-        null
+        '1.0.0-' . filemtime( get_template_directory() . '/assets/css/fonts.css' )
     );
     wp_enqueue_style(
         'cp-main',
         get_template_directory_uri() . '/assets/css/main.css',
-        [ 'cp-google-fonts' ],
+        [ 'cp-fonts' ],
         '2.0.1-' . filemtime( get_template_directory() . '/assets/css/main.css' )
     );
     wp_enqueue_script(
@@ -93,7 +96,7 @@ function cp_enqueue_assets() {
         wp_enqueue_style(
             'cp-area-cliente',
             get_template_directory_uri() . '/assets/css/area-cliente.css',
-            [ 'cp-google-fonts' ],
+            [ 'cp-fonts' ],
             '1.0.0-' . filemtime( get_template_directory() . '/assets/css/area-cliente.css' )
         );
         if ( is_page( 'area-de-cliente' ) ) {

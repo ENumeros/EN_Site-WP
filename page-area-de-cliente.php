@@ -25,7 +25,6 @@ if ( ! defined( 'ABSPATH' ) ) exit;
     } catch ( e ) {}
 })();
 </script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Public+Sans:wght@400;500;600;700&display=swap">
 <?php wp_head(); ?>
 </head>
 <body <?php body_class( 'ac-page' ); ?>>

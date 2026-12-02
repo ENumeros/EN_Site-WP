@@ -42,6 +42,10 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   Cliente/Backoffice). Página pública nova → acrescentar a descrição lá.
   Se algum dia se instalar Yoast/Rank Math, deixar de carregar este
   ficheiro para não duplicar tags.
+- Tipos de letra (Fraunces, Public Sans) são alojados no tema
+  (`assets/fonts/` + `assets/css/fonts.css`, handle `cp-fonts`), nunca via
+  `fonts.googleapis.com` — evita pedidos ao Google antes do consentimento
+  de cookies. Peso/estilo novo → acrescentar o `@font-face` lá.
 - Formulário de contacto é nativo (`admin_post_cp_contact`), sem plugin.
   Mantém esse padrão (nonce + sanitização + `wp_mail`) se adicionares
   outro formulário no site público.

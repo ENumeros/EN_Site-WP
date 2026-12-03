@@ -87,6 +87,11 @@ a:hover{color:var(--ac-navy)}
 .ac-theme-toggle .ac-theme-toggle__moon{display:none}
 :root[data-theme="dark"] .ac-theme-toggle .ac-theme-toggle__sun{display:none}
 :root[data-theme="dark"] .ac-theme-toggle .ac-theme-toggle__moon{display:block}
+.ac-push-toggle[hidden]{display:none}
+.ac-push-toggle .ac-push-toggle__on{display:none}
+.ac-push-toggle[aria-pressed="true"]{color:var(--ac-navy);border-color:var(--ac-gold)}
+.ac-push-toggle[aria-pressed="true"] .ac-push-toggle__on{display:block}
+.ac-push-toggle[aria-pressed="true"] .ac-push-toggle__off{display:none}
 
 /* Componentes partilhados pelas vistas (Tarefas, Conta Corrente, etc.) */
 .ac-stat-label{font-size:12px;font-weight:600;color:var(--ac-muted);text-transform:uppercase;letter-spacing:.03em}

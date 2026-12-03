@@ -159,7 +159,11 @@ else :
 					$ac_initials   = mb_strtoupper( mb_substr( $ac_user_parts[0], 0, 1 ) . ( isset( $ac_user_parts[1] ) ? mb_substr( $ac_user_parts[1], 0, 1 ) : mb_substr( $ac_user_parts[0], 1, 1 ) ) );
 					?>
 					<div class="ac-user">
-						<button type="button" class="ac-theme-toggle" id="ac-theme-toggle" aria-pressed="false" aria-label="<?php esc_attr_e( 'Alternar modo escuro', 'contabilidade-pro' ); ?>">
+						<button type="button" class="ac-theme-toggle ac-push-toggle" id="cp-push-btn" aria-pressed="false" aria-label="<?php esc_attr_e( 'Ativar notificações', 'contabilidade-pro' ); ?>" title="<?php esc_attr_e( 'Ativar notificações', 'contabilidade-pro' ); ?>" hidden>
+								<svg class="ac-push-toggle__on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+								<svg class="ac-push-toggle__off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
+							</button>
+							<button type="button" class="ac-theme-toggle" id="ac-theme-toggle" aria-pressed="false" aria-label="<?php esc_attr_e( 'Alternar modo escuro', 'contabilidade-pro' ); ?>">
 							<svg class="ac-theme-toggle__sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
 							<svg class="ac-theme-toggle__moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
 						</button>
@@ -176,14 +180,13 @@ else :
 									<?php cp_ac_render_mensagens_dropdown_link( $empresa_ativa ); ?>
 									<div class="ac-dropdown-sep"></div>
 								<?php endif; ?>
-								<span id="cp-push-msg" class="ac-dropdown-msg" hidden></span>
-								<button type="button" class="ac-dropdown-item" id="cp-push-btn" aria-pressed="false" hidden><?php esc_html_e( 'Ativar notificações', 'contabilidade-pro' ); ?></button>
 								<button type="button" class="ac-dropdown-item" id="cp-pwa-install-btn" hidden><?php esc_html_e( 'Instalar app', 'contabilidade-pro' ); ?></button>
 							</div>
 						</div>
 					</div>
 				</header>
 
+				<div id="cp-push-msg" class="ac-pwa-instrucoes" role="status" hidden></div>
 				<div id="cp-pwa-ios-instrucoes" class="ac-pwa-instrucoes" hidden>
 					<?php esc_html_e( 'No iPhone/iPad: toque no ícone Partilhar na barra do Safari e escolha "Adicionar ao Ecrã Principal".', 'contabilidade-pro' ); ?>
 				</div>

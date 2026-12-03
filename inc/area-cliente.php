@@ -1773,14 +1773,16 @@ function cp_ac_rest_lembrete( $request ) {
     if ( ! cp_ac_empresa_tem_ferramenta( $empresa_id, $ferramenta ) ) {
         return rest_ensure_response( [ 'ok' => true, 'enviado' => false, 'motivo' => 'ferramenta_desligada' ] );
     }
-    cp_push_notificar_empresa(
+    // 'entrega' diz à Work quem o recebeu (cp_push_calc_resumo_entrega):
+    // recebido_por = 0 quer dizer que nenhum utilizador do cliente o viu.
+    $entrega = cp_push_notificar_empresa(
         $empresa_id,
         $titulo,
         $corpo,
         add_query_arg( 'vista', $ferramenta, home_url( '/area-de-cliente/' ) ),
         $ferramenta
     );
-    return rest_ensure_response( [ 'ok' => true, 'enviado' => true ] );
+    return rest_ensure_response( [ 'ok' => true, 'enviado' => true, 'entrega' => $entrega ] );
 }
 
 

@@ -27,11 +27,24 @@
 		botao.setAttribute( 'aria-pressed', ativo ? 'true' : 'false' );
 	}
 
+	// As notificações do browser podem estar registadas noutra conta (quem
+	// lá entrou antes): o botão mostra o estado da conta com que se entrou.
+	async function subscricaoEMinha( subscricao ) {
+		if ( ! subscricao ) return false;
+		try {
+			var resposta = await pedirApi( '/push/estado', { endpoint: subscricao.endpoint } );
+			if ( ! resposta.ok ) return false;
+			return !! ( await resposta.json() ).minha;
+		} catch ( erro ) {
+			return false;
+		}
+	}
+
 	async function alternar( botao ) {
 		var registo = await navigator.serviceWorker.ready;
 		var subscricaoAtual = await registo.pushManager.getSubscription();
 
-		if ( subscricaoAtual ) {
+		if ( 'true' === botao.getAttribute( 'aria-pressed' ) && subscricaoAtual ) {
 			await pedirApi( '/push/cancelar', { endpoint: subscricaoAtual.endpoint } );
 			await subscricaoAtual.unsubscribe();
 			atualizarBotao( botao, false );
@@ -41,12 +54,14 @@
 		var permissao = await Notification.requestPermission();
 		if ( 'granted' !== permissao ) return;
 
-		var subscricao = await registo.pushManager.subscribe( {
+		// Browser já subscrito por outra conta: passa a ser desta (o site
+		// tira-o à outra), sem criar uma subscrição nova.
+		var subscricao = subscricaoAtual || await registo.pushManager.subscribe( {
 			userVisibleOnly: true,
 			applicationServerKey: base64UrlParaUint8Array( window.cpPush.vapidPublicKey ),
 		} );
-		await pedirApi( '/push/subscrever', subscricao.toJSON() );
-		atualizarBotao( botao, true );
+		var resposta = await pedirApi( '/push/subscrever', subscricao.toJSON() );
+		atualizarBotao( botao, resposta.ok );
 	}
 
 	document.addEventListener( 'DOMContentLoaded', async function () {
@@ -69,7 +84,7 @@
 		try {
 			var registo = await navigator.serviceWorker.register( '/sw-push.js', { scope: '/' } );
 			var subscricaoAtual = await registo.pushManager.getSubscription();
-			atualizarBotao( botao, !! subscricaoAtual );
+			atualizarBotao( botao, await subscricaoEMinha( subscricaoAtual ) );
 			botao.hidden = false;
 			botao.addEventListener( 'click', function () { alternar( botao ); } );
 		} catch ( erro ) {

@@ -132,6 +132,12 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   continuava a receber os avisos desse cliente. Extratos e SAF-T não avisam quando chega um mês novo: os
   lembretes (dia 02 SAF-T, dia 05 extratos) são decididos pela Work e
   pedidos por `POST /cp/v1/lembrete` (`cp_ac_rest_lembrete()`).
+  Desde 2026-12-03 `cp_push_notificar_empresa()` devolve quem recebeu
+  (`cp_push_calc_resumo_entrega()`: utilizadores / recebido_por /
+  dispositivos, testada) e o lembrete devolve-o à Work em `entrega`. O
+  botão "Ativar/Desativar notificações" (`assets/js/push.js`) pergunta a
+  `POST /cp/v1/push/estado` se o browser está subscrito *nesta conta*;
+  "Ativar" num browser já subscrito por outra conta passa-o para esta.
   `cp_push_notificar_equipa()` (mesmo ficheiro) notifica a
   equipa — ver secção "Backoffice".
 - **Lembretes** (`inc/area-cliente-tarefas.php`): ao contrário das outras

@@ -264,6 +264,13 @@ function cp_push_rest_routes() {
 			'permission_callback' => 'cp_push_rest_permissao',
 		],
 	] );
+	register_rest_route( 'cp/v1', '/push/estado', [
+		[
+			'methods'             => 'POST',
+			'callback'            => 'cp_push_rest_estado',
+			'permission_callback' => 'cp_push_rest_permissao',
+		],
+	] );
 	register_rest_route( 'cp/v1', '/push/cancelar', [
 		[
 			'methods'             => 'POST',
@@ -285,6 +292,18 @@ function cp_push_rest_subscrever( $request ) {
 	}
 	cp_push_libertar_endpoint_de_outros( get_current_user_id(), $subscricao['endpoint'] );
 	return rest_ensure_response( [ 'ok' => true ] );
+}
+
+// O browser tem notificações, mas são desta conta? (2026-12-03) Sem isto o
+// botão dizia "Desativar" a quem entrava num browser subscrito por outra
+// conta, e essa pessoa achava que as tinha ativas.
+function cp_push_rest_estado( $request ) {
+	return rest_ensure_response( [
+		'minha' => cp_push_calc_endpoint_do_utilizador(
+			cp_push_subscricoes_utilizador( get_current_user_id() ),
+			(string) $request->get_param( 'endpoint' )
+		),
+	] );
 }
 
 // Um endpoint é um browser: pertence só a quem lá subscreveu por último
@@ -335,9 +354,12 @@ function cp_push_rest_cancelar( $request ) {
 // utilizador, ver cp_ac_utilizador_tem_ferramenta). Vazio = todos.
 // Nunca vai para a equipa (acesso ao Backoffice), mesmo que tenha empresas
 // associadas: os avisos dela são os de cp_push_notificar_equipa().
+// Devolve quem o recebeu (2026-12-03), para a Work saber se o aviso chegou
+// a alguém: ver cp_push_calc_resumo_entrega().
 function cp_push_notificar_empresa( $empresa_id, $titulo, $corpo, $url = '', $ferramenta = '' ) {
 	$empresa_id = (int) $empresa_id;
-	if ( ! $empresa_id ) return;
+	$entregas   = [];
+	if ( ! $empresa_id ) return cp_push_calc_resumo_entrega( $entregas );
 
 	// Quem tem mais do que uma empresa não saberia a qual se refere a
 	// notificação sem isto — mesmo quem só tem uma, o nome não atrapalha.
@@ -366,10 +388,30 @@ function cp_push_notificar_empresa( $empresa_id, $titulo, $corpo, $url = '', $fe
 		}
 		// Um browser onde a equipa também subscreveu é da equipa: não recebe
 		// avisos de clientes, mesmo que lá se tenha entrado como cliente.
+		$entregues = 0;
 		foreach ( cp_push_calc_subscricoes_sem_equipa( cp_push_subscricoes_utilizador( $utilizador->ID ), $endpoints_equipa ) as $subscricao ) {
-			cp_push_enviar_subscricao( $utilizador->ID, $subscricao, $payload );
+			if ( cp_push_enviar_subscricao( $utilizador->ID, $subscricao, $payload ) ) $entregues++;
 		}
+		$entregas[] = $entregues;
 	}
+	return cp_push_calc_resumo_entrega( $entregas );
+}
+
+// Pura (testada): $entregas tem, por cada utilizador que devia receber o
+// aviso, quantos aparelhos o aceitaram (0 = sem notificações ativas ou
+// todas falharam).
+function cp_push_calc_resumo_entrega( array $entregas ) {
+	$entregas = array_map( 'intval', $entregas );
+	return [
+		'utilizadores' => count( $entregas ),
+		'recebido_por' => count( array_filter( $entregas ) ),
+		'dispositivos' => array_sum( $entregas ),
+	];
+}
+
+// Pura (testada): este endpoint está entre as subscrições do utilizador?
+function cp_push_calc_endpoint_do_utilizador( array $subscricoes, $endpoint ) {
+	return '' !== (string) $endpoint && in_array( (string) $endpoint, array_column( $subscricoes, 'endpoint' ), true );
 }
 
 // ─── Notificar a equipa (backoffice) ────────────────────────────────────────

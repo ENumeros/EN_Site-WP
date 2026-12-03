@@ -10,6 +10,8 @@ use Brain\Monkey\Functions;
  * @covers cp_push_guardar_subscricao
  * @covers cp_push_remover_subscricao
  * @covers cp_push_calc_subscricoes_sem_equipa
+ * @covers cp_push_calc_resumo_entrega
+ * @covers cp_push_calc_endpoint_do_utilizador
  * @covers cp_push_der_para_raw_ecdsa
  * @covers cp_push_hkdf_expand
  *
@@ -79,6 +81,19 @@ final class PushTest extends TestCase {
 		$ficam = cp_push_calc_subscricoes_sem_equipa( $subscricoes, [ 'https://exemplo.test/pc-equipa' ] );
 		self::assertSame( [ 'https://exemplo.test/telemovel-cliente', null ], array_map( function ( $s ) { return $s['endpoint'] ?? null; }, $ficam ) );
 		self::assertSame( $subscricoes, cp_push_calc_subscricoes_sem_equipa( $subscricoes, [] ) );
+	}
+
+	public function test_resumo_de_entrega_conta_utilizadores_e_aparelhos(): void {
+		self::assertSame( [ 'utilizadores' => 0, 'recebido_por' => 0, 'dispositivos' => 0 ], cp_push_calc_resumo_entrega( [] ) );
+		self::assertSame( [ 'utilizadores' => 3, 'recebido_por' => 2, 'dispositivos' => 3 ], cp_push_calc_resumo_entrega( [ 2, 0, 1 ] ) );
+	}
+
+	public function test_endpoint_do_utilizador_só_se_estiver_nas_suas_subscricoes(): void {
+		$subscricoes = [ [ 'endpoint' => 'https://exemplo.test/a' ], [ 'keys' => [] ] ];
+		self::assertTrue( cp_push_calc_endpoint_do_utilizador( $subscricoes, 'https://exemplo.test/a' ) );
+		self::assertFalse( cp_push_calc_endpoint_do_utilizador( $subscricoes, 'https://exemplo.test/b' ) );
+		self::assertFalse( cp_push_calc_endpoint_do_utilizador( $subscricoes, '' ) );
+		self::assertFalse( cp_push_calc_endpoint_do_utilizador( [], 'https://exemplo.test/a' ) );
 	}
 
 	public function test_der_para_raw_ecdsa_remove_padding_de_sinal_e_repoe_zeros_a_esquerda(): void {

@@ -139,7 +139,16 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   `POST /cp/v1/push/estado` se o browser está subscrito *nesta conta*;
   "Ativar" num browser já subscrito por outra conta passa-o para esta.
   `cp_push_notificar_equipa()` (mesmo ficheiro) notifica a
-  equipa — ver secção "Backoffice".
+  equipa — ver secção "Backoffice". Desde 2026-12-03 **não** manda um push
+  por novidade: regista o evento (por tratar) e sai um aviso em bloco no
+  máximo de hora a hora (`cp_push_equipa_enviar_resumo()`, evento agendado
+  `cp_push_equipa_resumo`, texto em `cp_push_calc_resumo_equipa()`,
+  testada), que abre a matriz do Resumo (`#cp-bo-matriz`). Uma novidade
+  fica por tratar até alguém da equipa carregar em ✓ na matriz
+  (`admin_post_cp_bo_tratar`) ou, nas mensagens, responder ao cliente. É
+  partilhado por toda a equipa. Os eventos anteriores a esta data contam
+  como tratados; os por tratar nunca são cortados do feed
+  (`cp_bo_calc_aparar_eventos()`).
 - **Lembretes** (`inc/area-cliente-tarefas.php`): ao contrário das outras
   ferramentas, não é "Work escreve, cliente responde" — é uma lista
   partilhada que tanto o cliente como a equipa podem escrever

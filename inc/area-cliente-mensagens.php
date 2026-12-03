@@ -445,6 +445,10 @@ function cp_ac_rest_mensagens_criar( $request ) {
 
 function cp_ac_mensagens_notificar( $empresa_id, $assunto, $texto, $equipa ) {
 	if ( $equipa ) {
+		// Responder ao cliente trata as novidades de mensagens desta empresa.
+		if ( function_exists( 'cp_backoffice_marcar_tratados' ) ) {
+			cp_backoffice_marcar_tratados( $empresa_id, 'mensagens' );
+		}
 		cp_push_notificar_empresa(
 			$empresa_id,
 			sprintf( /* translators: %s: assunto da conversa */ __( 'Nova mensagem — %s', 'contabilidade-pro' ), $assunto ),

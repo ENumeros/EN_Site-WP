@@ -12,6 +12,7 @@ use Brain\Monkey\Functions;
  * @covers cp_push_calc_subscricoes_sem_equipa
  * @covers cp_push_calc_resumo_entrega
  * @covers cp_push_calc_endpoint_do_utilizador
+ * @covers cp_push_calc_resumo_equipa
  * @covers cp_push_der_para_raw_ecdsa
  * @covers cp_push_hkdf_expand
  *
@@ -94,6 +95,32 @@ final class PushTest extends TestCase {
 		self::assertFalse( cp_push_calc_endpoint_do_utilizador( $subscricoes, 'https://exemplo.test/b' ) );
 		self::assertFalse( cp_push_calc_endpoint_do_utilizador( $subscricoes, '' ) );
 		self::assertFalse( cp_push_calc_endpoint_do_utilizador( [], 'https://exemplo.test/a' ) );
+	}
+
+	public function test_aviso_em_bloco_da_equipa_junta_por_cliente(): void {
+		self::loadThemeFile( 'inc/area-cliente-backoffice-resumo.php' );
+		$rotulos = [ 'mensagens' => 'Mensagens', 'documentos' => 'Documentos', 'recebimentos' => 'Recebimentos' ];
+		$nomes   = [ 0 => 'Sem cliente', 1 => 'Alfa', 2 => 'Beta' ];
+		self::assertNull( cp_push_calc_resumo_equipa( [], $nomes, $rotulos ) );
+
+		$aviso = cp_push_calc_resumo_equipa( [
+			[ 'empresa_id' => 2, 'tipo' => 'documentos' ],
+			[ 'empresa_id' => 1, 'tipo' => 'mensagens' ],
+			[ 'empresa_id' => 1, 'tipo' => 'mensagens' ],
+			[ 'empresa_id' => 1, 'tipo' => 'documentos' ],
+		], $nomes, $rotulos );
+		self::assertSame( '4 novidades em 2 clientes', $aviso['titulo'] );
+		self::assertSame( 'Alfa: mensagens (2), documentos (1) · Beta: documentos (1)', $aviso['corpo'] );
+
+		$muitos = [];
+		foreach ( [ 1, 2, 3, 4, 5 ] as $id ) $muitos[] = [ 'empresa_id' => $id, 'tipo' => 'mensagens' ];
+		$aviso = cp_push_calc_resumo_equipa( $muitos, [ 1 => 'A', 2 => 'B', 3 => 'C', 4 => 'D', 5 => 'E' ], $rotulos );
+		self::assertSame( '5 novidades em 5 clientes', $aviso['titulo'] );
+		self::assertStringEndsWith( ' · e mais 2', $aviso['corpo'] );
+
+		$um = cp_push_calc_resumo_equipa( [ [ 'empresa_id' => 0, 'tipo' => 'recebimentos' ] ], $nomes, $rotulos );
+		self::assertSame( '1 novidade em 1 cliente', $um['titulo'] );
+		self::assertSame( 'Sem cliente: recebimentos (1)', $um['corpo'] );
 	}
 
 	public function test_der_para_raw_ecdsa_remove_padding_de_sinal_e_repoe_zeros_a_esquerda(): void {

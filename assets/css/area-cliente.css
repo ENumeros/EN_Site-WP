@@ -526,6 +526,21 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-bo-chip:hover{border-color:var(--ac-blue);color:var(--ac-text)}
 .ac-bo-chip.is-on{background:var(--ac-navy);border-color:var(--ac-navy);color:var(--ac-on-navy)}
 .ac-nav-conta{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.14);color:var(--ac-on-navy);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+/* Backoffice — matriz de novidades e situação por cliente (2026-12-03) */
+.ac-bo-matriz{margin-bottom:4px}
+.ac-bo-matriz-wrap{overflow-x:auto;margin:0 -6px}
+.ac-bo-matriz-tabela{min-width:520px}
+.ac-bo-matriz-tabela th,.ac-bo-matriz-tabela td{padding:10px 12px;vertical-align:top}
+.ac-bo-matriz-tabela tbody th{text-align:left;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ac-text);position:sticky;left:0;background:var(--ac-surface);min-width:160px}
+.ac-bo-matriz-tabela tbody th a{color:inherit}
+.ac-bo-matriz-tabela tr.tem-novas th{box-shadow:inset 3px 0 0 var(--ac-gold)}
+.ac-bo-matriz-tabela td.is-nova{background:var(--ac-badge-amber-bg)}
+.ac-bo-nova{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ac-badge-amber-fg);white-space:nowrap}
+.ac-bo-nova a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.ac-bo-espera{font-size:13px;color:var(--ac-text);white-space:nowrap}
+.ac-bo-vazio{color:var(--ac-muted)}
+.ac-bo-tratar{border:1px solid var(--ac-line);background:var(--ac-surface);color:var(--ac-muted);border-radius:999px;font-size:11.5px;font-weight:600;padding:2px 8px;cursor:pointer;min-height:24px}
+.ac-bo-tratar:hover{border-color:var(--ac-blue);color:var(--ac-text)}
 .ac-bo-kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 .ac-bo-kpi{padding:20px 22px;color:inherit;display:block}
 .ac-bo-kpi-num{font-family:'Fraunces',serif;font-size:32px;margin-top:8px}

@@ -421,25 +421,95 @@ function cp_push_calc_endpoint_do_utilizador( array $subscricoes, $endpoint ) {
 // em inc/area-cliente-backoffice.php). Regista sempre o evento no feed do
 // backoffice, mesmo que o envio do push falhe para todos os dispositivos.
 
+// Desde 2026-12-03 a equipa não recebe um push por novidade: cada uma fica
+// no feed (por tratar) e sai um aviso em bloco, no máximo um por hora, que
+// abre a matriz do Resumo do Backoffice. A primeira novidade depois de uma
+// hora calma avisa logo; as seguintes juntam-se no aviso da hora seguinte
+// (evento agendado 'cp_push_equipa_resumo').
+const CP_PUSH_EQUIPA_INTERVALO = 3600; // 1 hora
+
 function cp_push_notificar_equipa( $titulo, $corpo, $url = '', $empresa_id = 0, $tipo = '' ) {
 	if ( function_exists( 'cp_backoffice_registar_evento' ) ) {
 		cp_backoffice_registar_evento( $titulo, $corpo, $url, $empresa_id, $tipo );
 	}
+	$agora  = time();
+	$ultimo = (int) get_option( 'cp_push_equipa_ultimo', 0 );
+	if ( $agora - $ultimo >= CP_PUSH_EQUIPA_INTERVALO ) {
+		cp_push_equipa_enviar_resumo();
+	} elseif ( ! wp_next_scheduled( 'cp_push_equipa_resumo' ) ) {
+		wp_schedule_single_event( $ultimo + CP_PUSH_EQUIPA_INTERVALO, 'cp_push_equipa_resumo' );
+	}
+}
+
+// Envia o aviso em bloco com as novidades por tratar que chegaram desde o
+// último. Sem novidades (ex. já tratadas entretanto) não envia nada.
+function cp_push_equipa_enviar_resumo() {
+	$desde   = (string) get_option( 'cp_push_equipa_desde', '' );
+	$eventos = array_values( array_filter( cp_backoffice_listar_eventos( 0 ), function ( $e ) use ( $desde ) {
+		return cp_bo_calc_evento_por_tratar( $e ) && (string) $e['criado_em'] > $desde;
+	} ) );
+	$nomes = [ 0 => __( 'Sem cliente', 'contabilidade-pro' ) ];
+	foreach ( $eventos as $e ) {
+		$id = (int) ( $e['empresa_id'] ?? 0 );
+		if ( $id && ! isset( $nomes[ $id ] ) ) $nomes[ $id ] = get_the_title( $id );
+	}
+	$aviso = cp_push_calc_resumo_equipa( $eventos, $nomes, cp_bo_colunas_matriz() );
+	if ( null === $aviso ) return;
+
+	update_option( 'cp_push_equipa_ultimo', time(), false );
+	update_option( 'cp_push_equipa_desde', (string) $eventos[0]['criado_em'], false );
 
 	$payload = wp_json_encode( [
-		'titulo' => $titulo,
-		'corpo'  => $corpo,
-		'url'    => $url ? $url : home_url( '/backoffice/' ),
+		'titulo' => $aviso['titulo'],
+		'corpo'  => $aviso['corpo'],
+		'url'    => home_url( '/backoffice/' ) . '#cp-bo-matriz',
 	] );
-
 	foreach ( get_users() as $utilizador ) {
-		if ( ! cp_backoffice_utilizador_tem_acesso( $utilizador->ID ) ) {
-			continue;
-		}
+		if ( ! cp_backoffice_utilizador_tem_acesso( $utilizador->ID ) ) continue;
 		foreach ( cp_push_subscricoes_utilizador( $utilizador->ID ) as $subscricao ) {
 			cp_push_enviar_subscricao( $utilizador->ID, $subscricao, $payload );
 		}
 	}
+}
+add_action( 'cp_push_equipa_resumo', 'cp_push_equipa_enviar_resumo' );
+
+// Pura (testada): título e texto do aviso em bloco, ou null sem novidades.
+// Ex.: "3 novidades em 2 clientes" / "Alfa, Lda: mensagens (2) · Beta: documentos (1)".
+// Até 3 clientes no texto, os restantes em "e mais N".
+function cp_push_calc_resumo_equipa( array $eventos, array $nomes, array $rotulos ) {
+	if ( ! $eventos ) return null;
+	$por_empresa = [];
+	foreach ( $eventos as $e ) {
+		$id   = (int) ( $e['empresa_id'] ?? 0 );
+		$tipo = cp_bo_calc_tipo_evento( $e );
+		$por_empresa[ $id ][ $tipo ] = ( $por_empresa[ $id ][ $tipo ] ?? 0 ) + 1;
+	}
+	uasort( $por_empresa, function ( $a, $b ) { return array_sum( $b ) <=> array_sum( $a ); } );
+
+	$partes = [];
+	foreach ( array_slice( $por_empresa, 0, 3, true ) as $id => $tipos ) {
+		$o_que = [];
+		foreach ( $tipos as $tipo => $n ) {
+			$o_que[] = mb_strtolower( $rotulos[ $tipo ] ?? $tipo ) . ' (' . $n . ')';
+		}
+		$partes[] = ( $nomes[ $id ] ?? '' ) . ': ' . implode( ', ', $o_que );
+	}
+	$corpo = implode( ' · ', $partes );
+	if ( count( $por_empresa ) > 3 ) {
+		/* translators: %d: número de clientes não listados */
+		$corpo .= ' · ' . sprintf( __( 'e mais %d', 'contabilidade-pro' ), count( $por_empresa ) - 3 );
+	}
+	$n = count( $eventos );
+	$c = count( $por_empresa );
+	return [
+		/* translators: 1: novidades, 2: clientes */
+		'titulo' => sprintf(
+			__( '%1$s em %2$s', 'contabilidade-pro' ),
+			sprintf( 1 === $n ? __( '%d novidade', 'contabilidade-pro' ) : __( '%d novidades', 'contabilidade-pro' ), $n ),
+			sprintf( 1 === $c ? __( '%d cliente', 'contabilidade-pro' ) : __( '%d clientes', 'contabilidade-pro' ), $c )
+		),
+		'corpo'  => $corpo,
+	];
 }
 
 // ─── Rotas estáticas: service worker e manifesto PWA ───────────────────────

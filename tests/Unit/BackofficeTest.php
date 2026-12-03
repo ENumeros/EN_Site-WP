@@ -16,6 +16,8 @@ final class BackofficeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		self::loadThemeFile( 'inc/area-cliente-backoffice.php' );
+		self::loadThemeFile( 'inc/area-cliente-backoffice-resumo.php' );
+		Functions\when( 'wp_generate_uuid4' )->justReturn( 'uuid-novo' );
 	}
 
 	public function test_administrador_tem_acesso_sem_precisar_do_papel_novo(): void {
@@ -57,6 +59,7 @@ final class BackofficeTest extends TestCase {
 		cp_backoffice_registar_evento( 'Novo', 'corpo', 'https://exemplo.test', 5 );
 	}
 
+	// Os 100 tratados mais recentes ficam; o novo (por tratar) nunca é cortado.
 	public function test_registar_evento_corta_a_100(): void {
 		$existentes = [];
 		for ( $i = 0; $i < 100; $i++ ) {
@@ -68,7 +71,7 @@ final class BackofficeTest extends TestCase {
 		Functions\expect( 'update_option' )
 			->once()
 			->withArgs( function ( $chave, $eventos ) {
-				return 100 === count( $eventos );
+				return 101 === count( $eventos ) && '' === $eventos[0]['tratado_em'] && 'uuid-novo' === $eventos[0]['id'];
 			} );
 
 		cp_backoffice_registar_evento( 'Novo', 'corpo', 'https://exemplo.test' );

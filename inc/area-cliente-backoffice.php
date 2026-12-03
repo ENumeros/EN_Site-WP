@@ -246,18 +246,50 @@ function cp_bo_render_faixa_pre_visualizacao() {
 
 // $tipo: documentos | mensagens | pendentes | lembretes — usado nos filtros
 // do Resumo (cp_bo_calc_tipo_evento() deduz o dos eventos antigos).
+// Cada evento é uma novidade para a equipa até alguém a tratar (2026-12-03):
+// 'tratado_em'/'tratado_por' vazios = por tratar. As por tratar nunca são
+// cortadas pelo limite (cp_bo_calc_aparar_eventos).
 function cp_backoffice_registar_evento( $titulo, $corpo, $url, $empresa_id = 0, $tipo = '' ) {
 	$eventos = cp_backoffice_listar_eventos( 0 );
 	array_unshift( $eventos, [
-		'titulo'     => $titulo,
-		'corpo'      => $corpo,
-		'url'        => $url,
-		'empresa_id' => (int) $empresa_id,
-		'tipo'       => (string) $tipo,
-		'criado_em'  => current_time( 'mysql' ),
+		'id'          => wp_generate_uuid4(),
+		'titulo'      => $titulo,
+		'corpo'       => $corpo,
+		'url'         => $url,
+		'empresa_id'  => (int) $empresa_id,
+		'tipo'        => (string) $tipo,
+		'criado_em'   => current_time( 'mysql' ),
+		'tratado_em'  => '',
+		'tratado_por' => 0,
 	] );
-	update_option( 'cp_eventos_staff', array_slice( $eventos, 0, 100 ), false );
+	update_option( 'cp_eventos_staff', cp_bo_calc_aparar_eventos( $eventos ), false );
 }
+
+// Marca como tratadas as novidades de uma empresa e tipo (tipo '' = todas
+// dessa empresa). Devolve quantas mudaram.
+function cp_backoffice_marcar_tratados( $empresa_id, $tipo = '', $user_id = 0 ) {
+	list( $eventos, $n ) = cp_bo_calc_marcar_tratados(
+		cp_backoffice_listar_eventos( 0 ),
+		(int) $empresa_id,
+		(string) $tipo,
+		$user_id ? (int) $user_id : get_current_user_id(),
+		current_time( 'mysql' )
+	);
+	if ( $n ) update_option( 'cp_eventos_staff', $eventos, false );
+	return $n;
+}
+
+// Backoffice › Resumo › matriz: botão "Tratado" de uma célula.
+function cp_bo_handle_tratar() {
+	if ( ! cp_backoffice_utilizador_tem_acesso( get_current_user_id() ) ) wp_die( esc_html__( 'Sem acesso.', 'contabilidade-pro' ), 403 );
+	check_admin_referer( 'cp_bo_tratar' );
+	$empresa_id = isset( $_POST['empresa_id'] ) ? absint( $_POST['empresa_id'] ) : 0;
+	$tipo       = isset( $_POST['tipo'] ) ? sanitize_key( wp_unslash( $_POST['tipo'] ) ) : '';
+	cp_backoffice_marcar_tratados( $empresa_id, $tipo );
+	wp_safe_redirect( home_url( '/backoffice/' ) . '#cp-bo-matriz' );
+	exit;
+}
+add_action( 'admin_post_cp_bo_tratar', 'cp_bo_handle_tratar' );
 
 function cp_backoffice_listar_eventos( $limite = 50 ) {
 	$eventos = get_option( 'cp_eventos_staff' );

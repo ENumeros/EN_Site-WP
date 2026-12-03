@@ -525,19 +525,29 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-bo-chip:hover{border-color:var(--ac-blue);color:var(--ac-text)}
 .ac-bo-chip.is-on{background:var(--ac-navy);border-color:var(--ac-navy);color:var(--ac-on-navy)}
 .ac-nav-conta{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.14);color:var(--ac-on-navy);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
-/* Backoffice — matriz de novidades e situação por cliente (2026-12-03) */
+/* Backoffice — matriz partilhada com a Work: por tratar + pendentes D/B (2026-12-03) */
 .ac-bo-matriz{margin-bottom:4px}
 .ac-bo-matriz-wrap{overflow-x:auto;margin:0 -6px}
-.ac-bo-matriz-tabela{min-width:520px}
-.ac-bo-matriz-tabela th,.ac-bo-matriz-tabela td{padding:10px 12px;vertical-align:top}
-.ac-bo-matriz-tabela tbody th{text-align:left;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ac-text);position:sticky;left:0;background:var(--ac-surface);min-width:160px}
-.ac-bo-matriz-tabela tbody th a{color:inherit}
-.ac-bo-matriz-tabela tr.tem-novas th{box-shadow:inset 3px 0 0 var(--ac-gold)}
-.ac-bo-matriz-tabela td.is-nova{background:var(--ac-badge-amber-bg)}
-.ac-bo-nova{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ac-badge-amber-fg);white-space:nowrap}
-.ac-bo-nova a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-.ac-bo-espera{font-size:13px;color:var(--ac-text);white-space:nowrap}
-.ac-bo-vazio{color:var(--ac-muted)}
+.ac-bo-matriz-tabela{min-width:900px}
+.ac-bo-matriz-tabela th,.ac-bo-matriz-tabela td{padding:8px 6px;vertical-align:middle}
+.ac-bo-matriz-tabela .ac-pm-cliente{text-align:left;font-size:13.5px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ac-text);position:sticky;left:0;background:var(--ac-surface);z-index:1;min-width:150px;max-width:220px}
+.ac-bo-matriz-tabela .ac-pm-cliente a{color:inherit}
+.ac-bo-matriz-tabela tr.tem-por-tratar .ac-pm-cliente{box-shadow:inset 3px 0 0 var(--ac-gold)}
+.ac-pm-mes{text-align:center !important;min-width:50px}
+.ac-pm-celula{text-align:center;white-space:nowrap}
+.ac-pm-futuro{opacity:.45}
+.ac-pm-por-tratar{min-width:180px}
+.ac-pm-chip{display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;font-size:12.5px;font-weight:700;color:var(--ac-badge-amber-fg);white-space:nowrap}
+.ac-pm-chip a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.ac-pm-vazio{color:var(--ac-muted)}
+.ac-pm-q{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;margin:0 1px;border-radius:5px;font-size:10px;font-weight:700;font-style:normal;border:1px solid transparent;vertical-align:middle}
+.ac-pm-cinzento{background:var(--ac-bg);color:var(--ac-muted);border-color:var(--ac-line)}
+.ac-pm-vermelho{background:var(--ac-badge-red-fg);color:#fff}
+.ac-pm-amarelo{background:var(--ac-badge-amber-bg);color:var(--ac-badge-amber-fg);border-color:var(--ac-badge-amber-fg)}
+.ac-pm-verde{background:var(--ac-badge-green-bg);color:var(--ac-badge-green-fg);border-color:var(--ac-badge-green-fg)}
+.ac-pm-legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ac-muted)}
+.ac-pm-legenda span{display:inline-flex;align-items:center;gap:5px}
+.ac-pm-legenda .ac-pm-q{width:13px;height:13px}
 .ac-bo-tratar{border:1px solid var(--ac-line);background:var(--ac-surface);color:var(--ac-muted);border-radius:999px;font-size:11.5px;font-weight:600;padding:2px 8px;cursor:pointer;min-height:24px}
 .ac-bo-tratar:hover{border-color:var(--ac-blue);color:var(--ac-text)}
 .ac-bo-kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}

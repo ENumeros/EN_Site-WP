@@ -291,6 +291,84 @@ function cp_bo_handle_tratar() {
 }
 add_action( 'admin_post_cp_bo_tratar', 'cp_bo_handle_tratar' );
 
+// ─── Matriz partilhada com a Work (2026-12-03) ─────────────────────────────
+// A mesma matriz aparece na Work (Portal do cliente › Pendentes) e aqui:
+//   POST /cp/v1/matriz             a Work envia os pendentes D/B do ano
+//   GET  /cp/v1/por-tratar         a Work lê o que está por tratar
+//   POST /cp/v1/por-tratar/tratar  o ✓ carregado na Work
+// O "por tratar" nasce e vive aqui; os pendentes vivem na Work.
+
+function cp_bo_rest_routes_matriz() {
+	register_rest_route( 'cp/v1', '/matriz', [
+		'methods'             => 'POST',
+		'callback'            => 'cp_bo_rest_matriz',
+		'permission_callback' => 'cp_ac_rest_permissao',
+		'args'                => [
+			'ano'    => [ 'required' => true, 'type' => 'integer' ],
+			'linhas' => [ 'required' => true, 'type' => 'array' ],
+		],
+	] );
+	register_rest_route( 'cp/v1', '/por-tratar', [
+		'methods'             => 'GET',
+		'callback'            => 'cp_bo_rest_por_tratar',
+		'permission_callback' => 'cp_ac_rest_permissao',
+	] );
+	register_rest_route( 'cp/v1', '/por-tratar/tratar', [
+		'methods'             => 'POST',
+		'callback'            => 'cp_bo_rest_tratar',
+		'permission_callback' => 'cp_ac_rest_permissao',
+		'args'                => [
+			'work_id' => [ 'required' => true, 'type' => 'string' ],
+			'tipo'    => [ 'required' => false, 'type' => 'string' ],
+			'quem'    => [ 'required' => false, 'type' => 'string' ],
+		],
+	] );
+}
+add_action( 'rest_api_init', 'cp_bo_rest_routes_matriz' );
+
+function cp_bo_rest_matriz( $request ) {
+	$mapa = [];
+	foreach ( get_posts( [ 'post_type' => 'cp_empresa', 'posts_per_page' => -1, 'post_status' => 'any', 'fields' => 'ids' ] ) as $id ) {
+		$work_id = (string) get_post_meta( $id, '_cp_work_id', true );
+		if ( '' !== $work_id ) $mapa[ $work_id ] = (int) $id;
+	}
+	$empresas = cp_bo_calc_normalizar_matriz( (array) $request->get_param( 'linhas' ), $mapa );
+	update_option( 'cp_matriz_pendentes', [
+		'ano'       => (int) $request->get_param( 'ano' ),
+		'gerado_em' => current_time( 'mysql' ),
+		'empresas'  => $empresas,
+	], false );
+	return rest_ensure_response( [ 'ok' => true, 'empresas' => count( $empresas ) ] );
+}
+
+function cp_bo_rest_por_tratar( $request ) {
+	$work_ids = [];
+	$saida    = [];
+	foreach ( cp_backoffice_listar_eventos( 0 ) as $e ) {
+		if ( ! cp_bo_calc_evento_por_tratar( $e ) ) continue;
+		$id = (int) ( $e['empresa_id'] ?? 0 );
+		if ( $id && ! isset( $work_ids[ $id ] ) ) $work_ids[ $id ] = (string) get_post_meta( $id, '_cp_work_id', true );
+		$saida[] = [
+			'id'        => (string) ( $e['id'] ?? '' ),
+			'work_id'   => $id ? $work_ids[ $id ] : '',
+			'tipo'      => cp_bo_calc_tipo_evento( $e ),
+			'titulo'    => (string) $e['titulo'],
+			'corpo'     => (string) $e['corpo'],
+			'url'       => (string) $e['url'],
+			'criado_em' => (string) $e['criado_em'],
+		];
+	}
+	return rest_ensure_response( [ 'por_tratar' => $saida, 'rotulos' => cp_bo_colunas_matriz() ] );
+}
+
+function cp_bo_rest_tratar( $request ) {
+	$work_id    = (string) $request->get_param( 'work_id' );
+	$empresa_id = '' === $work_id ? 0 : (int) cp_ac_empresa_by_work_id( $work_id );
+	if ( '' !== $work_id && ! $empresa_id ) return cp_ac_rest_erro_empresa_nao_encontrada();
+	$n = cp_backoffice_marcar_tratados( $empresa_id, sanitize_key( (string) $request->get_param( 'tipo' ) ) );
+	return rest_ensure_response( [ 'ok' => true, 'tratados' => $n ] );
+}
+
 function cp_backoffice_listar_eventos( $limite = 50 ) {
 	$eventos = get_option( 'cp_eventos_staff' );
 	$eventos = is_array( $eventos ) ? $eventos : [];

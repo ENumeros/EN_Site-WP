@@ -381,8 +381,15 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   à Work — `cp_rec_calc_por_emitir()`; o card abre `?vista=recebimentos`),
   pedidos sem resposta (documentos em falta e
   movimentos, só nas empresas com essa ferramenta ligada) e contas no site.
-  Abre com a matriz de novidades e situação por cliente (`#cp-bo-matriz`,
-  ver "Notificações push"); desde 2026-12-03 não há feed à parte (saíram a
+  Abre com a **matriz partilhada com a Work** (`#cp-bo-matriz`, a mesma de
+  Portal do cliente › Pendentes na Work): por cliente, "Por tratar" (o feed
+  de eventos por tratar, por área) e os 12 meses de pendentes D/B que a
+  Work envia em `POST /cp/v1/matriz` (opção `cp_matriz_pendentes`,
+  `cp_bo_calc_normalizar_matriz()`). A Work lê o por tratar em
+  `GET /cp/v1/por-tratar` e o ✓ dela chega por `POST /cp/v1/por-tratar/tratar`.
+  O "por tratar" vive aqui; os pendentes vivem na Work. Cores dos
+  quadrados: `cp_bo_calc_estado_pendente()`, a mesma regra da Work. Ver
+  também "Notificações push"; desde 2026-12-03 não há feed à parte (saíram a
   vista `notificacoes` e a "Atividade recente": a matriz substitui-as). As tarefas internas ficam na Work e nunca entram aqui. Os
   cálculos são as funções `cp_bo_calc_*` (puras, testadas em
   `tests/Unit/BackofficeResumoTest.php`). Vistas (`?vista=`): Resumo (omissão),

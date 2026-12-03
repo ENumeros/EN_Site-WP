@@ -128,62 +128,93 @@ function cp_bo_calc_marcar_tratados( array $eventos, $empresa_id, $tipo, $user_i
 	return [ $eventos, $n ];
 }
 
-// Linhas da matriz: uma por empresa com novidades por tratar ou com algo à
-// nossa espera. $situacao: [ empresa_id => [ 'nome' => ..., tipo => n, ... ] ]
-// (o que está à espera, por coluna); $nomes: [ empresa_id => nome ] para as
-// empresas que só aparecem pelas novidades. Empresa 0 = sem empresa (ex.
-// recebimentos do banco ainda sem cliente). Ordem: mais novidades primeiro,
-// depois mais coisas à espera, depois o nome.
-function cp_bo_calc_matriz( array $eventos, array $situacao, array $nomes, array $colunas ) {
+// Cor de um quadrado da matriz (a mesma regra da Work,
+// estado_matriz_pendentes): cinzento / vermelho / amarelo / verde.
+function cp_bo_calc_estado_pendente( $total, $respondidos ) {
+	$total = (int) $total;
+	if ( ! $total ) return 'cinzento';
+	if ( (int) $respondidos >= $total ) return 'verde';
+	return (int) $respondidos ? 'amarelo' : 'vermelho';
+}
+
+// Linhas da matriz partilhada com a Work (2026-12-03): uma por cliente, com
+// o que está por tratar (por área) e os 12 meses de pendentes D/B que a Work
+// envia (POST /cp/v1/matriz). $meses: [ empresa_id => [ 'meses' => [ m =>
+// [ 'doc' => [t, r], 'banco' => [t, r] ] ], 'sem_mes' => [t, r] ] ];
+// $nomes: [ empresa_id => "código · nome" ] (0 = sem cliente). Ordem: mais
+// por tratar primeiro, depois o nome (que começa pelo código, como na Work).
+function cp_bo_calc_matriz( array $eventos, array $meses, array $nomes ) {
 	$linhas = [];
-	$linha  = function ( $id ) use ( &$linhas, $situacao, $nomes, $colunas ) {
+	$linha  = function ( $id ) use ( &$linhas, $meses, $nomes ) {
 		if ( ! isset( $linhas[ $id ] ) ) {
-			$celulas = [];
-			foreach ( $colunas as $tipo ) {
-				$celulas[ $tipo ] = [ 'novas' => 0, 'espera' => (int) ( $situacao[ $id ][ $tipo ] ?? 0 ) ];
+			$m   = $meses[ $id ] ?? null;
+			$tem = false;
+			if ( $m ) {
+				foreach ( (array) ( $m['meses'] ?? [] ) as $cel ) {
+					if ( ! empty( $cel['doc'][0] ) || ! empty( $cel['banco'][0] ) ) $tem = true;
+				}
+				if ( ! empty( $m['sem_mes'][0] ) ) $tem = true;
 			}
 			$linhas[ $id ] = [
-				'empresa_id' => (int) $id,
-				'nome'       => $situacao[ $id ]['nome'] ?? ( $nomes[ $id ] ?? '' ),
-				'celulas'    => $celulas,
-				'novas'      => 0,
-				'espera'     => array_sum( array_column( $celulas, 'espera' ) ),
-				'desde'      => '',
+				'empresa_id'  => (int) $id,
+				'nome'        => $nomes[ $id ] ?? '',
+				'por_tratar'  => [],
+				'n'           => 0,
+				'desde'       => '',
+				'meses'       => $m ? (array) ( $m['meses'] ?? [] ) : [],
+				'sem_mes'     => $m ? (array) ( $m['sem_mes'] ?? [ 0, 0 ] ) : [ 0, 0 ],
+				'tem_pedidos' => $tem,
 			];
 		}
 		return $id;
 	};
-	foreach ( $situacao as $id => $s ) {
-		$linha( $id );
-		if ( ! $linhas[ $id ]['espera'] ) unset( $linhas[ $id ] );
-	}
+	foreach ( array_keys( $meses ) as $id ) $linha( $id );
 	foreach ( $eventos as $evento ) {
 		if ( ! cp_bo_calc_evento_por_tratar( $evento ) ) continue;
 		$tipo = cp_bo_calc_tipo_evento( $evento );
-		if ( ! in_array( $tipo, $colunas, true ) ) $tipo = 'outros';
-		if ( ! in_array( $tipo, $colunas, true ) ) continue;
-		$id = $linha( (int) ( $evento['empresa_id'] ?? 0 ) );
-		// Os eventos vêm do mais recente: o link da célula é o da última novidade.
-		if ( empty( $linhas[ $id ]['celulas'][ $tipo ]['url'] ) ) $linhas[ $id ]['celulas'][ $tipo ]['url'] = (string) ( $evento['url'] ?? '' );
-		$linhas[ $id ]['celulas'][ $tipo ]['novas']++;
-		$linhas[ $id ]['novas']++;
+		$id   = $linha( (int) ( $evento['empresa_id'] ?? 0 ) );
+		// Os eventos vêm do mais recente: o link é o da última.
+		if ( ! isset( $linhas[ $id ]['por_tratar'][ $tipo ] ) ) {
+			$linhas[ $id ]['por_tratar'][ $tipo ] = [ 'n' => 0, 'url' => (string) ( $evento['url'] ?? '' ) ];
+		}
+		$linhas[ $id ]['por_tratar'][ $tipo ]['n']++;
+		$linhas[ $id ]['n']++;
 		if ( ! $linhas[ $id ]['desde'] || $evento['criado_em'] < $linhas[ $id ]['desde'] ) $linhas[ $id ]['desde'] = $evento['criado_em'];
 	}
 	$linhas = array_values( $linhas );
 	usort( $linhas, function ( $a, $b ) {
-		return [ $b['novas'], $b['espera'], $a['nome'] ] <=> [ $a['novas'], $a['espera'], $b['nome'] ];
+		return [ $b['n'], $a['nome'] ] <=> [ $a['n'], $b['nome'] ];
 	} );
 	return $linhas;
 }
 
-// Colunas com alguma coisa em pelo menos uma linha (as outras não se mostram).
-function cp_bo_calc_colunas_usadas( array $linhas, array $colunas ) {
-	return array_values( array_filter( $colunas, function ( $tipo ) use ( $linhas ) {
-		foreach ( $linhas as $l ) {
-			if ( $l['celulas'][ $tipo ]['novas'] || $l['celulas'][ $tipo ]['espera'] ) return true;
+// Normaliza as linhas que a Work envia em POST /cp/v1/matriz: só as das
+// empresas que existem no site ($mapa: work_id => empresa_id), meses 1..12
+// e contagens [total, respondidos] inteiras.
+function cp_bo_calc_normalizar_matriz( array $linhas, array $mapa ) {
+	$par = function ( $v ) {
+		$v = is_array( $v ) ? array_values( $v ) : [];
+		return [ max( 0, (int) ( $v[0] ?? 0 ) ), max( 0, (int) ( $v[1] ?? 0 ) ) ];
+	};
+	$saida = [];
+	foreach ( $linhas as $l ) {
+		if ( ! is_array( $l ) ) continue;
+		$work_id = (string) ( $l['work_id'] ?? '' );
+		if ( ! isset( $mapa[ $work_id ] ) ) continue;
+		$meses = [];
+		for ( $m = 1; $m <= 12; $m++ ) {
+			$cel = $l['meses'][ $m ] ?? ( $l['meses'][ (string) $m ] ?? [] );
+			$meses[ $m ] = [ 'doc' => $par( $cel['doc'] ?? [] ), 'banco' => $par( $cel['banco'] ?? [] ) ];
 		}
-		return false;
-	} ) );
+		$saida[ $mapa[ $work_id ] ] = [ 'meses' => $meses, 'sem_mes' => $par( $l['sem_mes'] ?? [] ) ];
+	}
+	return $saida;
+}
+
+// Matriz guardada (a que a Work enviou), ou vazia.
+function cp_bo_matriz_guardada() {
+	$m = get_option( 'cp_matriz_pendentes' );
+	return is_array( $m ) ? $m + [ 'ano' => 0, 'gerado_em' => '', 'empresas' => [] ] : [ 'ano' => 0, 'gerado_em' => '', 'empresas' => [] ];
 }
 
 // ─── Último acesso dos clientes ─────────────────────────────────────────────
@@ -231,7 +262,6 @@ function cp_bo_resumo() {
 		'respostas'  => 0, 'respostas_empresas' => 0,
 		'lembretes'  => 0,
 		'empresas'   => [], 'conversas' => [], 'lembretes_lista' => [], 'pedidos' => [],
-		'situacao'   => [], 'pedidos_cliente' => [],
 	];
 
 	$empresas = cp_ac_ordenar_empresas( get_posts( [ 'post_type' => 'cp_empresa', 'posts_per_page' => -1, 'post_status' => 'publish', 'orderby' => 'title', 'order' => 'ASC' ] ) );
@@ -277,17 +307,6 @@ function cp_bo_resumo() {
 			$r['pedidos'][] = array_merge( $pedidos, [ 'empresa_id' => $id, 'empresa' => $nome ] );
 		}
 
-		// Matriz: o que está à nossa espera, por coluna (os pedidos ao
-		// cliente vão à parte: esperam por ele, não por nós).
-		$r['situacao'][ $id ] = [
-			'nome'       => $nome,
-			'mensagens'  => count( $conversas ),
-			'documentos' => count( $docs ),
-			'pendentes'  => count( $respostas ),
-			'lembretes'  => count( array_filter( $lembretes, function ( $l ) { return 'cliente' === $l['criado_por']; } ) ),
-		];
-		$r['pedidos_cliente'][ $id ] = $pedidos;
-
 		if ( $docs || $conversas || $respostas ) {
 			$r['empresas'][] = [
 				'id'         => $id,
@@ -316,11 +335,16 @@ function cp_bo_resumo() {
 		'sem_registo'  => count( array_filter( $clientes, function ( $c ) { return '' === $c['acesso']; } ) ),
 		'inativas'     => count( array_filter( $clientes, function ( $c ) use ( $limite_inativo ) { return '' !== $c['acesso'] && $c['acesso'] < $limite_inativo; } ) ),
 	];
-	$nomes = [];
-	foreach ( $empresas as $empresa ) $nomes[ $empresa->ID ] = $empresa->post_title;
-	$nomes[0]      = __( 'Sem cliente', 'contabilidade-pro' );
-	$r['matriz']   = cp_bo_calc_matriz( cp_backoffice_listar_eventos( 0 ), $r['situacao'], $nomes, array_keys( cp_bo_colunas_matriz() ) );
-	$r['novas']    = array_sum( array_column( $r['matriz'], 'novas' ) );
+	$matriz = cp_bo_matriz_guardada();
+	$nomes  = [ 0 => __( 'Sem cliente', 'contabilidade-pro' ) ];
+	foreach ( $empresas as $empresa ) {
+		$codigo = (string) get_post_meta( $empresa->ID, '_cp_codigo', true );
+		$nomes[ $empresa->ID ] = ( '' !== $codigo ? $codigo . ' · ' : '' ) . $empresa->post_title;
+	}
+	$r['matriz']     = cp_bo_calc_matriz( cp_backoffice_listar_eventos( 0 ), (array) $matriz['empresas'], $nomes );
+	$r['matriz_ano'] = (int) $matriz['ano'];
+	$r['matriz_em']  = (string) $matriz['gerado_em'];
+	$r['por_tratar'] = array_sum( array_column( $r['matriz'], 'n' ) );
 
 	$r['work_recolha'] = (string) get_option( 'cp_work_ultima_recolha', '' );
 	$r['recibos']      = cp_rec_calc_por_emitir( cp_rec_itens() );
@@ -344,26 +368,22 @@ function cp_bo_plural( $n, $um, $varios ) {
 	return sprintf( 1 === (int) $n ? $um : $varios, (int) $n );
 }
 
-// O que está à nossa espera numa célula, em texto curto.
-function cp_bo_texto_espera( $tipo, $n ) {
-	if ( ! $n ) return '';
-	switch ( $tipo ) {
-		case 'mensagens':  return cp_bo_plural( $n, __( '%d por responder', 'contabilidade-pro' ), __( '%d por responder', 'contabilidade-pro' ) );
-		case 'documentos': return cp_bo_plural( $n, __( '%d por recolher', 'contabilidade-pro' ), __( '%d por recolher', 'contabilidade-pro' ) );
-		case 'pendentes':  return cp_bo_plural( $n, __( '%d respondido', 'contabilidade-pro' ), __( '%d respondidos', 'contabilidade-pro' ) );
-		case 'lembretes':  return cp_bo_plural( $n, __( '%d do cliente', 'contabilidade-pro' ), __( '%d do cliente', 'contabilidade-pro' ) );
-	}
-	return (string) $n;
+// Nome de uma área "por tratar", em minúsculas (ex. "mensagens").
+function cp_bo_rotulo_por_tratar( $tipo ) {
+	$rotulos = cp_bo_colunas_matriz();
+	return mb_strtolower( $rotulos[ $tipo ] ?? $tipo );
 }
 
-// Matriz: empresas × áreas. Em cada célula, as novidades por tratar (com
-// link para a última e o botão ✓ "tratado") e o que está à nossa espera.
-// É para aqui que o aviso em bloco da equipa aponta (#cp-bo-matriz).
+// Matriz partilhada com a Work (Portal do cliente › Pendentes): por cliente,
+// o que está por tratar (link para a última + ✓ "tratado" para toda a
+// equipa) e os 12 meses de pendentes D/B que a Work envia. É para aqui que
+// o aviso em bloco da equipa aponta (#cp-bo-matriz).
 function cp_bo_render_matriz( array $r ) {
-	$rotulos = cp_bo_colunas_matriz();
-	$linhas  = $r['matriz'];
-	$colunas = cp_bo_calc_colunas_usadas( $linhas, array_keys( $rotulos ) );
-	$tratar  = function ( $empresa_id, $tipo, $rotulo, $titulo ) {
+	$linhas = array_values( array_filter( $r['matriz'], function ( $l ) { return $l['n'] || $l['tem_pedidos']; } ) );
+	$ano    = $r['matriz_ano'] ?: (int) current_time( 'Y' );
+	$mes_at = $ano === (int) current_time( 'Y' ) ? (int) current_time( 'n' ) : 13;
+	$meses  = [ 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez' ];
+	$tratar = function ( $empresa_id, $tipo, $rotulo, $titulo ) {
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline">
 			<input type="hidden" name="action" value="cp_bo_tratar">
@@ -374,68 +394,77 @@ function cp_bo_render_matriz( array $r ) {
 		</form>
 		<?php
 	};
+	$quadrado = function ( $letra, $nome, $mes_nome, $cel ) use ( $ano ) {
+		$t      = (int) ( $cel[0] ?? 0 );
+		$resp   = (int) ( $cel[1] ?? 0 );
+		$estado = cp_bo_calc_estado_pendente( $t, $resp );
+		$dica   = $nome . ' · ' . $mes_nome . ' ' . $ano . ': ' . ( $t ? sprintf( __( '%1$d de %2$d respondidos', 'contabilidade-pro' ), $resp, $t ) : __( 'sem pedidos', 'contabilidade-pro' ) );
+		echo '<span class="ac-pm-q ac-pm-' . esc_attr( $estado ) . '" title="' . esc_attr( $dica ) . '" aria-label="' . esc_attr( $dica ) . '">' . esc_html( $letra ) . '</span>';
+	};
 	?>
 	<section class="ac-card ac-bo-matriz" style="padding:22px" id="cp-bo-matriz">
 		<div class="ac-sec-head" style="margin-bottom:8px">
 			<div>
-				<h2 style="font-size:18px"><?php esc_html_e( 'Novidades e situação por cliente', 'contabilidade-pro' ); ?></h2>
+				<h2 style="font-size:18px"><?php echo esc_html( sprintf( __( 'Por tratar e pendentes de %d', 'contabilidade-pro' ), $ano ) ); ?></h2>
 				<div class="ac-sec-sub">
 					<?php
-					echo esc_html( $r['novas']
-						? sprintf( __( '%1$s por tratar · ✓ marca como tratado para toda a equipa', 'contabilidade-pro' ), cp_bo_plural( $r['novas'], __( '%d novidade', 'contabilidade-pro' ), __( '%d novidades', 'contabilidade-pro' ) ) )
-						: __( 'Nada novo por tratar.', 'contabilidade-pro' ) );
+					echo esc_html( $r['por_tratar']
+						? sprintf( __( '%s por tratar · ✓ marca como tratado para toda a equipa (também na Work)', 'contabilidade-pro' ), number_format_i18n( $r['por_tratar'] ) )
+						: __( 'Nada por tratar.', 'contabilidade-pro' ) );
+					if ( $r['matriz_em'] ) {
+						echo ' · ' . esc_html( sprintf( __( 'pendentes atualizados pela Work %s', 'contabilidade-pro' ), cp_bo_ha( $r['matriz_em'] ) ) );
+					}
 					?>
 				</div>
 			</div>
+			<div class="ac-pm-legenda" aria-label="<?php esc_attr_e( 'Legenda', 'contabilidade-pro' ); ?>">
+				<span><i class="ac-pm-q ac-pm-cinzento"></i><?php esc_html_e( 'sem pedidos', 'contabilidade-pro' ); ?></span>
+				<span><i class="ac-pm-q ac-pm-vermelho"></i><?php esc_html_e( 'sem resposta', 'contabilidade-pro' ); ?></span>
+				<span><i class="ac-pm-q ac-pm-amarelo"></i><?php esc_html_e( 'parcial', 'contabilidade-pro' ); ?></span>
+				<span><i class="ac-pm-q ac-pm-verde"></i><?php esc_html_e( 'tudo recebido', 'contabilidade-pro' ); ?></span>
+			</div>
 		</div>
 		<?php if ( empty( $linhas ) ) : ?>
-			<div class="ac-sec-sub" style="padding:10px 0"><?php esc_html_e( 'Nenhum cliente tem novidades nem nada à nossa espera.', 'contabilidade-pro' ); ?></div>
+			<div class="ac-sec-sub" style="padding:10px 0"><?php esc_html_e( 'Nenhum cliente com nada por tratar nem pendentes este ano.', 'contabilidade-pro' ); ?></div>
 		<?php else : ?>
 			<div class="ac-bo-matriz-wrap">
 				<table class="ac-table ac-bo-matriz-tabela">
 					<thead>
 						<tr>
-							<th scope="col"><?php esc_html_e( 'Cliente', 'contabilidade-pro' ); ?></th>
-							<?php foreach ( $colunas as $tipo ) : ?><th scope="col"><?php echo esc_html( $rotulos[ $tipo ] ); ?></th><?php endforeach; ?>
+							<th scope="col" class="ac-pm-cliente"><?php esc_html_e( 'Cliente', 'contabilidade-pro' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Por tratar', 'contabilidade-pro' ); ?></th>
+							<?php foreach ( $meses as $i => $m ) : ?><th scope="col" class="ac-pm-mes<?php echo $i + 1 > $mes_at ? ' ac-pm-futuro' : ''; ?>"><?php echo esc_html( $m ); ?></th><?php endforeach; ?>
 						</tr>
 					</thead>
 					<tbody>
-						<?php foreach ( $linhas as $l ) :
-							$id     = $l['empresa_id'];
-							$pedido = $r['pedidos_cliente'][ $id ] ?? [ 'documentos' => 0, 'movimentos' => 0 ];
-							?>
-							<tr<?php echo $l['novas'] ? ' class="tem-novas"' : ''; ?>>
-								<th scope="row">
+						<?php foreach ( $linhas as $l ) : $id = $l['empresa_id']; ?>
+							<tr<?php echo $l['n'] ? ' class="tem-por-tratar"' : ''; ?>>
+								<th scope="row" class="ac-pm-cliente">
 									<?php if ( $id ) : ?>
 										<a href="<?php echo esc_url( cp_bo_url_empresa( $id ) ); ?>"><?php echo esc_html( $l['nome'] ); ?></a>
 									<?php else : ?>
 										<?php echo esc_html( $l['nome'] ); ?>
 									<?php endif; ?>
-									<?php if ( $l['novas'] ) : ?>
-										<div class="ac-sec-sub"><?php echo esc_html( sprintf( __( 'desde %s', 'contabilidade-pro' ), cp_bo_ha( $l['desde'] ) ) ); ?> · <?php $tratar( $id, '', __( 'tudo tratado', 'contabilidade-pro' ), __( 'Marcar todas as novidades deste cliente como tratadas', 'contabilidade-pro' ) ); ?></div>
-									<?php endif; ?>
+									<?php if ( $l['n'] ) : ?><div class="ac-sec-sub"><?php echo esc_html( sprintf( __( 'desde %s', 'contabilidade-pro' ), cp_bo_ha( $l['desde'] ) ) ); ?></div><?php endif; ?>
 								</th>
-								<?php foreach ( $colunas as $tipo ) :
-									$c       = $l['celulas'][ $tipo ];
-									$espera  = cp_bo_texto_espera( $tipo, $c['espera'] );
-									$cliente = 'pendentes' === $tipo && ( $pedido['documentos'] || $pedido['movimentos'] )
-										? cp_bo_plural( $pedido['documentos'] + $pedido['movimentos'], __( '%d pedido ao cliente', 'contabilidade-pro' ), __( '%d pedidos ao cliente', 'contabilidade-pro' ) )
-										: '';
-									?>
-									<td<?php echo $c['novas'] ? ' class="is-nova"' : ''; ?>>
-										<?php if ( $c['novas'] ) : ?>
-											<span class="ac-bo-nova">
-												<?php if ( ! empty( $c['url'] ) ) : ?><a href="<?php echo esc_url( $c['url'] ); ?>"><?php endif; ?>
-												<?php echo esc_html( cp_bo_plural( $c['novas'], __( '%d nova', 'contabilidade-pro' ), __( '%d novas', 'contabilidade-pro' ) ) ); ?>
-												<?php if ( ! empty( $c['url'] ) ) : ?></a><?php endif; ?>
-												<?php $tratar( $id, $tipo, '✓', __( 'Marcar como tratado', 'contabilidade-pro' ) ); ?>
-											</span>
-										<?php endif; ?>
-										<?php if ( $espera ) : ?><div class="ac-bo-espera"><?php echo esc_html( $espera ); ?></div><?php endif; ?>
-										<?php if ( $cliente ) : ?><div class="ac-sec-sub"><?php echo esc_html( $cliente ); ?></div><?php endif; ?>
-										<?php if ( ! $c['novas'] && ! $espera && ! $cliente ) : ?><span class="ac-bo-vazio">—</span><?php endif; ?>
+								<td class="ac-pm-por-tratar">
+									<?php if ( ! $l['n'] ) : ?><span class="ac-pm-vazio">—</span><?php endif; ?>
+									<?php foreach ( $l['por_tratar'] as $tipo => $p ) : ?>
+										<span class="ac-pm-chip">
+											<?php if ( $p['url'] ) : ?><a href="<?php echo esc_url( $p['url'] ); ?>"><?php endif; ?>
+											<?php echo esc_html( cp_bo_rotulo_por_tratar( $tipo ) . ' (' . $p['n'] . ')' ); ?>
+											<?php if ( $p['url'] ) : ?></a><?php endif; ?>
+											<?php $tratar( $id, $tipo, '✓', __( 'Marcar como tratado', 'contabilidade-pro' ) ); ?>
+										</span>
+									<?php endforeach; ?>
+									<?php if ( count( $l['por_tratar'] ) > 1 ) $tratar( $id, '', __( 'tudo ✓', 'contabilidade-pro' ), __( 'Marcar tudo deste cliente como tratado', 'contabilidade-pro' ) ); ?>
+								</td>
+								<?php for ( $m = 1; $m <= 12; $m++ ) : $cel = $l['meses'][ $m ] ?? []; ?>
+									<td class="ac-pm-celula<?php echo $m > $mes_at ? ' ac-pm-futuro' : ''; ?>">
+										<?php $quadrado( 'D', __( 'Documentos', 'contabilidade-pro' ), $meses[ $m - 1 ], $cel['doc'] ?? [ 0, 0 ] ); ?>
+										<?php $quadrado( 'B', __( 'Banco', 'contabilidade-pro' ), $meses[ $m - 1 ], $cel['banco'] ?? [ 0, 0 ] ); ?>
 									</td>
-								<?php endforeach; ?>
+								<?php endfor; ?>
 							</tr>
 						<?php endforeach; ?>
 					</tbody>

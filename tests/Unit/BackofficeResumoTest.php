@@ -55,34 +55,53 @@ final class BackofficeResumoTest extends TestCase {
 		self::assertSame( 2, $n );
 	}
 
-	public function test_matriz_junta_novidades_e_situacao_por_cliente(): void {
-		$colunas  = [ 'mensagens', 'documentos', 'pendentes', 'recebimentos', 'outros' ];
-		$situacao = [
-			1 => [ 'nome' => 'Alfa', 'mensagens' => 1, 'documentos' => 0, 'pendentes' => 0 ],
-			2 => [ 'nome' => 'Beta', 'mensagens' => 0, 'documentos' => 0, 'pendentes' => 0 ],
-			3 => [ 'nome' => 'Gama', 'mensagens' => 0, 'documentos' => 2, 'pendentes' => 1 ],
+	public function test_estado_do_quadrado_igual_ao_da_work(): void {
+		self::assertSame( 'cinzento', cp_bo_calc_estado_pendente( 0, 0 ) );
+		self::assertSame( 'vermelho', cp_bo_calc_estado_pendente( 3, 0 ) );
+		self::assertSame( 'amarelo', cp_bo_calc_estado_pendente( 3, 1 ) );
+		self::assertSame( 'verde', cp_bo_calc_estado_pendente( 3, 3 ) );
+	}
+
+	public function test_matriz_junta_por_tratar_e_pendentes_por_cliente(): void {
+		$vazio = [ 'meses' => [], 'sem_mes' => [ 0, 0 ] ];
+		$meses = [
+			1 => $vazio,
+			3 => [ 'meses' => [ 11 => [ 'doc' => [ 2, 1 ], 'banco' => [ 0, 0 ] ] ], 'sem_mes' => [ 0, 0 ] ],
 		];
+		$nomes   = [ 0 => 'Sem cliente', 1 => '001 · Alfa', 2 => '002 · Beta', 3 => '003 · Gama' ];
 		$eventos = [
 			self::evento( 2, 'documentos', '2026-12-03 12:00:00' ),
 			self::evento( 2, 'documentos', '2026-12-03 09:00:00' ),
-			self::evento( 1, 'mensagens', '2026-12-03 11:00:00' ),
+			self::evento( 2, 'mensagens', '2026-12-03 10:00:00' ),
 			self::evento( 0, 'recebimentos', '2026-12-03 08:00:00' ),
 			self::evento( 1, 'mensagens', '2026-12-02 08:00:00', 'tratado' ),
-			self::evento( 1, 'coisa_nova', '2026-12-03 07:00:00' ),
 		];
-		$linhas = cp_bo_calc_matriz( $eventos, $situacao, [ 0 => 'Sem cliente' ], $colunas );
+		$linhas = cp_bo_calc_matriz( $eventos, $meses, $nomes );
 
-		// Beta (2 novas) e Alfa (2 novas, mas com algo à espera) antes; Gama
-		// só aparece pela situação; Beta sem situação só aparece pelas novas.
-		self::assertSame( [ 'Alfa', 'Beta', 'Sem cliente', 'Gama' ], array_column( $linhas, 'nome' ) );
-		self::assertSame( [ 'novas' => 2, 'espera' => 0, 'url' => 'u-2-documentos-2026-12-03 12:00:00' ], $linhas[1]['celulas']['documentos'] );
-		self::assertSame( '2026-12-03 09:00:00', $linhas[1]['desde'] );
-		self::assertSame( 1, $linhas[0]['celulas']['mensagens']['novas'] );
-		self::assertSame( 1, $linhas[0]['celulas']['outros']['novas'] );
-		self::assertSame( 3, $linhas[3]['espera'] );
+		// Mais por tratar primeiro; depois pelo nome (código).
+		self::assertSame( [ '002 · Beta', 'Sem cliente', '001 · Alfa', '003 · Gama' ], array_column( $linhas, 'nome' ) );
+		self::assertSame( 3, $linhas[0]['n'] );
+		self::assertSame( [ 'n' => 2, 'url' => 'u-2-documentos-2026-12-03 12:00:00' ], $linhas[0]['por_tratar']['documentos'] );
+		self::assertSame( '2026-12-03 09:00:00', $linhas[0]['desde'] );
+		self::assertFalse( $linhas[0]['tem_pedidos'] );
+		self::assertSame( [], $linhas[2]['por_tratar'] );
+		self::assertFalse( $linhas[2]['tem_pedidos'] );
+		self::assertTrue( $linhas[3]['tem_pedidos'] );
+		self::assertSame( [ 2, 1 ], $linhas[3]['meses'][11]['doc'] );
+	}
 
-		self::assertSame( [ 'mensagens', 'documentos', 'pendentes', 'recebimentos', 'outros' ], cp_bo_calc_colunas_usadas( $linhas, $colunas ) );
-		self::assertSame( [ 'documentos', 'pendentes' ], cp_bo_calc_colunas_usadas( [ $linhas[3] ], $colunas ) );
+	public function test_normalizar_matriz_so_empresas_do_site_e_12_meses(): void {
+		$linhas = [
+			[ 'work_id' => '5', 'meses' => [ '11' => [ 'doc' => [ 3, 1 ], 'banco' => [ '2', '2' ] ] ], 'sem_mes' => [ 1, 0 ] ],
+			[ 'work_id' => '99', 'meses' => [] ],
+			'lixo',
+		];
+		$saida = cp_bo_calc_normalizar_matriz( $linhas, [ '5' => 50 ] );
+		self::assertSame( [ 50 ], array_keys( $saida ) );
+		self::assertCount( 12, $saida[50]['meses'] );
+		self::assertSame( [ 'doc' => [ 3, 1 ], 'banco' => [ 2, 2 ] ], $saida[50]['meses'][11] );
+		self::assertSame( [ 'doc' => [ 0, 0 ], 'banco' => [ 0, 0 ] ], $saida[50]['meses'][1] );
+		self::assertSame( [ 1, 0 ], $saida[50]['sem_mes'] );
 	}
 
 	public function test_tipo_guardado_tem_prioridade(): void {

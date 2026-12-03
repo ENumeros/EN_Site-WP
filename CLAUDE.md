@@ -380,15 +380,16 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   de `cp_recebimentos`, com valor, o mais antigo e quantos já estão pedidos
   à Work — `cp_rec_calc_por_emitir()`; o card abre `?vista=recebimentos`),
   pedidos sem resposta (documentos em falta e
-  movimentos, só nas empresas com essa ferramenta ligada), contas no site e
-  o feed. As tarefas internas ficam na Work e nunca entram aqui. Os
+  movimentos, só nas empresas com essa ferramenta ligada) e contas no site.
+  Abre com a matriz de novidades e situação por cliente (`#cp-bo-matriz`,
+  ver "Notificações push"); desde 2026-12-03 não há feed à parte (saíram a
+  vista `notificacoes` e a "Atividade recente": a matriz substitui-as). As tarefas internas ficam na Work e nunca entram aqui. Os
   cálculos são as funções `cp_bo_calc_*` (puras, testadas em
-  `tests/Unit/BackofficeResumoTest.php`). A página tem três vistas
-  (`?vista=`): Resumo (omissão), `notificacoes` (o feed completo) e
-  `empresa` (Lembretes + Mensagens; também quando há `empresa_id`).
+  `tests/Unit/BackofficeResumoTest.php`). Vistas (`?vista=`): Resumo (omissão),
+  `empresa` (Lembretes + Mensagens; também quando há `empresa_id`),
+  `recebimentos`, `contas` e `cliente`.
   Dados novos que isto guarda: `_cp_ultimo_acesso` (user meta, hook
-  `wp_login`), `_cp_bo_visita` (user meta, "Novo" desde a visita anterior,
-  janela de 30 min) e a opção `cp_work_ultima_recolha` (gravada em
+  `wp_login`) e a opção `cp_work_ultima_recolha` (gravada em
   `GET /documentos/novos`). Os eventos ganharam `tipo` (último argumento de
   `cp_push_notificar_equipa()`); nos antigos é deduzido do título. Regras:
   estados vazios com texto, nunca zeros; cinco cards numa linha no

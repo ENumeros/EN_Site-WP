@@ -320,7 +320,6 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 
 /* Backoffice — feed de eventos */
 .ac-evento-sem-leitura{box-shadow:inset 3px 0 0 var(--ac-gold)}
-.ac-evento-empresa{font-size:12px;color:var(--ac-muted);margin-top:2px}
 
 /* Instalar app (instruções iOS, sem beforeinstallprompt no Safari) */
 .ac-pwa-instrucoes{margin:14px 32px 0;padding:12px 16px;background:var(--ac-bg);border:1px solid var(--ac-line);border-radius:10px;font-size:13px;color:var(--ac-text)}
@@ -520,7 +519,7 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-tab:hover{color:var(--ac-text);background:var(--ac-row-hover)}
 .ac-tab.is-on{color:var(--ac-text);border-bottom-color:var(--ac-blue)}
 
-/* Backoffice — Resumo (SITE-009): filtros da Atividade recente */
+/* Filtros em chips (Área de Cliente e Backoffice) */
 .ac-bo-filtros{display:flex;gap:6px;flex-wrap:wrap}
 .ac-bo-chip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ac-line);background:var(--ac-surface);color:var(--ac-text);font-size:12.5px;font-weight:600}
 .ac-bo-chip:hover{border-color:var(--ac-blue);color:var(--ac-text)}

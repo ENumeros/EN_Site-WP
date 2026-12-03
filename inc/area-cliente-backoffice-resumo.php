@@ -13,10 +13,6 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-// Só é "novidade" o que chegou depois da visita anterior; uma visita nova só
-// conta depois de 30 min sem abrir o Resumo (recarregar não apaga o "Novo").
-const CP_BO_JANELA_VISITA = 1800;
-
 // Contas sem entrar há mais do que isto contam como inativas.
 const CP_BO_DIAS_INATIVO = 30;
 
@@ -188,21 +184,6 @@ function cp_bo_calc_colunas_usadas( array $linhas, array $colunas ) {
 		}
 		return false;
 	} ) );
-}
-
-// Avança a visita do utilizador. $guardada: [ 'anterior' => ..., 'atual' => ... ]
-// (timestamps). Devolve [ novo_valor_a_guardar, momento_desde_o_qual_e_novo ].
-function cp_bo_calc_visita( $guardada, $agora ) {
-	$guardada = is_array( $guardada ) ? $guardada : [];
-	$anterior = isset( $guardada['anterior'] ) ? (int) $guardada['anterior'] : 0;
-	$atual    = isset( $guardada['atual'] ) ? (int) $guardada['atual'] : 0;
-	if ( ! $atual ) {
-		return [ [ 'anterior' => $agora, 'atual' => $agora ], $agora ];
-	}
-	if ( $agora - $atual > CP_BO_JANELA_VISITA ) {
-		return [ [ 'anterior' => $atual, 'atual' => $agora ], $atual ];
-	}
-	return [ [ 'anterior' => $anterior, 'atual' => $agora ], $anterior ?: $atual ];
 }
 
 // ─── Último acesso dos clientes ─────────────────────────────────────────────
@@ -468,20 +449,6 @@ function cp_bo_render_matriz( array $r ) {
 function cp_bo_render_resumo( $r = null ) {
 	$r = $r ?: cp_bo_resumo();
 
-	list( $visita, $novo_desde_ts ) = cp_bo_calc_visita( get_user_meta( get_current_user_id(), '_cp_bo_visita', true ), current_time( 'timestamp' ) );
-	update_user_meta( get_current_user_id(), '_cp_bo_visita', $visita );
-	$novo_desde = gmdate( 'Y-m-d H:i:s', $novo_desde_ts );
-
-	$tipos   = [ '' => __( 'Tudo', 'contabilidade-pro' ), 'documentos' => __( 'Documentos', 'contabilidade-pro' ), 'mensagens' => __( 'Mensagens', 'contabilidade-pro' ), 'pendentes' => __( 'Pendentes', 'contabilidade-pro' ), 'lembretes' => __( 'Lembretes', 'contabilidade-pro' ) ];
-	$filtro  = isset( $_GET['tipo'] ) ? sanitize_key( wp_unslash( $_GET['tipo'] ) ) : '';
-	$filtro  = isset( $tipos[ $filtro ] ) ? $filtro : '';
-	$eventos = cp_backoffice_listar_eventos( 0 );
-	$n_novos = count( array_filter( $eventos, function ( $e ) use ( $novo_desde ) { return $e['criado_em'] > $novo_desde; } ) );
-	if ( $filtro ) {
-		$eventos = array_values( array_filter( $eventos, function ( $e ) use ( $filtro ) { return cp_bo_calc_tipo_evento( $e ) === $filtro; } ) );
-	}
-	$eventos = array_slice( $eventos, 0, 8 );
-	$base    = get_permalink();
 	?>
 	<div>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Resumo da Área de Cliente', 'contabilidade-pro' ); ?></h1>
@@ -556,45 +523,6 @@ function cp_bo_render_resumo( $r = null ) {
 				<?php endforeach; ?>
 			</section>
 
-			<section class="ac-card" style="padding:22px">
-				<div class="ac-sec-head">
-					<div>
-						<h2 style="font-size:18px"><?php esc_html_e( 'Atividade recente', 'contabilidade-pro' ); ?></h2>
-						<div class="ac-sec-sub">
-							<?php
-							echo esc_html( $n_novos
-								? cp_bo_plural( $n_novos, __( '%d novidade desde a sua última visita', 'contabilidade-pro' ), __( '%d novidades desde a sua última visita', 'contabilidade-pro' ) )
-								: __( 'Nada de novo desde a sua última visita', 'contabilidade-pro' ) );
-							?>
-						</div>
-					</div>
-					<div class="ac-bo-filtros">
-						<?php foreach ( $tipos as $chave => $rotulo ) : ?>
-							<a class="ac-bo-chip<?php echo $filtro === $chave ? ' is-on' : ''; ?>" href="<?php echo esc_url( ( $chave ? add_query_arg( 'tipo', $chave, $base ) : $base ) . '#cp-bo-atividade' ); ?>"<?php echo $filtro === $chave ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $rotulo ); ?></a>
-						<?php endforeach; ?>
-					</div>
-				</div>
-				<div id="cp-bo-atividade">
-					<?php if ( empty( $eventos ) ) : ?>
-						<div class="ac-sec-sub" style="padding:10px 0"><?php esc_html_e( 'Sem atividade deste tipo.', 'contabilidade-pro' ); ?></div>
-					<?php endif; ?>
-					<?php foreach ( $eventos as $evento ) : ?>
-						<div class="ac-req-row" style="align-items:center">
-							<div>
-								<div style="font-size:14px;font-weight:600">
-									<?php echo esc_html( $evento['titulo'] ); ?>
-									<?php if ( $evento['criado_em'] > $novo_desde ) : ?><span class="ac-badge ac-badge-amber" style="margin-left:8px"><?php esc_html_e( 'Novo', 'contabilidade-pro' ); ?></span><?php endif; ?>
-								</div>
-								<div class="ac-sec-sub"><?php echo esc_html( $evento['corpo'] ); ?> · <?php echo esc_html( cp_bo_ha( $evento['criado_em'] ) ); ?></div>
-							</div>
-							<?php if ( ! empty( $evento['empresa_id'] ) && 'cp_empresa' === get_post_type( $evento['empresa_id'] ) ) : ?>
-								<a class="ac-btn ac-btn-ghost" style="padding:9px 14px" href="<?php echo esc_url( cp_bo_url_empresa( $evento['empresa_id'], 'mensagens' === cp_bo_calc_tipo_evento( $evento ) ? 'cp-backoffice-mensagens' : 'cp-backoffice-tarefas' ) ); ?>"><?php esc_html_e( 'Abrir', 'contabilidade-pro' ); ?></a>
-							<?php endif; ?>
-						</div>
-					<?php endforeach; ?>
-					<a href="<?php echo esc_url( add_query_arg( 'vista', 'notificacoes', $base ) ); ?>" style="display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:600"><?php esc_html_e( 'Ver todas as notificações →', 'contabilidade-pro' ); ?></a>
-				</div>
-			</section>
 		</div>
 
 		<div class="ac-dashboard-side">

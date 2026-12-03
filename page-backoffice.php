@@ -65,7 +65,7 @@ else :
 	$bo_vista       = isset( $_GET['vista'] ) ? sanitize_key( wp_unslash( $_GET['vista'] ) ) : '';
 	if ( $bo_empresa_id ) {
 		$bo_vista = 'empresa';
-	} elseif ( ! in_array( $bo_vista, [ 'notificacoes', 'empresa', 'recebimentos', 'contas', 'cliente' ], true ) ) {
+	} elseif ( ! in_array( $bo_vista, [ 'empresa', 'recebimentos', 'contas', 'cliente' ], true ) ) {
 		$bo_vista = 'resumo';
 	}
 	$bo_resumo    = cp_bo_resumo();
@@ -84,10 +84,6 @@ else :
 				<a class="ac-nav-link<?php echo 'resumo' === $bo_vista ? ' active' : ''; ?>" href="<?php echo esc_url( $bo_url_base ); ?>">
 					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="1.5"></rect><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"></rect><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"></rect><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"></rect></svg>
 					<?php esc_html_e( 'Resumo', 'contabilidade-pro' ); ?>
-				</a>
-				<a class="ac-nav-link<?php echo 'notificacoes' === $bo_vista ? ' active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'vista', 'notificacoes', $bo_url_base ) ); ?>">
-					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg>
-					<?php esc_html_e( 'Notificações', 'contabilidade-pro' ); ?>
 				</a>
 				<?php $bo_rec_n = cp_rec_contagem_por_tratar(); ?>
 				<a class="ac-nav-link<?php echo 'recebimentos' === $bo_vista ? ' active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'vista', 'recebimentos', $bo_url_base ) ); ?>">
@@ -172,43 +168,6 @@ else :
 					<?php cp_bocc_render_vista(); ?>
 				<?php elseif ( 'cliente' === $bo_vista ) : ?>
 					<?php cp_bo_render_vista_cliente(); ?>
-				<?php elseif ( 'notificacoes' === $bo_vista ) : $eventos = cp_backoffice_listar_eventos( 50 ); ?>
-				<div>
-					<h1 style="font-size:23px"><?php esc_html_e( 'Notificações', 'contabilidade-pro' ); ?></h1>
-					<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'O que mudou recentemente na Área de Cliente — cada entrada abre o sítio certo no wp-admin para agir.', 'contabilidade-pro' ); ?></div>
-				</div>
-
-				<?php if ( empty( $eventos ) ) : ?>
-					<?php cp_ac_vazio( __( 'Sem eventos recentes', 'contabilidade-pro' ), __( 'Quando houver novidade — por exemplo, um cliente responder a um pendente — aparece aqui.', 'contabilidade-pro' ) ); ?>
-				<?php else : ?>
-					<div class="ac-card" style="padding:22px">
-						<?php foreach ( $eventos as $evento ) : ?>
-							<div class="ac-req-row">
-								<div>
-									<div style="font-size:14px;font-weight:600"><?php echo esc_html( $evento['titulo'] ); ?></div>
-									<div class="ac-sec-sub"><?php echo esc_html( $evento['corpo'] ); ?></div>
-									<?php if ( ! empty( $evento['empresa_id'] ) && get_the_title( $evento['empresa_id'] ) ) : ?>
-										<div class="ac-evento-empresa"><?php echo esc_html( get_the_title( $evento['empresa_id'] ) ); ?></div>
-									<?php endif; ?>
-								</div>
-								<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-									<span class="ac-sec-sub">
-										<?php
-										printf(
-											/* translators: %s: há quanto tempo, ex. "3 horas" */
-											esc_html__( 'há %s', 'contabilidade-pro' ),
-											esc_html( human_time_diff( strtotime( $evento['criado_em'] ), current_time( 'timestamp' ) ) )
-										);
-										?>
-									</span>
-									<?php if ( ! empty( $evento['url'] ) ) : ?>
-										<a class="ac-btn ac-btn-ghost" style="padding:7px 12px" href="<?php echo esc_url( $evento['url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Abrir no wp-admin', 'contabilidade-pro' ); ?></a>
-									<?php endif; ?>
-								</div>
-							</div>
-						<?php endforeach; ?>
-					</div>
-				<?php endif; ?>
 				<?php else : ?>
 
 				<div id="cp-backoffice-tarefas">

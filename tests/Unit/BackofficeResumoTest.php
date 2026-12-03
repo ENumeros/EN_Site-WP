@@ -8,7 +8,6 @@ use Brain\Monkey\Functions;
  * @covers cp_bo_calc_tipo_evento
  * @covers cp_bo_calc_conversas_por_responder
  * @covers cp_bo_calc_pedidos_por_responder
- * @covers cp_bo_calc_visita
  */
 final class BackofficeResumoTest extends TestCase {
 
@@ -133,23 +132,5 @@ final class BackofficeResumoTest extends TestCase {
 		self::assertSame( 2, $r['documentos'] );
 		self::assertSame( 1, $r['movimentos'] );
 		self::assertSame( '2026-11-05', $r['desde'] );
-	}
-
-	public function test_primeira_visita_nao_marca_nada_como_novo(): void {
-		list( $guardar, $desde ) = cp_bo_calc_visita( '', 1000 );
-		self::assertSame( 1000, $desde );
-		self::assertSame( [ 'anterior' => 1000, 'atual' => 1000 ], $guardar );
-	}
-
-	public function test_recarregar_dentro_da_janela_mantem_o_novo(): void {
-		list( $guardar, $desde ) = cp_bo_calc_visita( [ 'anterior' => 500, 'atual' => 1000 ], 1000 + 60 );
-		self::assertSame( 500, $desde );
-		self::assertSame( 500, $guardar['anterior'] );
-	}
-
-	public function test_voltar_depois_da_janela_avanca_a_visita(): void {
-		list( $guardar, $desde ) = cp_bo_calc_visita( [ 'anterior' => 500, 'atual' => 1000 ], 1000 + CP_BO_JANELA_VISITA + 1 );
-		self::assertSame( 1000, $desde );
-		self::assertSame( [ 'anterior' => 1000, 'atual' => 1000 + CP_BO_JANELA_VISITA + 1 ], $guardar );
 	}
 }

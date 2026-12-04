@@ -13,6 +13,8 @@ use Brain\Monkey\Functions;
  * @covers cp_push_calc_resumo_entrega
  * @covers cp_push_calc_endpoint_do_utilizador
  * @covers cp_push_calc_resumo_equipa
+ * @covers cp_push_calc_eventos_por_avisar
+ * @covers cp_push_calc_ids_avisados
  * @covers cp_push_der_para_raw_ecdsa
  * @covers cp_push_hkdf_expand
  *
@@ -121,6 +123,20 @@ final class PushTest extends TestCase {
 		$um = cp_push_calc_resumo_equipa( [ [ 'empresa_id' => 0, 'tipo' => 'recebimentos' ] ], $nomes, $rotulos );
 		self::assertSame( '1 novidade em 1 cliente', $um['titulo'] );
 		self::assertSame( 'Sem cliente: recebimentos (1)', $um['corpo'] );
+	}
+
+	public function test_aviso_em_bloco_nao_perde_novidades_do_mesmo_segundo(): void {
+		self::loadThemeFile( 'inc/area-cliente-backoffice-resumo.php' );
+		$ev = function ( $id, $tratado = '' ) {
+			return [ 'id' => $id, 'tipo' => 'recebimentos', 'empresa_id' => 0, 'criado_em' => '2026-12-04 08:00:01', 'tratado_em' => $tratado ];
+		};
+		// Três recebimentos no mesmo segundo: o aviso imediato levou o "a".
+		$feed = [ $ev( 'c' ), $ev( 'b' ), $ev( 'a' ), $ev( 'x', '2026-12-04 09:00:00' ) ];
+		$avisados = cp_push_calc_ids_avisados( $feed, [ $ev( 'a' ) ], [ 'velho-fora-do-feed' ] );
+		self::assertSame( [ 'a' ], $avisados );
+		self::assertSame( [ 'c', 'b' ], array_column( cp_push_calc_eventos_por_avisar( $feed, $avisados ), 'id' ) );
+		// Os tratados entretanto e os sem id (antigos) não avisam.
+		self::assertSame( [], cp_push_calc_eventos_por_avisar( [ $ev( 'x', '2026-12-04 09:00:00' ), [ 'tipo' => 'x', 'tratado_em' => '' ] ], [] ) );
 	}
 
 	public function test_der_para_raw_ecdsa_remove_padding_de_sinal_e_repoe_zeros_a_esquerda(): void {

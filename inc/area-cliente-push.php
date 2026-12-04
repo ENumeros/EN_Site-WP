@@ -444,10 +444,8 @@ function cp_push_notificar_equipa( $titulo, $corpo, $url = '', $empresa_id = 0, 
 // Envia o aviso em bloco com as novidades por tratar que chegaram desde o
 // último. Sem novidades (ex. já tratadas entretanto) não envia nada.
 function cp_push_equipa_enviar_resumo() {
-	$desde   = (string) get_option( 'cp_push_equipa_desde', '' );
-	$eventos = array_values( array_filter( cp_backoffice_listar_eventos( 0 ), function ( $e ) use ( $desde ) {
-		return cp_bo_calc_evento_por_tratar( $e ) && (string) $e['criado_em'] > $desde;
-	} ) );
+	$feed    = cp_backoffice_listar_eventos( 0 );
+	$eventos = cp_push_calc_eventos_por_avisar( $feed, (array) get_option( 'cp_push_equipa_avisados', [] ) );
 	$nomes = [ 0 => __( 'Sem cliente', 'contabilidade-pro' ) ];
 	foreach ( $eventos as $e ) {
 		$id = (int) ( $e['empresa_id'] ?? 0 );
@@ -457,7 +455,7 @@ function cp_push_equipa_enviar_resumo() {
 	if ( null === $aviso ) return;
 
 	update_option( 'cp_push_equipa_ultimo', time(), false );
-	update_option( 'cp_push_equipa_desde', (string) $eventos[0]['criado_em'], false );
+	update_option( 'cp_push_equipa_avisados', cp_push_calc_ids_avisados( $feed, $eventos, (array) get_option( 'cp_push_equipa_avisados', [] ) ), false );
 
 	$payload = wp_json_encode( [
 		'titulo' => $aviso['titulo'],
@@ -472,6 +470,27 @@ function cp_push_equipa_enviar_resumo() {
 	}
 }
 add_action( 'cp_push_equipa_resumo', 'cp_push_equipa_enviar_resumo' );
+
+// Pura (testada): novidades por tratar que ainda não saíram num aviso. Vai
+// pelo id de cada evento, não pela hora: várias novidades chegam muitas vezes
+// no mesmo segundo (ex. os recebimentos do dia, num só pedido da Work) e só
+// a primeira saía no aviso imediato — as outras ficavam de fora para sempre.
+function cp_push_calc_eventos_por_avisar( array $feed, array $avisados ) {
+	$avisados = array_flip( array_map( 'strval', $avisados ) );
+	return array_values( array_filter( $feed, function ( $e ) use ( $avisados ) {
+		return cp_bo_calc_evento_por_tratar( $e ) && ! empty( $e['id'] ) && ! isset( $avisados[ (string) $e['id'] ] );
+	} ) );
+}
+
+// Pura (testada): ids já avisados depois deste aviso, só os que ainda estão
+// no feed (o feed é aparado, a lista não cresce sem fim).
+function cp_push_calc_ids_avisados( array $feed, array $enviados, array $avisados ) {
+	$no_feed = array_flip( array_map( 'strval', array_filter( array_column( $feed, 'id' ) ) ) );
+	$ids     = array_merge( array_map( 'strval', $avisados ), array_map( 'strval', array_column( $enviados, 'id' ) ) );
+	return array_values( array_unique( array_filter( $ids, function ( $id ) use ( $no_feed ) {
+		return isset( $no_feed[ $id ] );
+	} ) ) );
+}
 
 // Pura (testada): título e texto do aviso em bloco, ou null sem novidades.
 // Ex.: "3 novidades em 2 clientes" / "Alfa, Lda: mensagens (2) · Beta: documentos (1)".

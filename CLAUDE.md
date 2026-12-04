@@ -143,7 +143,10 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   por novidade: regista o evento (por tratar) e sai um aviso em bloco no
   máximo de hora a hora (`cp_push_equipa_enviar_resumo()`, evento agendado
   `cp_push_equipa_resumo`, texto em `cp_push_calc_resumo_equipa()`,
-  testada), que abre a matriz do Resumo (`#cp-bo-matriz`). Uma novidade
+  testada), que abre a matriz do Resumo (`#cp-bo-matriz`). O que já saiu
+  num aviso fica pelo id em `cp_push_equipa_avisados`
+  (`cp_push_calc_eventos_por_avisar()`/`cp_push_calc_ids_avisados()`) — não
+  pela hora, porque várias novidades chegam no mesmo segundo. Uma novidade
   fica por tratar até alguém da equipa carregar em ✓ na matriz
   (`admin_post_cp_bo_tratar`) ou, nas mensagens, responder ao cliente. É
   partilhado por toda a equipa. Os eventos anteriores a esta data contam

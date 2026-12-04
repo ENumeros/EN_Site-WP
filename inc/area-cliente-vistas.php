@@ -900,8 +900,8 @@ function cp_ac_vista_extratos() {
 		<?php if ( empty( $por_mes ) ) : ?>
 			<?php /* translators: %d: ano */ cp_ac_vazio( sprintf( __( 'Nada em %d', 'contabilidade-pro' ), $ano_ativo ), __( 'Ainda não há extratos deste ano. Os meses vão aparecer aqui quando a Entre Números os pedir.', 'contabilidade-pro' ) ); ?>
 		<?php else : ?>
-		<div class="ac-table-wrap">
-			<table class="ac-table">
+		<div class="ac-table-wrap ac-extratos-wrap">
+			<table class="ac-table ac-extratos-tabela">
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Mês', 'contabilidade-pro' ); ?></th>
@@ -913,9 +913,10 @@ function cp_ac_vista_extratos() {
 				<tbody>
 					<?php foreach ( $por_mes as $mes => $itens_do_mes ) : ?>
 						<tr>
-							<td style="font-weight:600;white-space:nowrap"><?php echo esc_html( $mes ); ?></td>
+							<td class="ac-extratos-mes" style="font-weight:600;white-space:nowrap"><?php echo esc_html( $mes ); ?></td>
 							<?php foreach ( $contas as $conta_id => $conta_nome ) : ?>
-								<td><?php cp_ac_render_celula_checklist( empty( $itens_do_mes[ $conta_id ] ) ? null : $itens_do_mes[ $conta_id ], $empresa_id, 'extrato' ); ?></td>
+								<?php /* data-conta: no telemóvel a tabela passa a lista e o nome da conta aparece por cima de cada célula (area-cliente.css). */ ?>
+								<td data-conta="<?php echo esc_attr( $conta_nome ); ?>"><?php cp_ac_render_celula_checklist( empty( $itens_do_mes[ $conta_id ] ) ? null : $itens_do_mes[ $conta_id ], $empresa_id, 'extrato' ); ?></td>
 							<?php endforeach; ?>
 						</tr>
 					<?php endforeach; ?>

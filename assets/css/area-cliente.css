@@ -65,6 +65,9 @@ a:hover{color:var(--ac-navy)}
 .ac-badge.ac-topbar-sinc{padding:7px 12px;border:1px solid var(--ac-line);border-radius:999px}
 .ac-empresa-chip{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--ac-line);background:var(--ac-bg);font-size:13px;font-weight:600;color:var(--ac-text)}
 .ac-content{padding:32px;display:flex;flex-direction:column;gap:26px;box-sizing:border-box}
+/* Com o botão "+" (fixo no canto inferior direito), o fim da página ganha
+   espaço para o último cartão/nota não ficar tapado pelo botão. */
+body:has(.ac-fab-wrap) .ac-content{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ac-user{display:flex;align-items:center;gap:14px}
 .ac-avatar{position:relative;width:34px;height:34px;border-radius:50%;background:var(--ac-blue);color:var(--ac-on-navy);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12.5px;flex:none}
 .ac-avatar-badge{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#C0392B;border:2px solid var(--ac-surface)}
@@ -145,6 +148,19 @@ a.ac-resumo-row:hover .ac-resumo-label{color:var(--ac-blue)}
 .ac-table-wrap{overflow-x:auto;border-radius:16px;background:var(--ac-surface);box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 26px -10px rgba(16,24,40,.12)}
 :root[data-theme="dark"] .ac-table-wrap{box-shadow:0 1px 2px rgba(0,0,0,.2),0 10px 26px -10px rgba(0,0,0,.4)}
 .ac-table-wrap .ac-table{min-width:560px}
+/* Extratos no telemóvel: em vez de uma tabela larga (uma coluna por conta,
+   com scroll para o lado), cada mês é um bloco com o mês em título e uma
+   linha por conta, com o nome da conta por cima (td[data-conta]). */
+@media (max-width:640px){
+	.ac-extratos-wrap .ac-extratos-tabela{min-width:0}
+	.ac-extratos-tabela thead{display:none}
+	.ac-extratos-tabela,.ac-extratos-tabela tbody,.ac-extratos-tabela tr,.ac-extratos-tabela td{display:block;width:auto}
+	.ac-extratos-tabela tr{padding:14px 16px;border-bottom:1px solid var(--ac-hairline)}
+	.ac-extratos-tabela tr:last-child{border-bottom:none}
+	.ac-extratos-tabela td,.ac-extratos-tabela tr:last-child td{padding:8px 0 0;border-bottom:none}
+	.ac-extratos-tabela td.ac-extratos-mes{padding:0;font-size:15px}
+	.ac-extratos-tabela td[data-conta]::before{content:attr(data-conta);display:block;margin-bottom:6px;color:var(--ac-muted);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+}
 .ac-icon-btn-sm{width:32px;height:32px;border-radius:8px;border:1px solid var(--ac-line);background:var(--ac-surface);display:inline-flex;align-items:center;justify-content:center;color:var(--ac-muted);cursor:pointer;flex:none}
 .ac-icon-btn-sm:hover{background:var(--ac-bg)}
 .ac-field label{font-size:11.5px;font-weight:600;color:var(--ac-muted);display:block;margin-bottom:4px}
@@ -287,7 +303,7 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-sidebar-backdrop.is-open{display:block}
 @media (max-width:860px){
 	.ac-sidebar-toggle{display:inline-flex}
-	.ac-sidebar{position:fixed;top:0;left:0;height:100vh;width:260px;max-width:82vw;z-index:30;transform:translateX(-100%);transition:transform .2s ease;overflow-y:auto}
+	.ac-sidebar{position:fixed;top:0;left:0;height:100vh;height:100dvh;width:260px;max-width:82vw;z-index:30;transform:translateX(-100%);transition:transform .2s ease;overflow-y:auto}
 	.ac-sidebar.is-open{transform:translateX(0)}
 	.ac-main{width:100%}
 	.ac-content{padding:20px}
@@ -325,7 +341,7 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-pwa-instrucoes{margin:14px 32px 0;padding:12px 16px;background:var(--ac-bg);border:1px solid var(--ac-line);border-radius:10px;font-size:13px;color:var(--ac-text)}
 
 /* Botão "+" flutuante de ações rápidas, canto inferior direito */
-.ac-fab-wrap{position:fixed;right:24px;bottom:24px;z-index:40}
+.ac-fab-wrap{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:40}
 .ac-fab{width:56px;height:56px;border-radius:50%;background:var(--ac-navy);color:var(--ac-on-navy);border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
 .ac-fab:hover{background:var(--ac-navy-strong)}
 .ac-fab-menu{position:absolute;right:0;bottom:68px;min-width:220px;background:var(--ac-surface);border:1px solid var(--ac-line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:6px;display:flex;flex-direction:column;gap:2px}

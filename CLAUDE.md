@@ -566,7 +566,14 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   cartões usam sempre `repeat(auto-fit,minmax(...))`, nunca
   `repeat(<número fixo>,...)` — um número fixo de colunas não cabe num
   ecrã estreito e causa scroll horizontal (era o bug do Dashboard antes
-  desta correção).
+  desta correção). Tabelas largas que o cliente usa no telemóvel (ex.
+  Extratos, uma coluna por conta) viram lista abaixo de 640px: cada `<td>`
+  leva `data-conta` e o CSS mostra-o por cima (`.ac-extratos-tabela`),
+  em vez de scroll para o lado dentro do cartão. O botão "+" (`.ac-fab-wrap`,
+  fixo) obriga a espaço no fundo: `body:has(.ac-fab-wrap) .ac-content`
+  tem `padding-bottom` próprio — não o tirar ao mexer no padding do
+  `.ac-content`. Alturas de ecrã inteiro usam `100dvh` (com `100vh` antes,
+  como recurso), para não ficarem atrás da barra do browser no telemóvel.
 
 ## Testes automáticos
 

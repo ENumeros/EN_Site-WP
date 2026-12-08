@@ -117,14 +117,23 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 					</a>
 				<?php endif; ?>
 
-				<?php if ( $tem_calendario_fiscal ) : ?>
-					<div class="ac-resumo-row">
+				<?php if ( $tem_calendario_fiscal ) :
+					$hoje_cal    = current_time( 'Y-m-d' );
+					$proximo_cal = cp_ac_cal_proximo( cp_ac_calendario( $empresa_id )['prazos'], $hoje_cal );
+					?>
+					<a href="<?php echo esc_url( cp_ac_vista_url( 'calendario_fiscal' ) ); ?>" class="ac-resumo-row">
 						<span class="ac-resumo-row-left">
 							<span class="ac-resumo-dot"></span>
 							<span class="ac-resumo-label"><?php esc_html_e( 'Próximo prazo', 'contabilidade-pro' ); ?></span>
 						</span>
-						<span class="ac-resumo-value"><?php esc_html_e( 'Sem prazos agendados', 'contabilidade-pro' ); ?></span>
-					</div>
+						<span class="ac-resumo-value">
+							<?php if ( $proximo_cal ) :
+								echo esc_html( $proximo_cal['titulo'] . ' · ' . cp_ac_cal_texto_dias( cp_ac_cal_dias_ate( $proximo_cal['data'], $hoje_cal ) ) );
+							else :
+								esc_html_e( 'Sem prazos agendados', 'contabilidade-pro' );
+							endif; ?>
+						</span>
+					</a>
 				<?php endif; ?>
 
 				<?php if ( $tem_mapas_gestao ) :
@@ -1130,16 +1139,7 @@ function cp_ac_vista_mapas_gestao() {
 }
 
 // ─── Calendário Fiscal ──────────────────────────────────────────────────────
-
-function cp_ac_vista_calendario_fiscal() {
-	?>
-	<div>
-		<h1 style="font-size:23px"><?php esc_html_e( 'Calendário', 'contabilidade-pro' ); ?></h1>
-	</div>
-
-	<?php cp_ac_vazio( __( 'Sem prazos registados', 'contabilidade-pro' ), __( 'Os próximos prazos e obrigações fiscais da sua empresa vão aparecer aqui.', 'contabilidade-pro' ) ); ?>
-	<?php
-}
+// cp_ac_vista_calendario_fiscal() está em inc/area-cliente-calendario.php (WORK-115).
 
 // ─── Mensagens ──────────────────────────────────────────────────────────────
 // Sem entrada no menu lateral, de propósito (como Lembretes) — só

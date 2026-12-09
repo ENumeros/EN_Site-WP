@@ -149,8 +149,9 @@ function cp_seo_json_ld() {
         '@context'    => 'https://schema.org',
         '@type'       => 'AccountingService',
         '@id'         => home_url( '/#empresa' ),
-        'name'        => cp_seo_marca(),
-        'description' => cp_seo_descricoes()['__inicio'],
+        'name'          => cp_seo_marca(),
+        'alternateName' => cp_seo_nomes_alternativos(),
+        'description'   => cp_seo_descricoes()['__inicio'],
         'url'         => home_url( '/' ),
         'logo'        => get_template_directory_uri() . '/assets/img/logo.png',
         'image'       => cp_seo_imagem()['url'],
@@ -172,9 +173,33 @@ function cp_seo_json_ld() {
         cp_url_rede_social( 'cp_instagram', 'https://www.instagram.com/e.numeros' ),
         cp_url_rede_social( 'cp_facebook', 'https://www.facebook.com/profile.php?id=100070119392664&locale=pt_PT' ),
     ] ) );
+    // Perfil da Empresa no Google (Maps). Fica fora de cp_url_rede_social(),
+    // que recusa endereços google.* para os ícones das redes sociais.
+    $perfil_google = esc_url_raw( trim( (string) cp_opt( 'cp_google_perfil' ) ), [ 'https' ] );
+    if ( $perfil_google ) $redes[] = $perfil_google;
     if ( $redes ) $dados['sameAs'] = $redes;
 
-    echo '<script type="application/ld+json">' . wp_json_encode( $dados, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n";
+    // WebSite: diz ao Google o nome do site (e as grafias sem acento),
+    // para pesquisas só pela marca, como "entre numeros".
+    $site = [
+        '@context'      => 'https://schema.org',
+        '@type'         => 'WebSite',
+        '@id'           => home_url( '/#website' ),
+        'name'          => cp_seo_marca(),
+        'alternateName' => cp_seo_nomes_alternativos(),
+        'url'           => home_url( '/' ),
+        'inLanguage'    => 'pt-PT',
+        'publisher'     => [ '@id' => home_url( '/#empresa' ) ],
+    ];
+
+    foreach ( [ $site, $dados ] as $bloco ) {
+        echo '<script type="application/ld+json">' . wp_json_encode( $bloco, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n";
+    }
+}
+
+// Outras formas como a marca é escrita/pesquisada.
+function cp_seo_nomes_alternativos() {
+    return [ 'Entre Numeros', 'Entre Números Contabilidade e Consultoria', 'enumeros' ];
 }
 add_action( 'wp_head', 'cp_seo_json_ld', 2 );
 
@@ -190,6 +215,17 @@ function cp_seo_customizer( $wp_customize ) {
         'description' => __( 'Formato: Mo-Fr 09:00-18:00. Vários intervalos separados por ";" (ex.: Mo-Fr 09:00-13:00; Mo-Fr 14:00-18:00).', 'contabilidade-pro' ),
         'section'     => 'cp_contact',
         'type'        => 'text',
+    ] );
+
+    $wp_customize->add_setting( 'cp_google_perfil', [
+        'default'           => '',
+        'sanitize_callback' => 'esc_url_raw',
+    ] );
+    $wp_customize->add_control( 'cp_google_perfil', [
+        'label'       => __( 'Perfil da Empresa no Google — URL', 'contabilidade-pro' ),
+        'description' => __( 'Link de partilha da ficha no Google Maps (ex.: https://maps.app.goo.gl/...). Só é usado nos dados para o Google.', 'contabilidade-pro' ),
+        'section'     => 'cp_contact',
+        'type'        => 'url',
     ] );
 }
 add_action( 'customize_register', 'cp_seo_customizer', 20 );

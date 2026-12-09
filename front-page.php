@@ -11,7 +11,7 @@
             <div class="hero__overlay" aria-hidden="true"></div>
             <div class="hero__content">
                 <h1 class="hero__title">Contabilidade, fiscalidade e recursos humanos, num só lugar.</h1>
-                <p class="hero__subtitle">Sediados em Coimbra, trabalhamos com empresas em todo o país, de forma simples e digital — reduzindo a burocracia de um gabinete tradicional.</p>
+                <p class="hero__subtitle">Sediada em Coimbra, a Entre Números trabalha com empresas em todo o país, de forma simples e digital — reduzindo a burocracia de um gabinete tradicional.</p>
                 <div class="hero__actions">
                     <a href="<?php echo esc_url( cp_opt( 'cp_hero_cta_url', '#contacto' ) ); ?>" class="btn btn--accent">
                         <?php echo esc_html( cp_opt( 'cp_hero_cta', 'Marcar reunião' ) ); ?>

@@ -197,7 +197,7 @@ function cp_rec_calc_contagem( array $itens ) {
 	return $n;
 }
 
-// Card "Recibos por emitir" do Resumo: recebimentos que esperam pela equipa
+// Linha "Recibos por emitir" do Resumo (antes da matriz): recebimentos que esperam pela equipa
 // (novo/erro), quanto valem, desde quando, e quantos já estão pedidos à Work.
 function cp_rec_calc_por_emitir( array $itens ) {
 	$r = [ 'total' => 0, 'erros' => 0, 'valor' => 0.0, 'desde' => '', 'pedidos' => 0 ];

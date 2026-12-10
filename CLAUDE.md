@@ -381,7 +381,9 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
   última mensagem é do cliente, respostas a pendentes por confirmar,
   lembretes em aberto, recibos por emitir (recebimentos novos/não emitidos
   de `cp_recebimentos`, com valor, o mais antigo e quantos já estão pedidos
-  à Work — `cp_rec_calc_por_emitir()`; o card abre `?vista=recebimentos`),
+  à Work — `cp_rec_calc_por_emitir()`; não é cartão: é uma linha própria
+  antes da matriz, `cp_bo_render_recibos_linha()`, vermelha/âmbar/verde,
+  sempre visível, que abre `?vista=recebimentos`),
   pedidos sem resposta (documentos em falta e
   movimentos, só nas empresas com essa ferramenta ligada) e contas no site.
   Abre com a **matriz partilhada com a Work** (`#cp-bo-matriz`, a mesma de

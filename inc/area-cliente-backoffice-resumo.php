@@ -475,6 +475,39 @@ function cp_bo_render_matriz( array $r ) {
 	<?php
 }
 
+// Recibos por emitir numa linha própria, antes da matriz: é trabalho nosso,
+// não algo que veio dos clientes, por isso fica fora da grelha de cartões.
+// Vermelho se algum não foi emitido, âmbar se há por emitir, verde discreto
+// quando não há nada (a linha fica sempre, como atalho para os recibos).
+function cp_bo_render_recibos_linha( array $rec ) {
+	$partes = [];
+	if ( $rec['total'] ) {
+		$partes[] = cp_rec_euros( $rec['valor'] );
+		if ( $rec['erros'] ) $partes[] = cp_bo_plural( $rec['erros'], __( '%d não emitido', 'contabilidade-pro' ), __( '%d não emitidos', 'contabilidade-pro' ) );
+		if ( $rec['desde'] ) $partes[] = sprintf( __( 'o mais antigo %s', 'contabilidade-pro' ), cp_bo_ha( $rec['desde'] ) );
+	}
+	if ( $rec['pedidos'] ) $partes[] = cp_bo_plural( $rec['pedidos'], __( '%d pedido à Work', 'contabilidade-pro' ), __( '%d pedidos à Work', 'contabilidade-pro' ) );
+
+	$cor    = $rec['erros'] ? 'red' : ( $rec['total'] ? 'amber' : 'green' );
+	$titulo = $rec['total']
+		? cp_bo_plural( $rec['total'], __( '%d recibo por emitir', 'contabilidade-pro' ), __( '%d recibos por emitir', 'contabilidade-pro' ) )
+		: __( 'Nada por emitir nos recibos', 'contabilidade-pro' );
+	$acao   = $rec['erros'] ? __( 'Ver erros →', 'contabilidade-pro' ) : ( $rec['total'] ? __( 'Emitir recibos →', 'contabilidade-pro' ) : __( 'Abrir recibos →', 'contabilidade-pro' ) );
+	?>
+	<a class="ac-bo-recibos <?php echo esc_attr( $cor ); ?>" href="<?php echo esc_url( cp_rec_url() ); ?>">
+		<span class="ac-bo-recibos-icon" aria-hidden="true">
+			<?php if ( 'green' === $cor ) : ?>
+				<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 9.5 17 19 7.5"></path></svg>
+			<?php else : ?>
+				<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>
+			<?php endif; ?>
+		</span>
+		<span class="ac-bo-recibos-texto"><strong><?php echo esc_html( $titulo ); ?></strong><?php foreach ( $partes as $p ) : ?><span class="ac-bo-recibos-sep"> · </span><?php echo esc_html( $p ); ?><?php endforeach; ?></span>
+		<span class="ac-bo-recibos-acao"><?php echo esc_html( $acao ); ?></span>
+	</a>
+	<?php
+}
+
 function cp_bo_render_resumo( $r = null ) {
 	$r = $r ?: cp_bo_resumo();
 
@@ -483,6 +516,8 @@ function cp_bo_render_resumo( $r = null ) {
 		<h1 style="font-size:23px"><?php esc_html_e( 'Resumo da Área de Cliente', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'O que os clientes fizeram no site e o que está à nossa espera.', 'contabilidade-pro' ); ?></div>
 	</div>
+
+	<?php cp_bo_render_recibos_linha( $r['recibos'] ); ?>
 
 	<?php cp_bo_render_matriz( $r ); ?>
 
@@ -498,19 +533,6 @@ function cp_bo_render_resumo( $r = null ) {
 			[ __( 'Lembretes em aberto', 'contabilidade-pro' ), $r['lembretes'], '',
 				$r['lembretes'] ? __( 'entre todas as empresas', 'contabilidade-pro' ) : __( 'Nenhum lembrete em aberto', 'contabilidade-pro' ), '#cp-bo-lembretes' ],
 		];
-		$rec    = $r['recibos'];
-		$rec_sub = [];
-		if ( $rec['total'] ) {
-			$rec_sub[] = cp_rec_euros( $rec['valor'] );
-			if ( $rec['desde'] ) $rec_sub[] = sprintf( __( 'o mais antigo %s', 'contabilidade-pro' ), cp_bo_ha( $rec['desde'] ) );
-			if ( $rec['erros'] ) $rec_sub[] = cp_bo_plural( $rec['erros'], __( '%d não emitido', 'contabilidade-pro' ), __( '%d não emitidos', 'contabilidade-pro' ) );
-		} else {
-			$rec_sub[] = __( 'Nada por emitir', 'contabilidade-pro' );
-		}
-		if ( $rec['pedidos'] ) $rec_sub[] = cp_bo_plural( $rec['pedidos'], __( '%d pedido à Work', 'contabilidade-pro' ), __( '%d pedidos à Work', 'contabilidade-pro' ) );
-		$cartoes[] = [ __( 'Recibos por emitir', 'contabilidade-pro' ), $rec['total'],
-			$rec['erros'] ? 'var(--ac-badge-red-fg)' : ( $rec['total'] ? 'var(--ac-badge-amber-fg)' : '' ),
-			implode( ' · ', $rec_sub ), cp_rec_url() ];
 		foreach ( $cartoes as $c ) :
 			?>
 			<a class="ac-card ac-bo-kpi" href="<?php echo esc_attr( $c[4] ); ?>">

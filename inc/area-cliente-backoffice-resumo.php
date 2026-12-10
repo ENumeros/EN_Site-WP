@@ -92,6 +92,12 @@ function cp_bo_colunas_matriz() {
 	];
 }
 
+// Tipos de evento que não entram na matriz (nem na do site, nem na da Work):
+// os recebimentos têm a sua própria linha "Recibos por emitir" no Resumo.
+function cp_bo_calc_fora_da_matriz( array $evento ) {
+	return 'recebimentos' === cp_bo_calc_tipo_evento( $evento );
+}
+
 // Por tratar = tem o campo 'tratado_em' e está vazio. Os eventos anteriores
 // a 2026-12-03 não o têm e contam como tratados (não reaparecem).
 function cp_bo_calc_evento_por_tratar( array $evento ) {
@@ -170,7 +176,7 @@ function cp_bo_calc_matriz( array $eventos, array $meses, array $nomes ) {
 	};
 	foreach ( array_keys( $meses ) as $id ) $linha( $id );
 	foreach ( $eventos as $evento ) {
-		if ( ! cp_bo_calc_evento_por_tratar( $evento ) ) continue;
+		if ( ! cp_bo_calc_evento_por_tratar( $evento ) || cp_bo_calc_fora_da_matriz( $evento ) ) continue;
 		$tipo = cp_bo_calc_tipo_evento( $evento );
 		$id   = $linha( (int) ( $evento['empresa_id'] ?? 0 ) );
 		// Os eventos vêm do mais recente: o link é o da última.

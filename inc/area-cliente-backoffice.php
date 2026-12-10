@@ -345,7 +345,7 @@ function cp_bo_rest_por_tratar( $request ) {
 	$work_ids = [];
 	$saida    = [];
 	foreach ( cp_backoffice_listar_eventos( 0 ) as $e ) {
-		if ( ! cp_bo_calc_evento_por_tratar( $e ) ) continue;
+		if ( ! cp_bo_calc_evento_por_tratar( $e ) || cp_bo_calc_fora_da_matriz( $e ) ) continue;
 		$id = (int) ( $e['empresa_id'] ?? 0 );
 		if ( $id && ! isset( $work_ids[ $id ] ) ) $work_ids[ $id ] = (string) get_post_meta( $id, '_cp_work_id', true );
 		$saida[] = [

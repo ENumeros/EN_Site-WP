@@ -79,15 +79,16 @@ final class BackofficeResumoTest extends TestCase {
 		$linhas = cp_bo_calc_matriz( $eventos, $meses, $nomes );
 
 		// Mais por tratar primeiro; depois pelo nome (código).
-		self::assertSame( [ '002 · Beta', 'Sem cliente', '001 · Alfa', '003 · Gama' ], array_column( $linhas, 'nome' ) );
+		// Os recebimentos não entram (têm linha própria no Resumo).
+		self::assertSame( [ '002 · Beta', '001 · Alfa', '003 · Gama' ], array_column( $linhas, 'nome' ) );
 		self::assertSame( 3, $linhas[0]['n'] );
 		self::assertSame( [ 'n' => 2, 'url' => 'u-2-documentos-2026-12-03 12:00:00' ], $linhas[0]['por_tratar']['documentos'] );
 		self::assertSame( '2026-12-03 09:00:00', $linhas[0]['desde'] );
 		self::assertFalse( $linhas[0]['tem_pedidos'] );
-		self::assertSame( [], $linhas[2]['por_tratar'] );
-		self::assertFalse( $linhas[2]['tem_pedidos'] );
-		self::assertTrue( $linhas[3]['tem_pedidos'] );
-		self::assertSame( [ 2, 1 ], $linhas[3]['meses'][11]['doc'] );
+		self::assertSame( [], $linhas[1]['por_tratar'] );
+		self::assertFalse( $linhas[1]['tem_pedidos'] );
+		self::assertTrue( $linhas[2]['tem_pedidos'] );
+		self::assertSame( [ 2, 1 ], $linhas[2]['meses'][11]['doc'] );
 	}
 
 	public function test_normalizar_matriz_so_empresas_do_site_e_12_meses(): void {

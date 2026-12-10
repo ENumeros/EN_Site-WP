@@ -120,6 +120,7 @@ else :
 					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6 19h3"></path><path d="M15 15.5 19.5 11 15 6.5"></path><path d="M19 11H9.5"></path></svg>
 					<?php esc_html_e( 'Sair', 'contabilidade-pro' ); ?>
 				</a>
+				<div class="ac-sidebar-versao" title="<?php esc_attr_e( 'Versão do tema do site (style.css)', 'contabilidade-pro' ); ?>">v<?php echo esc_html( wp_get_theme( get_template() )->get( 'Version' ) ); ?></div>
 			</div>
 		</nav>
 

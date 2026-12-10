@@ -27,6 +27,22 @@ deliberada entre as três é a chave de tema (`cp-theme`) e o prefixo comum
 
 ---
 
+## Versão (desde 2026-12-10)
+
+Cada commit sobe a linha `Version:` do `style.css` (é a que o WordPress
+mostra em Aparência › Temas e a que aparece no fundo do menu do
+Backoffice) e acrescenta uma entrada ao `CHANGELOG.md`, na secção do dia.
+A mensagem do commit começa pela versão: `v2.1.1 · Backoffice: …`.
+
+- **Trabalho novo** (funcionalidade que não existia): sobe o do meio e o
+  último recomeça em 1 — 2.1.7 → 2.2.1.
+- **Mexer no que já existe** (correção, ajuste, melhoria): sobe o último —
+  2.1.7 → 2.1.8.
+
+Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
+
+---
+
 ## Site público
 
 - Toda a configuração editável vive no Customizer (`cp_customizer()` em

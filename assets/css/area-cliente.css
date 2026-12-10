@@ -59,6 +59,7 @@ a:hover{color:var(--ac-navy)}
 .ac-nav-section-label{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ac-sidebar-text-muted);padding:16px 12px 6px}
 .ac-nav-group>.ac-nav-section-label:first-child{padding-top:4px}
 .ac-sidebar-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding-top:16px}
+.ac-sidebar-versao{font-size:11px;color:var(--ac-sidebar-text-muted);padding:8px 12px 0;letter-spacing:.02em}
 .ac-main{flex:999 1 560px;min-width:0}
 .ac-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 32px;background:var(--ac-surface);border-bottom:1px solid var(--ac-hairline)}
 .ac-topbar-esq{display:flex;align-items:center;gap:14px}

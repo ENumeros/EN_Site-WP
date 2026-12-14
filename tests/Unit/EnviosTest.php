@@ -1,0 +1,71 @@
+<?php
+
+namespace ContabilidadePro\Tests\Unit;
+
+use Brain\Monkey\Functions;
+
+/**
+ * Envios ao cliente (Balancetes da Work → site → email + Backoffice).
+ *
+ * @covers cp_ac_env_calc_nome_anexo
+ * @covers cp_ac_env_calc_anexos
+ * @covers cp_ac_env_calc_ja_enviado
+ * @covers cp_ac_env_calc_juntar
+ * @covers cp_bo_env_calc_lista
+ */
+final class EnviosTest extends TestCase {
+
+	protected function setUp(): void {
+		parent::setUp();
+		if ( ! defined( 'ABSPATH' ) ) define( 'ABSPATH', __DIR__ );
+		Functions\when( 'remove_accents' )->alias( function ( $t ) {
+			return strtr( $t, [ 'ó' => 'o', 'ç' => 'c', 'ã' => 'a', 'é' => 'e', 'í' => 'i' ] );
+		} );
+		self::loadThemeFile( 'inc/area-cliente-envios.php' );
+	}
+
+	public function test_nome_do_anexo_fica_seguro_e_em_pdf(): void {
+		self::assertSame( 'Balancete 002 2026-11.pdf', cp_ac_env_calc_nome_anexo( 'Balancete 002 2026-11.pdf' ) );
+		self::assertSame( 'DR provisoria.pdf', cp_ac_env_calc_nome_anexo( 'DR provisória' ) );
+		self::assertSame( 'etcpasswd.pdf', cp_ac_env_calc_nome_anexo( '../../etc/passwd' ) );
+		self::assertSame( 'documento.pdf', cp_ac_env_calc_nome_anexo( '' ) );
+	}
+
+	public function test_anexos_so_pdf_e_bem_codificados(): void {
+		$pdf = base64_encode( "%PDF-1.7\n..." );
+		$r   = cp_ac_env_calc_anexos( [ [ 'nome' => 'Balancete.pdf', 'conteudo' => $pdf ] ] );
+		self::assertSame( '', $r['erro'] );
+		self::assertSame( 'Balancete.pdf', $r['anexos'][0][0] );
+		self::assertSame( "%PDF-1.7\n...", $r['anexos'][0][1] );
+
+		self::assertNotSame( '', cp_ac_env_calc_anexos( [ [ 'nome' => 'x.pdf', 'conteudo' => base64_encode( 'MZ executavel' ) ] ] )['erro'], 'não é PDF' );
+		self::assertNotSame( '', cp_ac_env_calc_anexos( [ [ 'nome' => 'x.pdf', 'conteudo' => '%%%' ] ] )['erro'], 'base64 inválido' );
+		self::assertNotSame( '', cp_ac_env_calc_anexos( array_fill( 0, 7, [ 'nome' => 'x.pdf', 'conteudo' => $pdf ] ) )['erro'], 'demasiados' );
+		self::assertSame( [ 'anexos' => [], 'erro' => '' ], cp_ac_env_calc_anexos( null ), 'sem anexos é válido' );
+	}
+
+	public function test_pedido_repetido_nao_volta_a_enviar(): void {
+		$envios = [
+			[ 'id' => 'env_b', 'work_envio_id' => '12', 'enviados' => [] ],
+			[ 'id' => 'env_a', 'work_envio_id' => '12', 'enviados' => [ 'a@x.pt' ] ],
+		];
+		self::assertSame( 'env_a', cp_ac_env_calc_ja_enviado( $envios, '12' )['id'], 'só conta o que chegou a sair' );
+		self::assertNull( cp_ac_env_calc_ja_enviado( $envios, '13' ) );
+		self::assertNull( cp_ac_env_calc_ja_enviado( $envios, '' ) );
+	}
+
+	public function test_juntar_poe_no_topo_e_corta(): void {
+		$r = cp_ac_env_calc_juntar( [ [ 'id' => 1 ], [ 'id' => 2 ] ], [ 'id' => 3 ], 2 );
+		self::assertSame( [ 3, 1 ], array_column( $r, 'id' ) );
+	}
+
+	public function test_lista_do_backoffice_junta_empresas_por_data(): void {
+		$lista = cp_bo_env_calc_lista( [
+			7 => [ '002 - Entre Números', [ [ 'id' => 'a', 'enviado_em' => '2026-12-01 10:00:00' ], [ 'id' => 'b', 'enviado_em' => '2026-11-01 10:00:00' ] ] ],
+			9 => [ '010 - Outra', [ [ 'id' => 'c', 'enviado_em' => '2026-11-15 09:00:00' ], 'lixo' ] ],
+		] );
+		self::assertSame( [ 'a', 'c', 'b' ], array_column( $lista, 'id' ) );
+		self::assertSame( '010 - Outra', $lista[1]['empresa'] );
+		self::assertSame( 9, $lista[1]['empresa_id'] );
+	}
+}

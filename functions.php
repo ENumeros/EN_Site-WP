@@ -23,6 +23,7 @@ require_once get_template_directory() . '/inc/area-cliente-faturas.php';
 require_once get_template_directory() . '/inc/area-cliente-colaboradores.php';
 require_once get_template_directory() . '/inc/area-cliente-recebimentos.php';
 require_once get_template_directory() . '/inc/area-cliente-backoffice-contas.php';
+require_once get_template_directory() . '/inc/area-cliente-envios.php';
 
 // ─── Barra de admin do WP: desligada em todo o site público ──────────────
 // A Área de Cliente/Backoffice têm a sua própria topbar (ac-topbar) e no

@@ -65,7 +65,7 @@ else :
 	$bo_vista       = isset( $_GET['vista'] ) ? sanitize_key( wp_unslash( $_GET['vista'] ) ) : '';
 	if ( $bo_empresa_id ) {
 		$bo_vista = 'empresa';
-	} elseif ( ! in_array( $bo_vista, [ 'empresa', 'recebimentos', 'contas', 'cliente' ], true ) ) {
+	} elseif ( ! in_array( $bo_vista, [ 'empresa', 'recebimentos', 'contas', 'envios', 'cliente' ], true ) ) {
 		$bo_vista = 'resumo';
 	}
 	$bo_resumo    = cp_bo_resumo();
@@ -94,6 +94,10 @@ else :
 				<a class="ac-nav-link<?php echo 'contas' === $bo_vista ? ' active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'vista', 'contas', $bo_url_base ) ); ?>">
 					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z"></path><path d="M4 10h16"></path><path d="M9 10v9"></path></svg>
 					<?php esc_html_e( 'Contas correntes', 'contabilidade-pro' ); ?>
+				</a>
+				<a class="ac-nav-link<?php echo 'envios' === $bo_vista ? ' active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'vista', 'envios', $bo_url_base ) ); ?>">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10 14"></path><path d="M21 3l-7 18-4-7-7-4z"></path></svg>
+					<?php esc_html_e( 'Envios ao cliente', 'contabilidade-pro' ); ?>
 				</a>
 				<a class="ac-nav-link<?php echo 'empresa' === $bo_vista ? ' active' : ''; ?>" href="<?php echo esc_url( $bo_url_gerir . '#cp-backoffice-tarefas' ); ?>">
 					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2"></rect><path d="M7.5 9.5 9 11l2.5-3"></path><path d="M14 9h4"></path><path d="M7.5 15.5 9 17l2.5-3"></path><path d="M14 15h4"></path></svg>
@@ -167,6 +171,8 @@ else :
 					<?php cp_rec_render_vista(); ?>
 				<?php elseif ( 'contas' === $bo_vista ) : ?>
 					<?php cp_bocc_render_vista(); ?>
+				<?php elseif ( 'envios' === $bo_vista ) : ?>
+					<?php cp_bo_env_render_vista(); ?>
 				<?php elseif ( 'cliente' === $bo_vista ) : ?>
 					<?php cp_bo_render_vista_cliente(); ?>
 				<?php else : ?>

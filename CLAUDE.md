@@ -467,6 +467,23 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   Documentos em Falta ou Movimentos a Esclarecer, nunca equipa); com
   `emails`, só a interseção (`cp_ac_calc_filtrar_destinatarios()`,
   testada). Nunca automático: só quando alguém carrega na Work.
+- **Envios ao cliente** (`inc/area-cliente-envios.php`, 2026-12-14, terceira
+  exceção deliberada — pedida pelo utilizador: o registo dos envios tem de
+  estar no Backoffice): a Work prepara nos Balancetes e a equipa aprova lá;
+  `POST /cp/v1/envios` {work_id, work_envio_id, ano, mes, assunto, corpo,
+  emails, anexos: [{nome, conteudo base64}], preparado_por, aprovado_por}.
+  Um só `wp_mail` para todos os escolhidos (o FluentSMTP de produção envia
+  pela caixa Microsoft 365 geral@enumeros.pt, e o Graph guarda a cópia nos
+  Itens enviados — é esse o "registo no Outlook"; não trocar o envio por
+  outro canal sem manter isto). Destinatários só da empresa e nunca equipa
+  (`cp_ac_env_destinatarios()` + `cp_ac_calc_filtrar_destinatarios()`).
+  Anexos só PDF (`cp_ac_env_calc_anexos()`), gravados com `wp_upload_bits`
+  e nome aleatório (não são anexos da media library: a limpeza de órfãos
+  não lhes toca). Registo em `_cp_envios` (`cp_ac_env_calc_juntar()`, até
+  300); o mesmo `work_envio_id` já enviado devolve o registo sem reenviar
+  (`cp_ac_env_calc_ja_enviado()`). Vista `?vista=envios`
+  (`cp_bo_env_render_vista()`), só leitura, filtro por empresa. Funções
+  puras em `tests/Unit/EnviosTest.php`.
 - **Clientes nunca vão parar ao `wp-admin`**: quem não é da equipa (sem
   `cp_backoffice` nem `manage_options`) é levado para `/area-de-cliente`
   ao iniciar sessão (`cp_ac_login_redirect`, `login_redirect` prioridade

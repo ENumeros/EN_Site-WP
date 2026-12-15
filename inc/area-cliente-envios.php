@@ -42,17 +42,28 @@ function cp_ac_env_destinatarios( $empresa_id ) {
 	return $emails;
 }
 
-// Pura (testada): nome de ficheiro seguro para um anexo, sempre .pdf.
-function cp_ac_env_calc_nome_anexo( $nome ) {
+// Pura (testada): nome de ficheiro seguro para um anexo, com a extensão
+// dada ('pdf' ou 'xlsx'; por omissão pdf).
+function cp_ac_env_calc_nome_anexo( $nome, $ext = 'pdf' ) {
+	$ext  = 'xlsx' === $ext ? 'xlsx' : 'pdf';
 	$nome = remove_accents( (string) $nome );
-	$nome = preg_replace( '/\.pdf$/i', '', trim( $nome ) );
+	$nome = preg_replace( '/\.(pdf|xlsx)$/i', '', trim( $nome ) );
 	$nome = trim( preg_replace( '/[^A-Za-z0-9 ._-]+/', '', $nome ), ' .-_' );
-	return ( '' === $nome ? 'documento' : substr( $nome, 0, 80 ) ) . '.pdf';
+	return ( '' === $nome ? 'documento' : substr( $nome, 0, 80 ) ) . '.' . $ext;
+}
+
+// Pura (testada): 'pdf' ou 'xlsx' pelo conteúdo (e, no Excel, pelo nome:
+// um .xlsx é um zip, e só se aceita zip com nome .xlsx); '' se não for.
+function cp_ac_env_calc_tipo_anexo( $nome, $conteudo ) {
+	if ( 0 === strpos( $conteudo, '%PDF' ) ) return 'pdf';
+	if ( 0 === strpos( $conteudo, "PK\x03\x04" ) && preg_match( '/\.xlsx$/i', (string) $nome ) ) return 'xlsx';
+	return '';
 }
 
 // Pura (testada): valida os anexos vindos da Work. Devolve
-// [ 'anexos' => [ [nome, bytes] ], 'erro' => '' ]. Só PDF, até
-// CP_AC_ENV_MAX_ANEX ficheiros de até CP_AC_ENV_MAX_MB cada.
+// [ 'anexos' => [ [nome, bytes] ], 'erro' => '' ]. Só PDF ou Excel (.xlsx,
+// v2.2.2: pendentes e a pagar e a receber), até CP_AC_ENV_MAX_ANEX
+// ficheiros de até CP_AC_ENV_MAX_MB cada.
 function cp_ac_env_calc_anexos( $lista ) {
 	$saida = [];
 	$lista = is_array( $lista ) ? array_values( $lista ) : [];
@@ -62,11 +73,13 @@ function cp_ac_env_calc_anexos( $lista ) {
 	foreach ( $lista as $a ) {
 		$conteudo = is_array( $a ) && isset( $a['conteudo'] ) ? base64_decode( (string) $a['conteudo'], true ) : false;
 		if ( false === $conteudo || '' === $conteudo ) return [ 'anexos' => [], 'erro' => 'Anexo vazio ou mal codificado.' ];
-		if ( 0 !== strpos( $conteudo, '%PDF' ) ) return [ 'anexos' => [], 'erro' => 'Só se enviam anexos em PDF.' ];
+		$nome = isset( $a['nome'] ) ? (string) $a['nome'] : '';
+		$tipo = cp_ac_env_calc_tipo_anexo( $nome, $conteudo );
+		if ( '' === $tipo ) return [ 'anexos' => [], 'erro' => 'Só se enviam anexos em PDF ou Excel (.xlsx).' ];
 		if ( strlen( $conteudo ) > CP_AC_ENV_MAX_MB * 1024 * 1024 ) {
 			return [ 'anexos' => [], 'erro' => sprintf( 'Anexo maior do que %d MB.', CP_AC_ENV_MAX_MB ) ];
 		}
-		$saida[] = [ cp_ac_env_calc_nome_anexo( isset( $a['nome'] ) ? $a['nome'] : '' ), $conteudo ];
+		$saida[] = [ cp_ac_env_calc_nome_anexo( $nome, $tipo ), $conteudo ];
 	}
 	return [ 'anexos' => $saida, 'erro' => '' ];
 }

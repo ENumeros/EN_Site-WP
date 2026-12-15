@@ -44,6 +44,16 @@ final class EnviosTest extends TestCase {
 		self::assertSame( [ 'anexos' => [], 'erro' => '' ], cp_ac_env_calc_anexos( null ), 'sem anexos é válido' );
 	}
 
+	public function test_aceita_excel_so_com_nome_xlsx(): void {
+		$xlsx = base64_encode( "PK\x03\x04resto" );
+		$r    = cp_ac_env_calc_anexos( [ [ 'nome' => 'Pendentes e saldos 002 2026-11.xlsx', 'conteudo' => $xlsx ] ] );
+		self::assertSame( '', $r['erro'] );
+		self::assertSame( 'Pendentes e saldos 002 2026-11.xlsx', $r['anexos'][0][0] );
+		self::assertNotSame( '', cp_ac_env_calc_anexos( [ [ 'nome' => 'coisa.zip', 'conteudo' => $xlsx ] ] )['erro'], 'zip sem nome .xlsx' );
+		self::assertSame( 'x.pdf', cp_ac_env_calc_anexos( [ [ 'nome' => 'x.xlsx', 'conteudo' => base64_encode( '%PDF-1.7' ) ] ] )['anexos'][0][0], 'extensão vem do conteúdo' );
+		self::assertSame( 'Lista.xlsx', cp_ac_env_calc_nome_anexo( 'Lista.xlsx', 'xlsx' ) );
+	}
+
 	public function test_pedido_repetido_nao_volta_a_enviar(): void {
 		$envios = [
 			[ 'id' => 'env_b', 'work_envio_id' => '12', 'enviados' => [] ],

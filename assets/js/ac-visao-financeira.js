@@ -511,8 +511,9 @@
 
 	// Barras por mês (jan–dez): a clara é o ano passado, a escura este ano.
 	// Tocar num mês deste ano com dados vai para esse mês.
-	function desenharBarrasAno( elGraf, pontos, mes ) {
+	function desenharBarrasAno( elGraf, pontos, mes, comLinhaAnt ) {
 		limpar( elGraf );
+		var pontosLinha = [];
 		limpar( caixaValor( elGraf ) );
 		var anoAtual = partesMes( mes.mes ).ano;
 		var porMesAno = {};
@@ -526,6 +527,7 @@
 			var par = el( 'div', 'ac-vf-vendas-par' );
 			var barAnt = el( 'div', 'ac-vf-vendas-bar ano-anterior' );
 			porBarra( barAnt, vAnt, esc );
+			if ( comLinhaAnt ) { barAnt.hidden = true; pontosLinha.push( { par: par, v: vAnt } ); }
 			var barAtual = el( 'div', 'ac-vf-vendas-bar ano-atual' );
 			porBarra( barAtual, vAtual, esc );
 			linhaZero( par, esc );
@@ -544,6 +546,39 @@
 			col.appendChild( el( 'span', 'ac-vf-vendas-mes-label', ABREV_MES[ m - 1 ] ) );
 			elGraf.appendChild( col );
 		}
+		if ( comLinhaAnt ) {
+			linhaAnoAnterior( elGraf, pontosLinha, esc );
+			var leg = document.getElementById( elGraf.id + '-legenda' );
+			if ( ! leg ) {
+				leg = el( 'div', 'ac-vf-legenda' ); leg.id = elGraf.id + '-legenda';
+				elGraf.parentNode.insertBefore( leg, elGraf.nextSibling );
+			}
+			var anoL = partesMes( mes.mes ).ano;
+			leg.innerHTML = '<span class="ac-vf-leg-barra"></span>' + anoL + '<span class="ac-vf-leg-linha"></span>' + ( anoL - 1 );
+		}
+	}
+
+	// Ano anterior como linha tracejada por cima das barras deste ano (Work
+	// WORK-198): mesma escala das barras; um mês sem dados interrompe a linha.
+	function linhaAnoAnterior( elGraf, pontos, esc ) {
+		elGraf.classList.add( 'tem-linha-ant' );
+		var gr = elGraf.getBoundingClientRect();
+		var w = elGraf.scrollWidth, h = elGraf.clientHeight;
+		var trocos = [], atual = [];
+		pontos.forEach( function ( p ) {
+			if ( p.v === undefined || p.v === null ) { if ( atual.length ) trocos.push( atual ); atual = []; return; }
+			var r = p.par.getBoundingClientRect();
+			var x = r.left - gr.left + elGraf.scrollLeft + r.width / 2;
+			var y = r.bottom - gr.top - ( esc.zero + p.v * esc.k );
+			atual.push( x.toFixed( 1 ) + ',' + y.toFixed( 1 ) );
+		} );
+		if ( atual.length ) trocos.push( atual );
+		var svg = '<svg class="ac-vf-linha-ant" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">';
+		trocos.forEach( function ( t ) {
+			if ( t.length > 1 ) svg += '<polyline points="' + t.join( ' ' ) + '"></polyline>';
+			t.forEach( function ( pt ) { var c = pt.split( ',' ); svg += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="2.5"></circle>'; } );
+		} );
+		elGraf.insertAdjacentHTML( 'beforeend', svg + '</svg>' );
 	}
 
 	// Soma de janeiro ao mês escolhido, num ano, a partir de uma série mensal.
@@ -585,7 +620,7 @@
 		elVendasTrend.className = 'ac-trend ' + ( pct >= 0 ? 'ac-trend-up' : '' );
 		elVendasTrend.textContent = ( pct >= 0 ? '↑ ' : '↓ ' ) + fmtPct( Math.abs( pct ) ) + ' que em ' + ( partesMes( mes.mes ).ano - 1 );
 
-		desenharBarrasAno( elVendasGrafico, series.vendas || [], mes );
+		desenharBarrasAno( elVendasGrafico, series.vendas || [], mes, true );
 
 		if ( mes.clientes_top && mes.clientes_top.length ) {
 			elClientes.hidden = false;
@@ -735,6 +770,222 @@
 		badge.textContent = pct >= 30 ? 'Saudável' : 'Atenção';
 	}
 
+	// ─── Blocos novos (Work WORK-198 a 201, 2026-12-16) ─────────────────────
+	// Tudo vem calculado no pacote; aqui só se desenha. Cada bloco pode vir
+	// null (payload antigo, bloco desligado ou sem dados): o cartão esconde-se.
+
+	function fmtData( iso ) {
+		var q = String( iso || '' ).split( '-' );
+		return q.length === 3 ? { dia: String( parseInt( q[2], 10 ) ), mes: ABREV_MES[ parseInt( q[1], 10 ) - 1 ], ano: q[0] } : null;
+	}
+
+	// Régua de zonas: faixas por tom (mau/atencao/bom), marcador no valor e
+	// etiquetas por baixo. r = mes.reguas.<chave>.
+	function desenharRegua( alvo, r ) {
+		if ( ! alvo ) return;
+		limpar( alvo );
+		if ( ! r ) return;
+		var caixa = el( 'div', 'ac-vf-regua' );
+		var faixas = el( 'div', 'ac-vf-regua-faixas' );
+		var etiq = el( 'div', 'ac-vf-regua-etiq' );
+		r.zonas.forEach( function ( z ) {
+			var f = el( 'span', 'is-' + z.tom ); f.style.width = z.largura_pct + '%'; faixas.appendChild( f );
+			var e = el( 'span', '' ); e.textContent = z.etiqueta; e.style.width = z.largura_pct + '%'; etiq.appendChild( e );
+		} );
+		caixa.appendChild( faixas );
+		var marca = el( 'span', 'ac-vf-regua-marca' ); marca.style.left = r.posicao_pct + '%';
+		marca.setAttribute( 'aria-hidden', 'true' );
+		caixa.appendChild( marca );
+		caixa.setAttribute( 'role', 'img' );
+		caixa.setAttribute( 'aria-label', 'Zona: ' + r.zona );
+		alvo.appendChild( caixa );
+		alvo.appendChild( etiq );
+	}
+
+	// Pílula ▲/▼ e mini-linha nos destaques (variação já calculada na Work).
+	function extraDestaque( idTrend, pct, serie, rotuloSerie ) {
+		var trend = document.getElementById( idTrend );
+		if ( ! trend ) return;
+		var id = idTrend + '-extra';
+		var extra = document.getElementById( id );
+		if ( ! extra ) { extra = el( 'div', 'ac-vf-destaque-extra' ); extra.id = id; trend.parentNode.insertBefore( extra, trend.nextSibling ); }
+		limpar( extra );
+		if ( pct !== null && pct !== undefined ) {
+			var pill = el( 'span', 'ac-vf-pilula ' + ( pct >= 0 ? 'is-sobe' : 'is-desce' ) );
+			pill.textContent = ( pct >= 0 ? '▲ ' : '▼ ' ) + fmtPct( Math.abs( pct ) );
+			extra.appendChild( pill );
+		}
+		var vals = ( serie || [] ).filter( function ( v ) { return v !== null && v !== undefined; } );
+		if ( vals.length > 1 ) {
+			var mn = Math.min.apply( null, vals ), mx = Math.max.apply( null, vals ), rg = ( mx - mn ) || 1;
+			var pts = vals.map( function ( v, i ) { return ( i / ( vals.length - 1 ) * 120 ).toFixed( 1 ) + ',' + ( 26 - ( v - mn ) / rg * 22 ).toFixed( 1 ); } );
+			var ult = pts[ pts.length - 1 ].split( ',' );
+			extra.insertAdjacentHTML( 'beforeend', '<svg class="ac-vf-spark" viewBox="0 0 124 30" role="img" aria-label="' + rotuloSerie + '">'
+				+ '<polyline points="' + pts.join( ' ' ) + '"></polyline><circle cx="' + ult[0] + '" cy="' + ult[1] + '" r="2.6"></circle></svg>' );
+		}
+		extra.hidden = ! extra.firstChild;
+	}
+
+	function renderSelo( mes ) {
+		var elR = document.getElementById( 'cp-vf-revisto' );
+		if ( ! elR ) return;
+		var r = mes.revisto;
+		if ( ! r || mes.previsto ) { elR.hidden = true; return; }
+		var d = fmtData( r.em );
+		elR.textContent = '✓ Revisto por ' + r.por + ( d ? ' a ' + d.dia + ' de ' + NOMES_MES[ parseInt( r.em.slice( 5, 7 ), 10 ) - 1 ] + ' de ' + d.ano : '' );
+		elR.hidden = false;
+	}
+
+	function renderEmprestimos( mes ) {
+		var alvo = document.getElementById( 'cp-vf-emprestimos' );
+		if ( ! alvo ) return;
+		limpar( alvo );
+		var e = mes.emprestimos;
+		alvo.hidden = ! e;
+		if ( ! e ) return;
+		var mx = Math.max.apply( null, e.meses.map( function ( p ) { return p.valor || 0; } ) ) || 1;
+		var barras = el( 'div', 'ac-vf-emp-barras' );
+		barras.setAttribute( 'role', 'img' );
+		barras.setAttribute( 'aria-label', 'Dívida ao banco nos últimos ' + e.meses.length + ' meses, de ' + fmtEuro( e.meses[0].valor ) + ' para ' + fmtEuro( e.saldo ) );
+		e.meses.forEach( function ( p, i ) {
+			var b = el( 'span', i === e.meses.length - 1 ? 'is-atual' : '' );
+			b.style.height = Math.max( 2, ( p.valor || 0 ) / mx * 56 ) + 'px';
+			barras.appendChild( b );
+		} );
+		alvo.appendChild( barras );
+		if ( e.fim_previsto ) alvo.appendChild( el( 'div', 'ac-vf-emp-fim', 'Ao ritmo atual, fica paga em <strong>' + e.fim_previsto.texto + '</strong>' ) );
+	}
+
+	// Ponte do dinheiro em cascata: barra escura no início e no fim, verde a
+	// subir, laranja a descer. Scroll horizontal só dentro do cartão.
+	function renderPonte( mes ) {
+		var card = document.getElementById( 'cp-vf-ponte' );
+		if ( ! card ) return;
+		var p = mes.ponte;
+		card.hidden = ! p;
+		if ( ! p ) return;
+		document.getElementById( 'cp-vf-ponte-frase' ).textContent = p.frase || '';
+		var graf = document.getElementById( 'cp-vf-ponte-grafico' );
+		limpar( graf );
+		var passos = [ { nome: 'Tinha a 1 de janeiro', valor: p.inicio, tipo: 'total' } ]
+			.concat( p.passos.map( function ( x ) { return { nome: x.nome, valor: x.valor, tipo: x.valor >= 0 ? 'sobe' : 'desce' }; } ) )
+			.concat( [ { nome: 'Tem no fim de ' + NOMES_MES[ partesMes( mes.mes ).mes - 1 ], valor: p.fim, tipo: 'total' } ] );
+		var corrida = 0, segs = [];
+		passos.forEach( function ( x ) {
+			if ( x.tipo === 'total' ) { segs.push( [ 0, x.valor ] ); corrida = x.valor; }
+			else { segs.push( [ corrida, corrida + x.valor ] ); corrida += x.valor; }
+		} );
+		var lo = Math.min.apply( null, [ 0 ].concat( segs.map( function ( s ) { return Math.min( s[0], s[1] ); } ) ) );
+		var hi = Math.max.apply( null, [ 0 ].concat( segs.map( function ( s ) { return Math.max( s[0], s[1] ); } ) ) );
+		var amp = ( hi - lo ) || 1, H = 180;
+		passos.forEach( function ( x, i ) {
+			var s = segs[ i ];
+			var col = el( 'div', 'ac-vf-ponte-col' );
+			var area = el( 'div', 'ac-vf-ponte-area' );
+			var bar = el( 'div', 'ac-vf-ponte-bar is-' + x.tipo + ( x.tipo === 'total' && x.valor < 0 ? ' is-negativo' : '' ) );
+			bar.style.bottom = ( ( Math.min( s[0], s[1] ) - lo ) / amp * H ) + 'px';
+			bar.style.height = Math.max( 2, Math.abs( s[1] - s[0] ) / amp * H ) + 'px';
+			area.appendChild( bar );
+			var val = el( 'div', 'ac-vf-ponte-val' );
+			val.textContent = ( x.tipo === 'sobe' ? '+' : ( x.valor < 0 ? '−' : '' ) ) + fmtEuro( Math.abs( x.valor ) );
+			col.appendChild( val );
+			col.appendChild( area );
+			col.appendChild( el( 'div', 'ac-vf-ponte-nome', '' ) ).textContent = x.nome;
+			graf.appendChild( col );
+		} );
+		graf.setAttribute( 'role', 'img' );
+		graf.setAttribute( 'aria-label', p.frase || 'Ponte do dinheiro' );
+	}
+
+	function renderProximos( mes ) {
+		var alvo = document.getElementById( 'cp-vf-proximos' );
+		if ( ! alvo ) return;
+		limpar( alvo );
+		var lista = mes.proximos_pagamentos || [];
+		alvo.hidden = ! lista.length;
+		if ( ! lista.length ) return;
+		alvo.appendChild( el( 'div', 'ac-stat-label', 'PRÓXIMOS PAGAMENTOS' ) );
+		lista.forEach( function ( x ) {
+			var d = fmtData( x.data );
+			var linha = el( 'div', 'ac-vf-prox' + ( x.estimativa ? ' is-estimativa' : '' ) );
+			linha.appendChild( el( 'div', 'ac-vf-prox-data', d ? '<strong>' + d.dia + '</strong><span>' + d.mes + '</span>' : '' ) );
+			var corpo = el( 'div', 'ac-vf-prox-corpo' );
+			var tit = el( 'div', 'ac-vf-prox-titulo' ); tit.textContent = x.titulo;
+			if ( x.estimativa ) tit.appendChild( el( 'span', 'ac-vf-prox-est', 'estimativa' ) );
+			corpo.appendChild( tit );
+			var v = el( 'div', 'ac-vf-prox-valor' );
+			v.textContent = ( x.estimativa ? 'Cerca de ' : '' ) + fmtEuro( x.valor ) + ( x.nota ? ' · ' + x.nota : '' );
+			corpo.appendChild( v );
+			linha.appendChild( corpo );
+			alvo.appendChild( linha );
+		} );
+	}
+
+	function renderSetor( mes ) {
+		var secao = document.getElementById( 'cp-vf-setor-secao' );
+		if ( ! secao ) return;
+		var s = mes.setor, pme = mes.pme_lider;
+		secao.hidden = ! s && ! pme;
+		var elS = document.getElementById( 'cp-vf-setor' ), elP = document.getElementById( 'cp-vf-pme' );
+		limpar( elS ); limpar( elP );
+		elS.hidden = ! s; elP.hidden = ! pme;
+		if ( s ) {
+			elS.appendChild( el( 'div', 'ac-stat-label', 'EM COMPARAÇÃO COM A MÉDIA DO SETOR' ) );
+			s.indicadores.forEach( function ( i ) {
+				var linha = el( 'div', 'ac-vf-setor-linha' );
+				linha.appendChild( el( 'div', 'ac-vf-setor-nome', '' ) ).textContent = i.nome;
+				var eixo = el( 'div', 'ac-vf-setor-eixo' );
+				var b = el( 'span', 'ac-vf-setor-bar ' + ( i.melhor ? 'is-melhor' : 'is-pior' ) );
+				b.style.width = Math.max( 2, Math.min( 48, i.diferenca_pct * 0.6 ) ) + '%';
+				eixo.appendChild( b );
+				linha.appendChild( eixo );
+				linha.appendChild( el( 'div', 'ac-vf-setor-frase', '' ) ).textContent = i.frase;
+				elS.appendChild( linha );
+			} );
+			elS.appendChild( el( 'div', 'ac-vf-setor-fonte', '' ) ).textContent = 'Azul: melhor do que a média do setor · laranja: pior. Fonte: ' + s.fonte + '.';
+		}
+		if ( pme ) {
+			var head = el( 'div', 'ac-vf-card-head' );
+			head.appendChild( el( 'div', 'ac-stat-label', 'PME LÍDER' ) );
+			head.appendChild( el( 'span', 'ac-badge ' + ( pme.cumpre === pme.total ? 'ac-badge-green' : 'ac-badge-amber' ), pme.cumpre + ' de ' + pme.total ) );
+			elP.appendChild( head );
+			var ul = el( 'ul', 'ac-vf-pme' );
+			pme.criterios.forEach( function ( c ) {
+				var li = el( 'li', c.cumpre === true ? 'is-ok' : ( c.cumpre === false ? 'is-nao' : 'is-sem' ) );
+				li.appendChild( el( 'span', 'ac-vf-pme-ic', c.cumpre === true ? '✓' : ( c.cumpre === false ? '✗' : '–' ) ) );
+				li.appendChild( el( 'span', '', '' ) ).textContent = c.criterio;
+				ul.appendChild( li );
+			} );
+			elP.appendChild( ul );
+			elP.appendChild( el( 'div', 'ac-vf-setor-fonte', 'Critérios do estatuto PME Líder (IAPMEI), calculados com as contas até este mês. Indicativo: a decisão é do IAPMEI e dos bancos parceiros.' ) );
+		}
+	}
+
+	function renderNovos( mes ) {
+		var d = mes.destaques || {}, vp = d.variacao_pct || {}, tend = d.tendencia || {};
+		extraDestaque( 'cp-vf-d-vendas-trend', vp.vendas, tend.vendas, 'Vendas dos últimos 12 meses' );
+		if ( vp.vendas !== null && vp.vendas !== undefined ) {
+			// A % já está na pílula: a linha de cima diz só com quê se compara.
+			var q = partesMes( mes.mes ), tv = document.getElementById( 'cp-vf-d-vendas-trend' );
+			tv.className = 'ac-trend ac-vf-trend-neutro';
+			tv.textContent = 'vs. ' + NOMES_MES[ q.mes - 1 ] + ' de ' + ( q.ano - 1 );
+		}
+		extraDestaque( 'cp-vf-d-lucro-trend', vp.lucro_acumulado, tend.lucro_acumulado, 'Lucro acumulado desde janeiro' );
+		extraDestaque( 'cp-vf-d-dinheiro-trend', vp.dinheiro, tend.dinheiro, 'Dinheiro nos últimos 12 meses' );
+		renderSelo( mes );
+		if ( mes.previsto ) return;
+		var rg = mes.reguas || {};
+		desenharRegua( document.getElementById( 'cp-vf-regua-folego' ), rg.folego );
+		desenharRegua( document.getElementById( 'cp-vf-regua-pmr' ), rg.pmr );
+		desenharRegua( document.getElementById( 'cp-vf-regua-autonomia' ), rg.autonomia );
+		var barraAnt = document.getElementById( 'cp-vf-autonomia-barra' );
+		if ( barraAnt ) barraAnt.hidden = !! rg.autonomia;
+		renderEmprestimos( mes );
+		renderPonte( mes );
+		renderProximos( mes );
+		renderSetor( mes );
+	}
+
 	// ─── Render geral ───────────────────────────────────────────────────────
 
 	function render() {
@@ -782,6 +1033,7 @@
 
 		document.getElementById( 'cp-vf-d-pendentes-val' ).textContent = pendentes + ( pendentes === 1 ? ' item' : ' itens' );
 
+		renderNovos( mes );
 		renderContas( mes );
 		renderCascata( mes );
 		mostrarVistaContas();
@@ -795,5 +1047,11 @@
 	}
 
 	render();
+	// A linha do ano anterior nas vendas depende da largura das colunas.
+	var tRedim = null;
+	window.addEventListener( 'resize', function () {
+		clearTimeout( tRedim );
+		tRedim = setTimeout( function () { renderVendas( meses[ indiceAtual ] ); }, 150 );
+	} );
 
 } )();

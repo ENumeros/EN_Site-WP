@@ -3,6 +3,16 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-16 — v2.2.3 · Visão financeira: blocos novos (Work v5.17.39)
+
+- v2.2.3 · Desenha os campos novos do pacote da Work (WORK-198 a 201, contrato na secção 6 do BRIEF-WP.md da Work). Tudo é opcional: um pacote antigo desenha-se como antes.
+- Selo "Revisto por … a …" por baixo do navegador de meses. Nos destaques, pílula ▲/▼ com a variação e mini-linha dos últimos 12 meses.
+- Componente único "régua de zonas" no fôlego, no prazo de recebimento e na autonomia (esta esconde a barra antiga).
+- Vendas: barras do ano com o ano anterior numa linha tracejada e legenda (as compras ficam como estavam).
+- Empréstimos: barras a descer e "fica paga em …". Cartão novo "Onde está o dinheiro?", com a frase e a cascata da ponte (scroll só dentro do cartão no telemóvel).
+- Estado: próximos pagamentos com data. As estimativas têm contorno tracejado, "estimativa" e "Cerca de".
+- Secção nova "Como se compara com empresas como a sua": barras para cada lado da média do setor e PME Líder com ✓/✗ e "N de 8".
+
 ## 2026-12-14 — v2.2.1 · Envios ao cliente
 
 - v2.2.1 · Novo `POST /cp/v1/envios`: a Work (Balancetes › mês › Enviar ao cliente) pede um email com assunto, texto e PDFs (balancete, DR provisória). O site envia um só email aos utilizadores da empresa escolhidos (nunca equipa nem outros endereços) com `wp_mail` — em produção pelo FluentSMTP ligado a geral@enumeros.pt, por isso fica nos Itens enviados do Outlook. Só PDF, até 6 anexos de 15 MB; um pedido repetido já enviado não volta a sair.

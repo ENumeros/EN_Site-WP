@@ -143,6 +143,8 @@ function cp_ac_vista_visao_financeira() {
 				<span class="ac-vf-trilho-pilula" aria-hidden="true"></span>
 				<div id="cp-vf-mes-botoes" class="ac-vf-trilho-meses" aria-hidden="true"></div>
 			</div>
+			<!-- Selo "Revisto por … em …" (Work WORK-198, mes.revisto). -->
+			<div id="cp-vf-revisto" class="ac-vf-revisto" hidden></div>
 		</div>
 
 		<!-- Mês ainda sem contas fechadas (Work v5.0.161): desenha-se como os outros
@@ -269,6 +271,8 @@ function cp_ac_vista_visao_financeira() {
 				</div>
 				<div style="font-size:12px;color:var(--ac-muted)"><?php esc_html_e( 'Dívida ao banco no fim de cada mês', 'contabilidade-pro' ); ?></div>
 				<div id="cp-vf-divida-linha" class="ac-vf-linha-grafico" style="margin-top:14px"></div>
+				<!-- Empréstimos a descer e fim provável (mes.emprestimos). -->
+				<div id="cp-vf-emprestimos" hidden></div>
 			</div>
 		</div>
 		<div class="ac-card" style="padding:22px;display:flex;flex-direction:column;gap:16px" data-vf-so-real>
@@ -281,13 +285,24 @@ function cp_ac_vista_visao_financeira() {
 					<span id="cp-vf-tesouraria-folego-badge" class="ac-badge ac-badge-green"></span>
 				</div>
 				<div class="ac-vf-destaque-val" id="cp-vf-tesouraria-folego"></div>
+				<div id="cp-vf-regua-folego"></div>
 			</div>
 			<div class="ac-vf-grid4">
-				<div><div class="ac-stat-label"><?php esc_html_e( 'Os seus clientes devem-lhe', 'contabilidade-pro' ); ?></div><div class="ac-vf-destaque-val" id="cp-vf-a-receber" style="font-size:20px"></div><div id="cp-vf-pmr" style="font-size:12px;color:var(--ac-muted)"></div></div>
+				<div><div class="ac-stat-label"><?php esc_html_e( 'Os seus clientes devem-lhe', 'contabilidade-pro' ); ?></div><div class="ac-vf-destaque-val" id="cp-vf-a-receber" style="font-size:20px"></div><div id="cp-vf-pmr" style="font-size:12px;color:var(--ac-muted)"></div><div id="cp-vf-regua-pmr"></div></div>
 				<div><div class="ac-stat-label"><?php esc_html_e( 'Deve aos seus fornecedores', 'contabilidade-pro' ); ?></div><div class="ac-vf-destaque-val" id="cp-vf-a-pagar" style="font-size:20px"></div><div id="cp-vf-pmp" style="font-size:12px;color:var(--ac-muted)"></div></div>
 				<div><div class="ac-stat-label"><?php esc_html_e( 'Deve ao banco', 'contabilidade-pro' ); ?></div><div class="ac-vf-destaque-val" id="cp-vf-divida" style="font-size:20px"></div><div id="cp-vf-juros" style="font-size:12px;color:var(--ac-muted)"></div></div>
 				<div><div class="ac-stat-label"><?php esc_html_e( 'Dinheiro menos dívida', 'contabilidade-pro' ); ?></div><div class="ac-vf-destaque-val" id="cp-vf-liquido" style="font-size:20px"></div><div id="cp-vf-liquido-nota" style="font-size:12px;color:var(--ac-muted)"></div></div>
 			</div>
+		</div>
+
+		<!-- Onde está o dinheiro? (mes.ponte, Work WORK-200) -->
+		<div class="ac-card ac-vf-ponte" id="cp-vf-ponte" style="padding:22px" data-vf-so-real hidden>
+			<div class="ac-vf-card-head">
+				<div class="ac-stat-label"><?php esc_html_e( 'Onde está o dinheiro?', 'contabilidade-pro' ); ?></div>
+				<?php cp_ac_info( __( 'Do dinheiro que tinha a 1 de janeiro ao que tem no fim do mês: o lucro faz subir, mas parte fica nos clientes que ainda não pagaram, nos pagamentos ao banco, ao Estado e noutros. Calculado a partir da contabilidade.', 'contabilidade-pro' ) ); ?>
+			</div>
+			<div id="cp-vf-ponte-frase" class="ac-vf-ponte-frase"></div>
+			<div class="ac-vf-ponte-scroll"><div id="cp-vf-ponte-grafico" class="ac-vf-ponte-grafico"></div></div>
 		</div>
 
 		<!-- Estado, equipa e solidez -->
@@ -300,6 +315,8 @@ function cp_ac_vista_visao_financeira() {
 				</div>
 				<div class="ac-vf-destaque-val" id="cp-vf-estado-total"></div>
 				<div id="cp-vf-estado-tipos" class="ac-vf-estado-tipos"></div>
+				<!-- Próximos pagamentos com data; estimativas tracejadas (mes.proximos_pagamentos). -->
+				<div id="cp-vf-proximos" class="ac-vf-proximos" hidden></div>
 				<div style="font-size:12.5px;color:var(--ac-muted);margin-top:4px"><?php esc_html_e( 'O que fica por pagar ao Estado no fim do mês, imposto a imposto. Um valor a favor da empresa (ex.: pagamentos por conta do IRC) abate ao total.', 'contabilidade-pro' ); ?></div>
 			</div>
 			<div class="ac-card" style="padding:22px">
@@ -314,8 +331,18 @@ function cp_ac_vista_visao_financeira() {
 					<span id="cp-vf-autonomia-badge" class="ac-badge ac-badge-green"></span>
 				</div>
 				<div class="ac-vf-destaque-val" id="cp-vf-autonomia-val"></div>
-				<div class="ac-vf-autonomia-barra"><div class="ac-vf-autonomia-marca"></div><div class="ac-vf-autonomia-fill" id="cp-vf-autonomia-fill"></div></div>
+				<div class="ac-vf-autonomia-barra" id="cp-vf-autonomia-barra"><div class="ac-vf-autonomia-marca"></div><div class="ac-vf-autonomia-fill" id="cp-vf-autonomia-fill"></div></div>
+				<div id="cp-vf-regua-autonomia"></div>
 				<div style="font-size:12.5px;color:var(--ac-muted);margin-top:4px"><?php esc_html_e( 'De tudo o que a empresa tem, que parte é financiada pelos sócios — o resto é dívida a bancos, fornecedores e Estado. Quanto maior, menos dependente está de terceiros; acima de 30% é geralmente visto como saudável pelos bancos.', 'contabilidade-pro' ); ?></div>
+			</div>
+		</div>
+
+		<!-- Como se compara com empresas como a sua (mes.setor, mes.pme_lider — Work WORK-201) -->
+		<div id="cp-vf-setor-secao" data-vf-so-real hidden>
+			<h2 style="font-size:18px;margin-bottom:12px"><?php esc_html_e( 'Como se compara com empresas como a sua', 'contabilidade-pro' ); ?></h2>
+			<div class="ac-vf-duas-col">
+				<div class="ac-card" id="cp-vf-setor" style="padding:22px" hidden></div>
+				<div class="ac-card" id="cp-vf-pme" style="padding:22px" hidden></div>
 			</div>
 		</div>
 

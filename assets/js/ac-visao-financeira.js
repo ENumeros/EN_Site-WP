@@ -278,8 +278,10 @@
 		for ( var i = 0; i < fs.length; i++ ) if ( fs[ i ] * base >= bruto ) return fs[ i ] * base;
 		return 10 * base;
 	}
-	function eurosCurto( v ) {
-		return ( v < 0 ? '−' : '' ) + new Intl.NumberFormat( 'pt-PT', { maximumFractionDigits: 0, useGrouping: 'always' } ).format( Math.abs( v ) ) + ' €';
+	// Rótulos do gráfico: ao cêntimo nas barras; casas = 0 nas marcas do eixo.
+	function eurosCurto( v, casas ) {
+		casas = ( casas === undefined ) ? 2 : casas;
+		return ( v < 0 ? '−' : '' ) + new Intl.NumberFormat( 'pt-PT', { minimumFractionDigits: casas, maximumFractionDigits: casas, useGrouping: 'always' } ).format( Math.abs( v ) ) + ' €';
 	}
 	function geometriaCascata( contas, campo ) {
 		var corrida = 0, seg = [];
@@ -303,12 +305,12 @@
 			var cor = b.tipo === 'subtotal' && v < -0.5 ? CORES_CASCATA.negativo : ( CORES_CASCATA[ b.tipo ] || CORES_CASCATA.subtotal );
 			return {
 				conta: b, cor: cor, base: pct( Math.min( a, z ) ), altura: Math.max( pct( Math.max( a, z ) ) - pct( Math.min( a, z ) ), 0.6 ),
-				nivel: pct( z ), rotulo: Math.round( Math.abs( v ) ) >= 1 ? eurosCurto( b.tipo === 'custo' ? -v : v ) : '—',
+				nivel: pct( z ), rotulo: Math.abs( v ) >= 0.005 ? eurosCurto( b.tipo === 'custo' ? -v : v ) : '—',
 				pctVendas: vendas && b.tipo !== 'vendas' && Math.round( Math.abs( v ) ) >= 1 ? Math.abs( v ) / vendas * 100 : null,
 			};
 		} );
 		var marcas = [];
-		for ( var x = lo; x <= hi + passo / 1000; x += passo ) marcas.push( { pct: pct( x ), rotulo: Math.abs( x ) < 1e-9 ? '0 €' : eurosCurto( x ), zero: Math.abs( x ) < 1e-9 } );
+		for ( var x = lo; x <= hi + passo / 1000; x += passo ) marcas.push( { pct: pct( x ), rotulo: Math.abs( x ) < 1e-9 ? '0 €' : eurosCurto( x, 0 ), zero: Math.abs( x ) < 1e-9 } );
 		return { barras: barras, marcas: marcas };
 	}
 

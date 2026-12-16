@@ -462,7 +462,7 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-vf-vista button[aria-pressed="true"]{background:var(--ac-navy);color:#fff;font-weight:600}
 .ac-vf-cx-modo{margin:6px 0 12px}
 .ac-vf-cx-rolo{overflow-x:auto}
-.ac-vf-cx-dentro{min-width:520px}
+.ac-vf-cx-dentro{min-width:780px} /* 8 colunas de ~82px: cabe "−123 456,78 €" (valores ao cêntimo) */
 .ac-vf-cx{display:grid;grid-template-columns:64px 1fr}
 .ac-vf-cx-eixo{position:relative;height:280px}
 .ac-vf-cx-eixo span{position:absolute;right:8px;transform:translateY(50%);font-size:11px;color:var(--ac-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -731,7 +731,7 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-vf-ponte-frase{font-size:15px;font-weight:600;line-height:1.5;margin:8px 0 14px}
 .ac-vf-ponte-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ac-vf-ponte-grafico{display:flex;gap:10px;min-width:640px}
-.ac-vf-ponte-col{flex:1 1 0;display:flex;flex-direction:column;align-items:stretch;min-width:64px}
+.ac-vf-ponte-col{flex:1 1 0;display:flex;flex-direction:column;align-items:stretch;min-width:88px}
 .ac-vf-ponte-val{font-size:12px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ac-vf-ponte-area{position:relative;height:180px;margin-top:4px;border-bottom:1px solid var(--ac-line)}
 .ac-vf-ponte-bar{position:absolute;left:18%;right:18%;border-radius:3px}

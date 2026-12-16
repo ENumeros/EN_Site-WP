@@ -3,6 +3,11 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-16 — v2.2.4 · Visão financeira: cascata ao cêntimo
+
+- v2.2.4 · Os rótulos das barras da cascata ("As contas do mês") passam a mostrar os euros ao cêntimo, como o resto da página. As marcas do eixo continuam em euros redondos.
+- As colunas da cascata (mínimo 780px no total) e da ponte do dinheiro (88px cada) ficam mais largas para que valores como "−123 456,78 €" não se sobreponham. No telemóvel deslizam só dentro do cartão.
+
 ## 2026-12-16 — v2.2.3 · Visão financeira: blocos novos (Work v5.17.39)
 
 - v2.2.3 · Desenha os campos novos do pacote da Work (WORK-198 a 201, contrato na secção 6 do BRIEF-WP.md da Work). Tudo é opcional: um pacote antigo desenha-se como antes.

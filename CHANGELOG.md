@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-16 — v2.2.9 · Imagem de assinatura chama-se "Entre Números.png"
+
+- v2.2.9 · A imagem de assinatura embebida nos envios ao cliente passa a chamar-se "Entre Números.png" (ou .jpg) em vez de "assinatura.png". O Gmail mostra as imagens embebidas na lista da caixa de entrada como se fossem anexos, com este nome. No email aberto, a imagem continua no fim do texto.
+
 ## 2026-12-16 — v2.2.8 · Corrigir o erro 500 nos envios com assinatura
 
 - v2.2.8 · A v2.2.7 usava `wp_tempnam()` para gravar a imagem de assinatura num ficheiro temporário. Essa função só é carregada no wp-admin, por isso o `POST /cp/v1/envios` da Work dava erro fatal (500) e não enviava nada. Passa a usar `tempnam( get_temp_dir() )` do PHP. Se não conseguir gravar a imagem, devolve um erro legível em vez de rebentar.

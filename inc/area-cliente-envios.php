@@ -112,7 +112,8 @@ function cp_ac_env_calc_assinatura( $a ) {
 	if ( strlen( $bytes ) > CP_AC_ENV_MAX_ASSINATURA ) {
 		return [ 'bytes' => '', 'tipo' => '', 'nome' => '', 'erro' => 'Imagem de assinatura demasiado grande.' ];
 	}
-	return [ 'bytes' => $bytes, 'tipo' => $tipo, 'nome' => 'assinatura.' . $ext, 'erro' => '' ];
+	// v2.2.9: "Entre Números" é o nome que o Gmail mostra na lista da caixa de entrada.
+	return [ 'bytes' => $bytes, 'tipo' => $tipo, 'nome' => 'Entre Números.' . $ext, 'erro' => '' ];
 }
 
 // Pura (testada, v2.2.6): o texto da Work em HTML simples (sem marcação

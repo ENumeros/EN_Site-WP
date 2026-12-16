@@ -91,7 +91,7 @@ final class EnviosTest extends TestCase {
 		$r   = cp_ac_env_calc_assinatura( [ 'nome' => 'x', 'conteudo' => base64_encode( $png ) ] );
 		self::assertSame( '', $r['erro'] );
 		self::assertSame( 'image/png', $r['tipo'] );
-		self::assertSame( 'assinatura.png', $r['nome'] );
+		self::assertSame( 'Entre Números.png', $r['nome'] );
 		self::assertSame( $png, $r['bytes'] );
 		$jpg = cp_ac_env_calc_assinatura( [ 'conteudo' => base64_encode( "\xff\xd8\xff\xe0abc" ) ] );
 		self::assertSame( 'image/jpeg', $jpg['tipo'] );

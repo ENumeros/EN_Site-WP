@@ -221,8 +221,13 @@ function cp_ac_rest_envio( $request ) {
 		// v2.2.6: HTML com a imagem embebida e o texto simples como
 		// alternativa. v2.2.7: pelo `$embeds` do wp_mail (WP 6.9+; o
 		// FluentSMTP também o trata), com Content-ID "assinatura@enumeros.pt".
-		$tmp = wp_tempnam( $assinatura['nome'] );
-		file_put_contents( $tmp, $assinatura['bytes'] );
+		// v2.2.8: tempnam() do PHP — o wp_tempnam() só existe no wp-admin e
+		// num pedido REST dava erro fatal (500).
+		$tmp = tempnam( get_temp_dir(), 'cpas' );
+		if ( ! $tmp || false === file_put_contents( $tmp, $assinatura['bytes'] ) ) {
+			remove_action( 'wp_mail_failed', $apanhar );
+			return new WP_Error( 'cp_envio_assinatura', __( 'O site não conseguiu preparar a imagem de assinatura.', 'contabilidade-pro' ), [ 'status' => 500 ] );
+		}
 		$args_imagem = function ( $args ) use ( $assinatura ) {
 			if ( CP_AC_ENV_CID !== $args['cid'] ) return $args;
 			return array_merge( $args, [ 'name' => $assinatura['nome'], 'type' => $assinatura['tipo'], 'disposition' => 'inline' ] );

@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-16 — v2.2.8 · Corrigir o erro 500 nos envios com assinatura
+
+- v2.2.8 · A v2.2.7 usava `wp_tempnam()` para gravar a imagem de assinatura num ficheiro temporário. Essa função só é carregada no wp-admin, por isso o `POST /cp/v1/envios` da Work dava erro fatal (500) e não enviava nada. Passa a usar `tempnam( get_temp_dir() )` do PHP. Se não conseguir gravar a imagem, devolve um erro legível em vez de rebentar.
+
 ## 2026-12-16 — v2.2.7 · Envios ao cliente: nome do anexo e assinatura (Work v5.17.50)
 
 - v2.2.7 · O anexo chega ao cliente com o nome que a Work escolheu (chave do array de anexos do `wp_mail`), não com o nome do ficheiro em disco, que tem um prefixo aleatório. `cp_ac_env_calc_nome_anexo()` mantém acentos, vírgulas, parênteses e &. O nome em disco continua aleatório e passa por `sanitize_file_name()`.

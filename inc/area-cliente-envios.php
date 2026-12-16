@@ -16,6 +16,11 @@
  * primeiro, até CP_AC_ENV_MAX), com os anexos guardados em uploads. É a
  * vista Backoffice › Envios ao cliente (só leitura). Um pedido repetido com o
  * mesmo `work_envio_id` já enviado não volta a enviar.
+ *
+ * v2.2.6: `assinatura` {nome, conteudo (base64)} opcional — a imagem de
+ * assinatura de quem envia (Work › Configurações › Utilizadores). Com ela o
+ * email vai em HTML (texto escapado + imagem embebida por cid) com o texto
+ * simples como alternativa; sem ela, texto simples como antes.
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -23,6 +28,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 const CP_AC_ENV_MAX      = 300;
 const CP_AC_ENV_MAX_MB   = 15;
 const CP_AC_ENV_MAX_ANEX = 6;
+const CP_AC_ENV_MAX_ASSINATURA = 600 * 1024;
+const CP_AC_ENV_CID      = 'cp-assinatura';
 
 function cp_ac_envios( $empresa_id ) {
 	$r = get_post_meta( $empresa_id, '_cp_envios', true );
@@ -82,6 +89,39 @@ function cp_ac_env_calc_anexos( $lista ) {
 		$saida[] = [ cp_ac_env_calc_nome_anexo( $nome, $tipo ), $conteudo ];
 	}
 	return [ 'anexos' => $saida, 'erro' => '' ];
+}
+
+// Pura (testada, v2.2.6): imagem de assinatura de quem envia, vinda da Work
+// como {nome, conteudo (base64)}. Devolve null sem assinatura, ou
+// [ 'bytes', 'tipo', 'nome', 'erro' ]. Só PNG ou JPEG até CP_AC_ENV_MAX_ASSINATURA.
+function cp_ac_env_calc_assinatura( $a ) {
+	if ( ! is_array( $a ) || empty( $a['conteudo'] ) ) return null;
+	$bytes = base64_decode( (string) $a['conteudo'], true );
+	if ( false === $bytes || '' === $bytes ) return [ 'bytes' => '', 'tipo' => '', 'nome' => '', 'erro' => 'Imagem de assinatura mal codificada.' ];
+	if ( 0 === strpos( $bytes, "\x89PNG\r\n\x1a\n" ) ) {
+		$tipo = 'image/png';
+		$ext  = 'png';
+	} elseif ( 0 === strpos( $bytes, "\xff\xd8\xff" ) ) {
+		$tipo = 'image/jpeg';
+		$ext  = 'jpg';
+	} else {
+		return [ 'bytes' => '', 'tipo' => '', 'nome' => '', 'erro' => 'A assinatura tem de ser PNG ou JPEG.' ];
+	}
+	if ( strlen( $bytes ) > CP_AC_ENV_MAX_ASSINATURA ) {
+		return [ 'bytes' => '', 'tipo' => '', 'nome' => '', 'erro' => 'Imagem de assinatura demasiado grande.' ];
+	}
+	return [ 'bytes' => $bytes, 'tipo' => $tipo, 'nome' => 'assinatura.' . $ext, 'erro' => '' ];
+}
+
+// Pura (testada, v2.2.6): o texto da Work em HTML simples (sem marcação
+// vinda de fora: tudo escapado, quebras de linha mantidas) com a imagem de
+// assinatura embebida (cid) a seguir.
+function cp_ac_env_calc_html( $corpo ) {
+	$texto = nl2br( htmlspecialchars( (string) $corpo, ENT_QUOTES, 'UTF-8' ), false );
+	return '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>'
+		. '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">' . $texto . '</div>'
+		. '<p style="margin:14px 0 0"><img src="cid:' . CP_AC_ENV_CID . '" alt="Entre Números" style="display:block;max-width:420px;height:auto;border:0"></p>'
+		. '</body></html>';
 }
 
 // Pura (testada): o registo já enviado com este id da Work, se existir.
@@ -164,13 +204,28 @@ function cp_ac_rest_envio( $request ) {
 	}
 	$anexos = cp_ac_env_calc_anexos( $request->get_param( 'anexos' ) );
 	if ( $anexos['erro'] ) return new WP_Error( 'cp_envio_anexo', $anexos['erro'], [ 'status' => 400 ] );
+	$assinatura = cp_ac_env_calc_assinatura( $request->get_param( 'assinatura' ) );
+	if ( $assinatura && $assinatura['erro'] ) return new WP_Error( 'cp_envio_assinatura', $assinatura['erro'], [ 'status' => 400 ] );
 	$guardados = cp_ac_env_guardar_anexos( $anexos['anexos'] );
 	if ( is_wp_error( $guardados ) ) return $guardados;
 
 	$erro    = '';
 	$apanhar = function ( $e ) use ( &$erro ) { $erro = $e instanceof WP_Error ? $e->get_error_message() : 'falha no envio'; };
 	add_action( 'wp_mail_failed', $apanhar );
-	$ok = wp_mail( $escolha['enviar'], $assunto, $corpo, [ 'Content-Type: text/plain; charset=UTF-8' ], array_column( $guardados, 1 ) );
+	if ( $assinatura ) {
+		// v2.2.6: HTML com a imagem embebida (cid) e o texto simples como
+		// alternativa. O FluentSMTP (Microsoft 365) manda o MIME tal como o
+		// PHPMailer o monta, por isso a imagem segue dentro do email.
+		$embutir = function ( $phpmailer ) use ( $assinatura, $corpo ) {
+			$phpmailer->AltBody = $corpo;
+			$phpmailer->addStringEmbeddedImage( $assinatura['bytes'], CP_AC_ENV_CID, $assinatura['nome'], 'base64', $assinatura['tipo'] );
+		};
+		add_action( 'phpmailer_init', $embutir );
+		$ok = wp_mail( $escolha['enviar'], $assunto, cp_ac_env_calc_html( $corpo ), [ 'Content-Type: text/html; charset=UTF-8' ], array_column( $guardados, 1 ) );
+		remove_action( 'phpmailer_init', $embutir );
+	} else {
+		$ok = wp_mail( $escolha['enviar'], $assunto, $corpo, [ 'Content-Type: text/plain; charset=UTF-8' ], array_column( $guardados, 1 ) );
+	}
 	remove_action( 'wp_mail_failed', $apanhar );
 
 	$id       = 'env_' . wp_generate_password( 10, false );

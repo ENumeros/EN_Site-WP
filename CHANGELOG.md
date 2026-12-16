@@ -3,6 +3,12 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-16 — v2.2.6 · Imagem de assinatura nos envios ao cliente (Work v5.17.48)
+
+- v2.2.6 · `POST /cp/v1/envios` aceita `assinatura` {nome, conteudo base64}: a imagem de assinatura de quem envia, guardada na Work (Configurações › Utilizadores). Só PNG ou JPEG até 600 KB (`cp_ac_env_calc_assinatura()`).
+- Com assinatura, o email vai em HTML: o texto da Work escapado com as quebras de linha (`cp_ac_env_calc_html()`) e a imagem embebida por `cid` no fim, mais o texto simples como alternativa. A imagem segue dentro da mensagem; o FluentSMTP de produção envia o MIME do PHPMailer tal como está. Sem assinatura, tudo como antes (texto simples).
+- O registo do Backoffice › Envios ao cliente não muda (guarda o texto).
+
 ## 2026-12-16 — v2.2.5 · Ponto nos milhares, como na Work
 
 - v2.2.5 · Os valores passam a ter ponto nos milhares (1.234,56 €), como na Work, em vez do espaço do formato do browser. Na Visão financeira há uma função única (`fmtNum`) para euros, percentagens, rótulos e eixos dos gráficos e para o fôlego. A conta corrente, as faturas, os pagamentos, os recebimentos e o Backoffice › Contas passam a usar `number_format( …, ',', '.' )`.

@@ -12,6 +12,8 @@ use Brain\Monkey\Functions;
  * @covers cp_ac_env_calc_ja_enviado
  * @covers cp_ac_env_calc_juntar
  * @covers cp_bo_env_calc_lista
+ * @covers cp_ac_env_calc_assinatura
+ * @covers cp_ac_env_calc_html
  */
 final class EnviosTest extends TestCase {
 
@@ -77,5 +79,31 @@ final class EnviosTest extends TestCase {
 		self::assertSame( [ 'a', 'c', 'b' ], array_column( $lista, 'id' ) );
 		self::assertSame( '010 - Outra', $lista[1]['empresa'] );
 		self::assertSame( 9, $lista[1]['empresa_id'] );
+	}
+
+	public function test_assinatura_so_png_ou_jpeg(): void {
+		self::assertNull( cp_ac_env_calc_assinatura( null ) );
+		self::assertNull( cp_ac_env_calc_assinatura( [ 'nome' => 'a.png', 'conteudo' => '' ] ) );
+		$png = "\x89PNG\r\n\x1a\n" . 'resto';
+		$r   = cp_ac_env_calc_assinatura( [ 'nome' => 'x', 'conteudo' => base64_encode( $png ) ] );
+		self::assertSame( '', $r['erro'] );
+		self::assertSame( 'image/png', $r['tipo'] );
+		self::assertSame( 'assinatura.png', $r['nome'] );
+		self::assertSame( $png, $r['bytes'] );
+		$jpg = cp_ac_env_calc_assinatura( [ 'conteudo' => base64_encode( "\xff\xd8\xff\xe0abc" ) ] );
+		self::assertSame( 'image/jpeg', $jpg['tipo'] );
+		self::assertNotSame( '', cp_ac_env_calc_assinatura( [ 'conteudo' => base64_encode( '<svg onload=x>' ) ] )['erro'] );
+		self::assertNotSame( '', cp_ac_env_calc_assinatura( [ 'conteudo' => '%%%' ] )['erro'] );
+		$grande = "\x89PNG\r\n\x1a\n" . str_repeat( 'a', CP_AC_ENV_MAX_ASSINATURA );
+		self::assertNotSame( '', cp_ac_env_calc_assinatura( [ 'conteudo' => base64_encode( $grande ) ] )['erro'] );
+	}
+
+	public function test_html_escapa_o_texto_e_poe_a_imagem_no_fim(): void {
+		$html = cp_ac_env_calc_html( "Bom dia,\n<b>Total</b> & resto\nCom os melhores cumprimentos," );
+		self::assertStringContainsString( 'Bom dia,<br>', $html );
+		self::assertStringContainsString( '&lt;b&gt;Total&lt;/b&gt; &amp; resto', $html );
+		self::assertStringNotContainsString( '<b>', $html );
+		self::assertStringContainsString( 'src="cid:cp-assinatura"', $html );
+		self::assertGreaterThan( strpos( $html, 'cumprimentos' ), strpos( $html, 'cid:cp-assinatura' ) );
 	}
 }

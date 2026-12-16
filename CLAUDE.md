@@ -483,7 +483,10 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   300); o mesmo `work_envio_id` já enviado devolve o registo sem reenviar
   (`cp_ac_env_calc_ja_enviado()`). Vista `?vista=envios`
   (`cp_bo_env_render_vista()`), só leitura, filtro por empresa. Funções
-  puras em `tests/Unit/EnviosTest.php`.
+  puras em `tests/Unit/EnviosTest.php`. v2.2.6: `assinatura` opcional
+  (imagem PNG/JPEG de quem envia) → email em HTML com a imagem embebida
+  por `cid` (`phpmailer_init` só durante esse `wp_mail`) e AltBody em texto;
+  o corpo vem sempre escapado (`cp_ac_env_calc_html()`), nunca HTML da Work.
 - **Clientes nunca vão parar ao `wp-admin`**: quem não é da equipa (sem
   `cp_backoffice` nem `manage_options`) é levado para `/area-de-cliente`
   ao iniciar sessão (`cp_ac_login_redirect`, `login_redirect` prioridade

@@ -37,7 +37,7 @@ function cp_bocc_calc_item( $empresa_id, $rotulo, array $cc, $em = '' ) {
 }
 
 function cp_bocc_euros( $v ) {
-	return number_format( (float) $v, 2, ',', ' ' ) . ' €';
+	return number_format( (float) $v, 2, ',', '.' ) . ' €';
 }
 
 function cp_bocc_render_vista() {

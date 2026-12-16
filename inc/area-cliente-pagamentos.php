@@ -76,7 +76,7 @@ function cp_ac_pag_estado_guia( $guia, $hoje ) {
 }
 
 function cp_ac_pag_euros( $valor ) {
-	return number_format( (float) $valor, 2, ',', ' ' ) . ' €';
+	return number_format( (float) $valor, 2, ',', '.' ) . ' €';
 }
 
 function cp_ac_pag_data( $iso ) {

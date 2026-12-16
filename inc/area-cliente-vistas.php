@@ -105,7 +105,7 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 					$vf       = cp_ac_visao_financeira( $empresa_id );
 					$ultimo_m = ! empty( $vf['meses'] ) ? end( $vf['meses'] ) : null;
 					$valor    = $ultimo_m
-						? esc_html( number_format_i18n( $ultimo_m['destaques']['vendas'], 0 ) ) . '&nbsp;€'
+						? esc_html( number_format_i18n( $ultimo_m['destaques']['vendas'], 2 ) ) . '&nbsp;€'
 						: esc_html__( 'A preparar os seus números', 'contabilidade-pro' );
 					?>
 					<a href="<?php echo esc_url( cp_ac_vista_url( 'visao_financeira' ) ); ?>" class="ac-resumo-row">

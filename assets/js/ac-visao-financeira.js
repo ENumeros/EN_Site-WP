@@ -31,13 +31,19 @@
 	var NOMES_MES = [ 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro' ];
 	var ABREV_MES = [ 'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez' ];
 
+	// Números à portuguesa como na Work (v2.2.5): vírgula nas décimas e
+	// ponto nos milhares (o Intl pt-PT põe um espaço). Função única.
+	function fmtNum( v, casas ) {
+		return new Intl.NumberFormat( 'pt-PT', { minimumFractionDigits: casas, maximumFractionDigits: casas, useGrouping: 'always' } )
+			.formatToParts( v ).map( function ( p ) { return p.type === 'group' ? '.' : p.value; } ).join( '' );
+	}
 	function fmtEuro( v ) {
 		if ( v === null || v === undefined ) return '—';
 		// Ao cêntimo (2026-11-28), como na Work.
-		return new Intl.NumberFormat( 'pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' } ).format( v ) + ' €';
+		return fmtNum( v, 2 ) + ' €';
 	}
 	function fmtPct( v, casas ) {
-		return new Intl.NumberFormat( 'pt-PT', { minimumFractionDigits: casas || 1, maximumFractionDigits: casas || 1 } ).format( v ) + '%';
+		return fmtNum( v, casas || 1 ) + '%';
 	}
 	function partesMes( chaveMes ) {
 		var partes = chaveMes.split( '-' );
@@ -281,7 +287,7 @@
 	// Rótulos do gráfico: ao cêntimo nas barras; casas = 0 nas marcas do eixo.
 	function eurosCurto( v, casas ) {
 		casas = ( casas === undefined ) ? 2 : casas;
-		return ( v < 0 ? '−' : '' ) + new Intl.NumberFormat( 'pt-PT', { minimumFractionDigits: casas, maximumFractionDigits: casas, useGrouping: 'always' } ).format( Math.abs( v ) ) + ' €';
+		return ( v < 0 ? '−' : '' ) + fmtNum( Math.abs( v ), casas ) + ' €';
 	}
 	function geometriaCascata( contas, campo ) {
 		var corrida = 0, seg = [];
@@ -698,7 +704,7 @@
 		var folegoBadge = document.getElementById( 'cp-vf-tesouraria-folego-badge' );
 		folegoBadge.className = 'ac-badge ' + ( t.folego_meses >= 3 ? 'ac-badge-green' : 'ac-badge-amber' );
 		folegoBadge.textContent = t.folego_meses >= 3 ? 'Confortável' : 'Atenção';
-		document.getElementById( 'cp-vf-tesouraria-folego' ).textContent = ( t.folego_meses !== undefined && t.folego_meses !== null ? t.folego_meses.toLocaleString( 'pt-PT' ) + ' meses' : '—' );
+		document.getElementById( 'cp-vf-tesouraria-folego' ).textContent = ( t.folego_meses !== undefined && t.folego_meses !== null ? fmtNum( t.folego_meses, t.folego_meses % 1 ? 1 : 0 ) + ' meses' : '—' );
 
 		document.getElementById( 'cp-vf-a-receber' ).textContent = fmtEuro( t.a_receber );
 		document.getElementById( 'cp-vf-pmr' ).textContent = t.pmr_dias ? 'Pagam, em média, a ' + t.pmr_dias + ' dias' : '';

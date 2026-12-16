@@ -156,8 +156,8 @@ function cp_rec_calc_validar( $valor, array $alocacao, array $abertas ) {
 		$erros[] = sprintf(
 			/* translators: 1: soma das faturas, 2: valor do movimento */
 			__( 'As faturas somam %1$s € e o movimento é de %2$s €.', 'contabilidade-pro' ),
-			number_format( cp_rec_calc_arred( $soma ), 2, ',', ' ' ),
-			number_format( cp_rec_calc_arred( $valor ), 2, ',', ' ' )
+			number_format( cp_rec_calc_arred( $soma ), 2, ',', '.' ),
+			number_format( cp_rec_calc_arred( $valor ), 2, ',', '.' )
 		);
 	}
 	return $erros;
@@ -230,7 +230,7 @@ function cp_rec_guardar( array $itens ) {
 }
 
 function cp_rec_euros( $v ) {
-	return number_format( cp_rec_calc_arred( $v ), 2, ',', ' ' ) . ' €';
+	return number_format( cp_rec_calc_arred( $v ), 2, ',', '.' ) . ' €';
 }
 
 function cp_rec_url( $args = [] ) {

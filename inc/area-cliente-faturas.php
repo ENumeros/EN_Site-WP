@@ -72,7 +72,7 @@ function cp_ac_fat_nif_valido( $nif ) {
 }
 
 function cp_ac_fat_euros( $valor ) {
-	return number_format( (float) $valor, 2, ',', ' ' ) . ' €';
+	return number_format( (float) $valor, 2, ',', '.' ) . ' €';
 }
 
 /**

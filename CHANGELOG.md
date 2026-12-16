@@ -3,6 +3,11 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-16 — v2.2.5 · Ponto nos milhares, como na Work
+
+- v2.2.5 · Os valores passam a ter ponto nos milhares (1.234,56 €), como na Work, em vez do espaço do formato do browser. Na Visão financeira há uma função única (`fmtNum`) para euros, percentagens, rótulos e eixos dos gráficos e para o fôlego. A conta corrente, as faturas, os pagamentos, os recebimentos e o Backoffice › Contas passam a usar `number_format( …, ',', '.' )`.
+- Resumo da Área de Cliente: as vendas do último mês publicado passam a aparecer ao cêntimo.
+
 ## 2026-12-16 — v2.2.4 · Visão financeira: cascata ao cêntimo
 
 - v2.2.4 · Os rótulos das barras da cascata ("As contas do mês") passam a mostrar os euros ao cêntimo, como o resto da página. As marcas do eixo continuam em euros redondos.

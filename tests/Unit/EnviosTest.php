@@ -14,6 +14,7 @@ use Brain\Monkey\Functions;
  * @covers cp_bo_env_calc_lista
  * @covers cp_ac_env_calc_assinatura
  * @covers cp_ac_env_calc_html
+ * @covers cp_ac_env_calc_contactos
  */
 final class EnviosTest extends TestCase {
 
@@ -108,5 +109,13 @@ final class EnviosTest extends TestCase {
 		self::assertStringNotContainsString( '<b>', $html );
 		self::assertStringContainsString( 'src="cid:assinatura@enumeros.pt"', $html );
 		self::assertGreaterThan( strpos( $html, 'cumprimentos' ), strpos( $html, 'cid:assinatura@enumeros.pt' ) );
+	}
+
+	public function test_contactos_da_ficha_validos_e_sem_repetir(): void {
+		self::assertSame( [], cp_ac_env_calc_contactos( null, [] ) );
+		self::assertSame( [ 'joao@cliente.pt' ],
+			cp_ac_env_calc_contactos( [ ' joao@cliente.pt ', 'nao-e-email', 'Rita@Beta.pt', 'joao@cliente.pt' ], [ 'rita@beta.pt' ] ) );
+		$muitos = array_map( function ( $i ) { return "c$i@x.pt"; }, range( 1, 20 ) );
+		self::assertCount( CP_AC_ENV_MAX_CONTACTOS, cp_ac_env_calc_contactos( $muitos, [] ) );
 	}
 }

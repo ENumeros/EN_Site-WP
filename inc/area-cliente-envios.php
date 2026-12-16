@@ -21,6 +21,10 @@
  * assinatura de quem envia (Work › Configurações › Utilizadores). Com ela o
  * email vai em HTML (texto escapado + imagem embebida por cid) com o texto
  * simples como alternativa; sem ela, texto simples como antes.
+ *
+ * v2.3.0: `contactos` (lista de emails) opcional — contactos da ficha do
+ * cliente na Work, que ainda não têm conta no site (a equipa não quer
+ * convidar já os utilizadores). Vão juntos no mesmo email.
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -29,6 +33,7 @@ const CP_AC_ENV_MAX      = 300;
 const CP_AC_ENV_MAX_MB   = 15;
 const CP_AC_ENV_MAX_ANEX = 6;
 const CP_AC_ENV_MAX_ASSINATURA = 600 * 1024;
+const CP_AC_ENV_MAX_CONTACTOS  = 10;
 const CP_AC_ENV_CID      = 'assinatura@enumeros.pt';   // v2.2.7: com @, como pede a norma (RFC 2392)
 
 function cp_ac_envios( $empresa_id ) {
@@ -127,6 +132,23 @@ function cp_ac_env_calc_html( $corpo ) {
 		. '</body></html>';
 }
 
+// Pura (testada, v2.3.0): contactos da ficha do cliente na Work (sem
+// conta no site) a juntar aos destinatários. Só emails válidos, sem
+// repetir os que já vão, no máximo CP_AC_ENV_MAX_CONTACTOS.
+function cp_ac_env_calc_contactos( $lista, array $ja ) {
+	$ja_min = array_map( 'strtolower', $ja );
+	$saida  = [];
+	foreach ( (array) $lista as $email ) {
+		$email = trim( (string) $email );
+		if ( ! filter_var( $email, FILTER_VALIDATE_EMAIL ) ) continue;
+		if ( in_array( strtolower( $email ), $ja_min, true ) ) continue;
+		$ja_min[] = strtolower( $email );
+		$saida[]  = $email;
+		if ( count( $saida ) >= CP_AC_ENV_MAX_CONTACTOS ) break;
+	}
+	return $saida;
+}
+
 // Pura (testada): o registo já enviado com este id da Work, se existir.
 function cp_ac_env_calc_ja_enviado( array $envios, $work_envio_id ) {
 	if ( '' === (string) $work_envio_id ) return null;
@@ -202,8 +224,11 @@ function cp_ac_rest_envio( $request ) {
 	}
 
 	$escolha = cp_ac_calc_filtrar_destinatarios( cp_ac_env_destinatarios( $empresa_id ), (array) $request->get_param( 'emails' ) );
+	// v2.3.0: contactos da ficha do cliente na Work (ainda sem conta no
+	// site). Só vêm da Work, que entra com a palavra-passe de aplicação.
+	$escolha['enviar'] = array_merge( $escolha['enviar'], cp_ac_env_calc_contactos( $request->get_param( 'contactos' ), $escolha['enviar'] ) );
 	if ( empty( $escolha['enviar'] ) ) {
-		return new WP_Error( 'cp_sem_destinatarios', __( 'Nenhum dos destinatários é utilizador desta empresa no site.', 'contabilidade-pro' ), [ 'status' => 409, 'ignorados' => $escolha['ignorados'] ] );
+		return new WP_Error( 'cp_sem_destinatarios', __( 'Nenhum dos destinatários é utilizador desta empresa no site nem contacto da ficha.', 'contabilidade-pro' ), [ 'status' => 409, 'ignorados' => $escolha['ignorados'] ] );
 	}
 	$anexos = cp_ac_env_calc_anexos( $request->get_param( 'anexos' ) );
 	if ( $anexos['erro'] ) return new WP_Error( 'cp_envio_anexo', $anexos['erro'], [ 'status' => 400 ] );

@@ -3,6 +3,11 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-16 — v2.3.0 · Envios ao cliente também para contactos da ficha (Work v5.17.52)
+
+- v2.3.0 · `POST /cp/v1/envios` aceita `contactos` (lista de emails): contactos da ficha do cliente na Work que ainda não têm conta no site. A equipa ainda não quer convidar os utilizadores. Vão no mesmo email que os utilizadores da empresa. Só emails válidos, sem repetidos, até 10 (`cp_ac_env_calc_contactos()`).
+- Só a Work os manda, autenticada com a palavra-passe de aplicação. A regra "só utilizadores da empresa" continua para os `emails`.
+
 ## 2026-12-16 — v2.2.9 · Imagem de assinatura chama-se "Entre Números.png"
 
 - v2.2.9 · A imagem de assinatura embebida nos envios ao cliente passa a chamar-se "Entre Números.png" (ou .jpg) em vez de "assinatura.png". O Gmail mostra as imagens embebidas na lista da caixa de entrada como se fossem anexos, com este nome. No email aberto, a imagem continua no fim do texto.

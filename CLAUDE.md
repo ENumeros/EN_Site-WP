@@ -487,6 +487,8 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   (imagem PNG/JPEG de quem envia) → email em HTML com a imagem embebida
   por `cid` (`phpmailer_init` só durante esse `wp_mail`) e AltBody em texto;
   o corpo vem sempre escapado (`cp_ac_env_calc_html()`), nunca HTML da Work.
+  v2.3.0: `contactos` opcional — emails da ficha do cliente na Work, sem
+  conta no site, juntos aos `emails` (`cp_ac_env_calc_contactos()`, até 10).
 - **Clientes nunca vão parar ao `wp-admin`**: quem não é da equipa (sem
   `cp_backoffice` nem `manage_options`) é levado para `/area-de-cliente`
   ao iniciar sessão (`cp_ac_login_redirect`, `login_redirect` prioridade

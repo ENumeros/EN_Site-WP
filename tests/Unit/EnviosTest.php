@@ -28,7 +28,10 @@ final class EnviosTest extends TestCase {
 
 	public function test_nome_do_anexo_fica_seguro_e_em_pdf(): void {
 		self::assertSame( 'Balancete 002 2026-11.pdf', cp_ac_env_calc_nome_anexo( 'Balancete 002 2026-11.pdf' ) );
-		self::assertSame( 'DR provisoria.pdf', cp_ac_env_calc_nome_anexo( 'DR provisória' ) );
+		self::assertSame( 'DR provisória.pdf', cp_ac_env_calc_nome_anexo( 'DR provisória' ) );
+		self::assertSame( 'Pagamentos dezembro 2026 - Beta, Lda (Porto).pdf',
+			cp_ac_env_calc_nome_anexo( 'Pagamentos dezembro 2026 - Beta, Lda (Porto).pdf' ) );
+		self::assertSame( 'Relatório do mês março 2026 - Ação & Cia.pdf', cp_ac_env_calc_nome_anexo( 'Relatório do mês março 2026 - Ação & Cia' ) );
 		self::assertSame( 'etcpasswd.pdf', cp_ac_env_calc_nome_anexo( '../../etc/passwd' ) );
 		self::assertSame( 'documento.pdf', cp_ac_env_calc_nome_anexo( '' ) );
 	}
@@ -103,7 +106,7 @@ final class EnviosTest extends TestCase {
 		self::assertStringContainsString( 'Bom dia,<br>', $html );
 		self::assertStringContainsString( '&lt;b&gt;Total&lt;/b&gt; &amp; resto', $html );
 		self::assertStringNotContainsString( '<b>', $html );
-		self::assertStringContainsString( 'src="cid:cp-assinatura"', $html );
-		self::assertGreaterThan( strpos( $html, 'cumprimentos' ), strpos( $html, 'cid:cp-assinatura' ) );
+		self::assertStringContainsString( 'src="cid:assinatura@enumeros.pt"', $html );
+		self::assertGreaterThan( strpos( $html, 'cumprimentos' ), strpos( $html, 'cid:assinatura@enumeros.pt' ) );
 	}
 }

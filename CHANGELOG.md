@@ -3,6 +3,11 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-16 — v2.2.7 · Envios ao cliente: nome do anexo e assinatura (Work v5.17.50)
+
+- v2.2.7 · O anexo chega ao cliente com o nome que a Work escolheu (chave do array de anexos do `wp_mail`), não com o nome do ficheiro em disco, que tem um prefixo aleatório. `cp_ac_env_calc_nome_anexo()` mantém acentos, vírgulas, parênteses e &. O nome em disco continua aleatório e passa por `sanitize_file_name()`.
+- Imagem de assinatura embebida pelo `$embeds` do `wp_mail` (WP 6.9+), com Content-ID `assinatura@enumeros.pt` em vez de `cp-assinatura`, que não tinha a forma pedida pela norma. Objetivo: o Outlook mostrar a imagem no texto e não como anexo (por confirmar num envio real).
+
 ## 2026-12-16 — v2.2.6 · Imagem de assinatura nos envios ao cliente (Work v5.17.48)
 
 - v2.2.6 · `POST /cp/v1/envios` aceita `assinatura` {nome, conteudo base64}: a imagem de assinatura de quem envia, guardada na Work (Configurações › Utilizadores). Só PNG ou JPEG até 600 KB (`cp_ac_env_calc_assinatura()`).

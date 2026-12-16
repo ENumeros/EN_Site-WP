@@ -29,7 +29,7 @@ const CP_AC_ENV_MAX      = 300;
 const CP_AC_ENV_MAX_MB   = 15;
 const CP_AC_ENV_MAX_ANEX = 6;
 const CP_AC_ENV_MAX_ASSINATURA = 600 * 1024;
-const CP_AC_ENV_CID      = 'cp-assinatura';
+const CP_AC_ENV_CID      = 'assinatura@enumeros.pt';   // v2.2.7: com @, como pede a norma (RFC 2392)
 
 function cp_ac_envios( $empresa_id ) {
 	$r = get_post_meta( $empresa_id, '_cp_envios', true );
@@ -49,14 +49,16 @@ function cp_ac_env_destinatarios( $empresa_id ) {
 	return $emails;
 }
 
-// Pura (testada): nome de ficheiro seguro para um anexo, com a extensão
-// dada ('pdf' ou 'xlsx'; por omissão pdf).
+// Pura (testada): nome do anexo como o cliente o vê no email, com a
+// extensão dada ('pdf' ou 'xlsx'; por omissão pdf). v2.2.7: mantém acentos,
+// vírgulas e parênteses ("Pagamentos dezembro 2026 - Beta, Lda.pdf"); tira
+// barras e outros caracteres que não servem num nome de ficheiro.
 function cp_ac_env_calc_nome_anexo( $nome, $ext = 'pdf' ) {
 	$ext  = 'xlsx' === $ext ? 'xlsx' : 'pdf';
-	$nome = remove_accents( (string) $nome );
-	$nome = preg_replace( '/\.(pdf|xlsx)$/i', '', trim( $nome ) );
-	$nome = trim( preg_replace( '/[^A-Za-z0-9 ._-]+/', '', $nome ), ' .-_' );
-	return ( '' === $nome ? 'documento' : substr( $nome, 0, 80 ) ) . '.' . $ext;
+	$nome = preg_replace( '/\.(pdf|xlsx)$/i', '', trim( (string) $nome ) );
+	$nome = preg_replace( '/[^\p{L}\p{N} ._,()&-]+/u', '', $nome );
+	$nome = trim( preg_replace( '/\s+/u', ' ', (string) $nome ), ' .-_,' );
+	return ( '' === $nome ? 'documento' : mb_substr( $nome, 0, 100 ) ) . '.' . $ext;
 }
 
 // Pura (testada): 'pdf' ou 'xlsx' pelo conteúdo (e, no Excel, pelo nome:
@@ -174,7 +176,7 @@ add_action( 'rest_api_init', 'cp_ac_rest_routes_envios' );
 function cp_ac_env_guardar_anexos( array $anexos ) {
 	$saida = [];
 	foreach ( $anexos as $a ) {
-		$ficheiro = wp_generate_password( 12, false ) . '-' . $a[0];
+		$ficheiro = wp_generate_password( 12, false ) . '-' . sanitize_file_name( remove_accents( $a[0] ) );
 		$r        = wp_upload_bits( $ficheiro, null, $a[1] );
 		if ( ! empty( $r['error'] ) ) return new WP_Error( 'cp_envio_anexo', $r['error'], [ 'status' => 500 ] );
 		$saida[] = [ $a[0], $r['file'], $r['url'] ];
@@ -212,19 +214,29 @@ function cp_ac_rest_envio( $request ) {
 	$erro    = '';
 	$apanhar = function ( $e ) use ( &$erro ) { $erro = $e instanceof WP_Error ? $e->get_error_message() : 'falha no envio'; };
 	add_action( 'wp_mail_failed', $apanhar );
+	// v2.2.7: o anexo chega com o nome pensado para o cliente (chave do
+	// array, WP 6.2+), não com o nome aleatório do disco.
+	$anexos_mail = array_combine( array_column( $guardados, 0 ), array_column( $guardados, 1 ) );
 	if ( $assinatura ) {
-		// v2.2.6: HTML com a imagem embebida (cid) e o texto simples como
-		// alternativa. O FluentSMTP (Microsoft 365) manda o MIME tal como o
-		// PHPMailer o monta, por isso a imagem segue dentro do email.
-		$embutir = function ( $phpmailer ) use ( $assinatura, $corpo ) {
-			$phpmailer->AltBody = $corpo;
-			$phpmailer->addStringEmbeddedImage( $assinatura['bytes'], CP_AC_ENV_CID, $assinatura['nome'], 'base64', $assinatura['tipo'] );
+		// v2.2.6: HTML com a imagem embebida e o texto simples como
+		// alternativa. v2.2.7: pelo `$embeds` do wp_mail (WP 6.9+; o
+		// FluentSMTP também o trata), com Content-ID "assinatura@enumeros.pt".
+		$tmp = wp_tempnam( $assinatura['nome'] );
+		file_put_contents( $tmp, $assinatura['bytes'] );
+		$args_imagem = function ( $args ) use ( $assinatura ) {
+			if ( CP_AC_ENV_CID !== $args['cid'] ) return $args;
+			return array_merge( $args, [ 'name' => $assinatura['nome'], 'type' => $assinatura['tipo'], 'disposition' => 'inline' ] );
 		};
-		add_action( 'phpmailer_init', $embutir );
-		$ok = wp_mail( $escolha['enviar'], $assunto, cp_ac_env_calc_html( $corpo ), [ 'Content-Type: text/html; charset=UTF-8' ], array_column( $guardados, 1 ) );
-		remove_action( 'phpmailer_init', $embutir );
+		$alternativa = function ( $phpmailer ) use ( $corpo ) { $phpmailer->AltBody = $corpo; };
+		add_filter( 'wp_mail_embed_args', $args_imagem );
+		add_action( 'phpmailer_init', $alternativa );
+		$ok = wp_mail( $escolha['enviar'], $assunto, cp_ac_env_calc_html( $corpo ), [ 'Content-Type: text/html; charset=UTF-8' ],
+			$anexos_mail, [ CP_AC_ENV_CID => $tmp ] );
+		remove_action( 'phpmailer_init', $alternativa );
+		remove_filter( 'wp_mail_embed_args', $args_imagem );
+		wp_delete_file( $tmp );
 	} else {
-		$ok = wp_mail( $escolha['enviar'], $assunto, $corpo, [ 'Content-Type: text/plain; charset=UTF-8' ], array_column( $guardados, 1 ) );
+		$ok = wp_mail( $escolha['enviar'], $assunto, $corpo, [ 'Content-Type: text/plain; charset=UTF-8' ], $anexos_mail );
 	}
 	remove_action( 'wp_mail_failed', $apanhar );
 

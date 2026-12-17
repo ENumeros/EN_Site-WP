@@ -46,7 +46,7 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 	?>
 	<div>
 		<h1 style="font-size:23px"><?php printf( /* translators: %s: nome do utilizador */ esc_html__( 'Olá, %s', 'contabilidade-pro' ), esc_html( $nome_utilizador ) ); ?></h1>
-		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php printf( /* translators: %s: nome da empresa */ esc_html__( 'Situação atual — %s', 'contabilidade-pro' ), esc_html( get_the_title( $empresa_id ) ) ); ?></div>
+		<div class="ac-dash-sub" style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php printf( /* translators: %s: nome da empresa */ esc_html__( 'Situação atual — %s', 'contabilidade-pro' ), esc_html( get_the_title( $empresa_id ) ) ); ?></div>
 	</div>
 
 	<?php if ( ! $tem_visao_financeira && ! $tem_conta_corrente && ! $tem_calendario_fiscal && ! $tem_mapas_gestao && ! $tem_documentos && ! $tem_documentos_falta && ! $tem_movimentos && ! $tem_extratos && ! $tem_saft && ! $tem_tarefas && ! $tem_mensagens ) : ?>
@@ -95,6 +95,27 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 		</div>
 	<?php endif; ?>
 
+	<?php
+	// Próximo prazo em destaque (cartão próprio, por cima das colunas). Sem
+	// prazo à vista, fica a linha "Sem prazos agendados" no resumo.
+	$hoje_cal    = current_time( 'Y-m-d' );
+	$proximo_cal = $tem_calendario_fiscal ? cp_ac_cal_proximo( cp_ac_calendario( $empresa_id )['prazos'], $hoje_cal ) : null;
+	if ( $proximo_cal ) :
+		$dias_cal = cp_ac_cal_dias_ate( $proximo_cal['data'], $hoje_cal );
+		?>
+		<a href="<?php echo esc_url( cp_ac_vista_url( 'calendario_fiscal' ) ); ?>" class="ac-card ac-prazo-destaque<?php echo null !== $dias_cal && $dias_cal <= 3 ? ' is-urgente' : ''; ?>">
+			<span class="ac-prazo-data" aria-hidden="true">
+				<span class="ac-prazo-dia"><?php echo esc_html( wp_date( 'j', strtotime( $proximo_cal['data'] ) ) ); ?></span>
+				<span class="ac-prazo-mes"><?php echo esc_html( wp_date( 'M', strtotime( $proximo_cal['data'] ) ) ); ?></span>
+			</span>
+			<span class="ac-prazo-texto">
+				<span class="ac-prazo-label"><?php echo esc_html( __( 'Próximo prazo', 'contabilidade-pro' ) . ' · ' . cp_ac_cal_texto_dias( $dias_cal ) ); ?></span>
+				<span class="ac-prazo-titulo"><?php echo esc_html( $proximo_cal['titulo'] ); ?></span>
+				<?php if ( '' !== $proximo_cal['referente'] ) : ?><span class="ac-prazo-ref"><?php echo esc_html( $proximo_cal['referente'] ); ?></span><?php endif; ?>
+			</span>
+		</a>
+	<?php endif; ?>
+
 	<div class="ac-dashboard-cols">
 
 		<div class="ac-dashboard-main">
@@ -117,21 +138,14 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 					</a>
 				<?php endif; ?>
 
-				<?php if ( $tem_calendario_fiscal ) :
-					$hoje_cal    = current_time( 'Y-m-d' );
-					$proximo_cal = cp_ac_cal_proximo( cp_ac_calendario( $empresa_id )['prazos'], $hoje_cal );
-					?>
+				<?php if ( $tem_calendario_fiscal && ! $proximo_cal ) : ?>
 					<a href="<?php echo esc_url( cp_ac_vista_url( 'calendario_fiscal' ) ); ?>" class="ac-resumo-row">
 						<span class="ac-resumo-row-left">
 							<span class="ac-resumo-dot"></span>
 							<span class="ac-resumo-label"><?php esc_html_e( 'Próximo prazo', 'contabilidade-pro' ); ?></span>
 						</span>
 						<span class="ac-resumo-value">
-							<?php if ( $proximo_cal ) :
-								echo esc_html( $proximo_cal['titulo'] . ' · ' . cp_ac_cal_texto_dias( cp_ac_cal_dias_ate( $proximo_cal['data'], $hoje_cal ) ) );
-							else :
-								esc_html_e( 'Sem prazos agendados', 'contabilidade-pro' );
-							endif; ?>
+							<?php esc_html_e( 'Sem prazos agendados', 'contabilidade-pro' ); ?>
 						</span>
 					</a>
 				<?php endif; ?>
@@ -159,7 +173,7 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 							<span class="ac-resumo-dot<?php echo 0 === $pendentes_por_resolver ? ' is-ok' : ''; ?>"></span>
 							<span class="ac-resumo-label"><?php esc_html_e( 'Documentos em falta', 'contabilidade-pro' ); ?></span>
 						</span>
-						<span class="ac-resumo-value<?php echo 0 === $pendentes_por_resolver ? ' is-ok' : ''; ?>">
+						<span class="ac-resumo-value<?php echo 0 === $pendentes_por_resolver ? ' is-ok' : ' is-num'; ?>">
 							<?php echo $pendentes_por_resolver > 0 ? esc_html( $pendentes_por_resolver ) : esc_html__( 'Tudo em dia', 'contabilidade-pro' ); ?>
 						</span>
 					</a>
@@ -175,7 +189,7 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 							<span class="ac-resumo-dot<?php echo 0 === $movimentos_por_resolver ? ' is-ok' : ''; ?>"></span>
 							<span class="ac-resumo-label"><?php esc_html_e( 'Movimentos a esclarecer', 'contabilidade-pro' ); ?></span>
 						</span>
-						<span class="ac-resumo-value<?php echo 0 === $movimentos_por_resolver ? ' is-ok' : ''; ?>">
+						<span class="ac-resumo-value<?php echo 0 === $movimentos_por_resolver ? ' is-ok' : ' is-num'; ?>">
 							<?php echo $movimentos_por_resolver > 0 ? esc_html( $movimentos_por_resolver ) : esc_html__( 'Tudo em dia', 'contabilidade-pro' ); ?>
 						</span>
 					</a>
@@ -191,7 +205,7 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 							<span class="ac-resumo-dot<?php echo 0 === $extratos_por_resolver ? ' is-ok' : ''; ?>"></span>
 							<span class="ac-resumo-label"><?php esc_html_e( 'Extratos', 'contabilidade-pro' ); ?></span>
 						</span>
-						<span class="ac-resumo-value<?php echo 0 === $extratos_por_resolver ? ' is-ok' : ''; ?>">
+						<span class="ac-resumo-value<?php echo 0 === $extratos_por_resolver ? ' is-ok' : ' is-num'; ?>">
 							<?php echo $extratos_por_resolver > 0 ? esc_html( $extratos_por_resolver ) : esc_html__( 'Tudo em dia', 'contabilidade-pro' ); ?>
 						</span>
 					</a>
@@ -207,7 +221,7 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 							<span class="ac-resumo-dot<?php echo 0 === $saft_por_resolver ? ' is-ok' : ''; ?>"></span>
 							<span class="ac-resumo-label"><?php esc_html_e( 'SAF-T', 'contabilidade-pro' ); ?></span>
 						</span>
-						<span class="ac-resumo-value<?php echo 0 === $saft_por_resolver ? ' is-ok' : ''; ?>">
+						<span class="ac-resumo-value<?php echo 0 === $saft_por_resolver ? ' is-ok' : ' is-num'; ?>">
 							<?php echo $saft_por_resolver > 0 ? esc_html( $saft_por_resolver ) : esc_html__( 'Tudo em dia', 'contabilidade-pro' ); ?>
 						</span>
 					</a>
@@ -1163,4 +1177,132 @@ function cp_ac_vista_mensagens() {
 
 function cp_ac_vista_url( $chave ) {
 	return add_query_arg( 'vista', $chave, get_permalink() );
+}
+
+// ─── Telemóvel: barra de separadores e ecrã "Mais" (desde v2.4.1) ──────────
+// Abaixo de 860px o menu lateral dá lugar a uma barra fixa em baixo:
+// Início + até 3 ferramentas + Mais. As ferramentas saem da matriz da
+// empresa (só as ligadas), por esta ordem de prioridade; o resto vai para o
+// ecrã "Mais" (?vista=mais), que também tem notificações, tema e Sair.
+
+/** Pura (testada): as 3 ferramentas da barra, pela ordem de prioridade. */
+function cp_ac_calc_tabs( array $ativas ) {
+	$prioridade = [ 'pagamentos', 'documentos_em_falta', 'mensagens', 'documentos', 'conta_corrente', 'calendario_fiscal', 'movimentos_a_esclarecer', 'visao_financeira' ];
+	return array_slice( array_values( array_intersect( $prioridade, $ativas ) ), 0, 3 );
+}
+
+/** Rótulos curtos para a barra (cabem em ~70px). */
+function cp_ac_tab_rotulo( $chave, $info ) {
+	$curtos = [
+		'pagamentos'              => __( 'Pagar', 'contabilidade-pro' ),
+		'documentos'              => __( 'Docs', 'contabilidade-pro' ),
+		'documentos_em_falta'     => __( 'Em falta', 'contabilidade-pro' ),
+		'mensagens'               => __( 'Mensagens', 'contabilidade-pro' ),
+		'conta_corrente'          => __( 'Conta', 'contabilidade-pro' ),
+		'calendario_fiscal'       => __( 'Prazos', 'contabilidade-pro' ),
+		'movimentos_a_esclarecer' => __( 'Movimentos', 'contabilidade-pro' ),
+		'visao_financeira'        => __( 'Números', 'contabilidade-pro' ),
+	];
+	return isset( $curtos[ $chave ] ) ? $curtos[ $chave ] : $info['label'];
+}
+
+/** Ferramentas ligadas para o utilizador atual (chaves, ordem da matriz). */
+function cp_ac_ferramentas_visiveis( $ferramentas ) {
+	$ativas = [];
+	foreach ( $ferramentas as $chave => $info ) {
+		if ( cp_ac_tem_ferramenta( $chave ) ) $ativas[] = $chave;
+	}
+	return $ativas;
+}
+
+function cp_ac_render_tabbar( $ferramentas, $vista, $badges = [] ) {
+	$tabs  = cp_ac_calc_tabs( cp_ac_ferramentas_visiveis( $ferramentas ) );
+	$casa  = '<path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6H17.5a1 1 0 0 0 1-1v-9"></path>';
+	$mais  = '<circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>';
+	$itens = [ [ '', __( 'Início', 'contabilidade-pro' ), $casa, get_permalink() ] ];
+	foreach ( $tabs as $chave ) {
+		$itens[] = [ $chave, cp_ac_tab_rotulo( $chave, $ferramentas[ $chave ] ), $ferramentas[ $chave ]['icon'] ?? '', cp_ac_vista_url( $chave ) ];
+	}
+	$itens[] = [ 'mais', __( 'Mais', 'contabilidade-pro' ), $mais, cp_ac_vista_url( 'mais' ) ];
+	// Uma vista que não está na barra (ex. Calendário aberto a partir de
+	// "Mais") acende o "Mais", para o cliente saber onde está.
+	$ativa = ( '' === $vista || in_array( $vista, $tabs, true ) ) ? $vista : 'mais';
+	?>
+	<nav class="ac-tabbar" aria-label="<?php esc_attr_e( 'Navegação principal', 'contabilidade-pro' ); ?>">
+		<?php foreach ( $itens as $item ) :
+			list( $chave, $rotulo, $icone, $url ) = $item;
+			$n = isset( $badges[ $chave ] ) ? (int) $badges[ $chave ] : 0;
+			?>
+			<a class="ac-tabbar-item<?php echo $ativa === $chave ? ' is-active' : ''; ?>" href="<?php echo esc_url( $url ); ?>"<?php echo $ativa === $chave ? ' aria-current="page"' : ''; ?>>
+				<span class="ac-tabbar-icone">
+					<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $icone; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo do tema ?></svg>
+					<?php if ( $n > 0 ) : ?><span class="ac-tabbar-badge"><?php echo $n > 9 ? '9+' : (int) $n; ?></span><?php endif; ?>
+				</span>
+				<span class="ac-tabbar-rotulo"><?php echo esc_html( $rotulo ); ?></span>
+			</a>
+		<?php endforeach; ?>
+	</nav>
+	<?php
+}
+
+/**
+ * Ecrã "Mais" (telemóvel): as ferramentas que não couberam na barra e as
+ * definições que no computador vivem no topo. Os botões de notificações,
+ * tema e instalar reencaminham o toque para os do topo (escondidos no
+ * telemóvel) — assim push.js, ac-theme-toggle.js e pwa-install.js não mudam.
+ */
+function cp_ac_vista_mais( $ferramentas, $empresas_user ) {
+	$tabs   = cp_ac_calc_tabs( cp_ac_ferramentas_visiveis( $ferramentas ) );
+	$chev   = '<svg class="ac-mais-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
+	$outras = [];
+	foreach ( $ferramentas as $chave => $info ) {
+		if ( ! cp_ac_tem_ferramenta( $chave ) || in_array( $chave, $tabs, true ) || 'tarefas' === $chave ) continue;
+		$outras[ $chave ] = $info;
+	}
+	?>
+	<div>
+		<h1 style="font-size:23px"><?php esc_html_e( 'Mais', 'contabilidade-pro' ); ?></h1>
+	</div>
+
+	<?php if ( $outras ) : ?>
+		<div class="ac-card ac-mais-lista">
+			<?php foreach ( $outras as $chave => $info ) : ?>
+				<a class="ac-mais-item" href="<?php echo esc_url( cp_ac_vista_url( $chave ) ); ?>">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $info['icon'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo do tema ?></svg>
+					<span><?php echo esc_html( $info['label'] ); ?></span>
+					<?php echo $chev; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo ?>
+				</a>
+			<?php endforeach; ?>
+		</div>
+	<?php endif; ?>
+
+	<div class="ac-card ac-mais-lista">
+		<?php if ( count( $empresas_user ) > 1 ) : ?>
+			<a class="ac-mais-item" href="<?php echo esc_url( add_query_arg( 'cp_trocar', '1', get_permalink() ) ); ?>">
+				<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V8l6-4v16"></path><path d="M10 9h9v11"></path><path d="M3 20h18"></path><path d="M14 13h2M14 16h2"></path></svg>
+				<span><?php esc_html_e( 'Trocar de empresa', 'contabilidade-pro' ); ?></span>
+				<?php echo $chev; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo ?>
+			</a>
+		<?php endif; ?>
+		<button type="button" class="ac-mais-item" data-ac-proxy="cp-push-btn" hidden>
+			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+			<span><?php esc_html_e( 'Notificações', 'contabilidade-pro' ); ?></span>
+			<span class="ac-mais-estado" data-ac-estado="push"></span>
+		</button>
+		<button type="button" class="ac-mais-item" data-ac-proxy="ac-theme-toggle">
+			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+			<span><?php esc_html_e( 'Modo escuro', 'contabilidade-pro' ); ?></span>
+			<span class="ac-mais-estado" data-ac-estado="tema"></span>
+		</button>
+		<button type="button" class="ac-mais-item" data-ac-proxy="cp-pwa-install-btn" hidden>
+			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"></rect><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"></path></svg>
+			<span><?php esc_html_e( 'Instalar app', 'contabilidade-pro' ); ?></span>
+			<?php echo $chev; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo ?>
+		</button>
+		<a class="ac-mais-item ac-mais-sair" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
+			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6 19h3"></path><path d="M15 15.5 19.5 11 15 6.5"></path><path d="M19 11H9.5"></path></svg>
+			<span><?php esc_html_e( 'Sair', 'contabilidade-pro' ); ?></span>
+		</a>
+	</div>
+	<?php
 }

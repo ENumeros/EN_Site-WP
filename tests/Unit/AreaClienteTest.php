@@ -6,6 +6,7 @@ use Brain\Monkey\Functions;
 
 /**
  * @covers cp_ac_calc_texto_convite
+ * @covers cp_ac_calc_tabs
  * @covers cp_ac_calc_destino_login
  * @covers cp_ac_calc_filtrar_destinatarios
  * @covers cp_ac_calc_conta_bloqueada
@@ -355,5 +356,16 @@ final class AreaClienteTest extends TestCase {
 		self::assertSame( 'pendentes', cp_ac_calc_filtro_movimentos( 'tratados' ) );
 		self::assertSame( 'respondidos', cp_ac_calc_filtro_movimentos( 'respondidos' ) );
 		self::assertSame( 'todos', cp_ac_calc_filtro_movimentos( 'todos' ) );
+	}
+
+	public function test_calc_tabs_escolhe_tres_por_prioridade(): void {
+		self::loadThemeFile( 'inc/area-cliente-vistas.php' );
+		// Tudo ligado: Pagar, Em falta, Mensagens (o resto vai para "Mais").
+		self::assertSame( [ 'pagamentos', 'documentos_em_falta', 'mensagens' ], cp_ac_calc_tabs( [ 'tarefas', 'conta_corrente', 'pagamentos', 'calendario_fiscal', 'documentos', 'documentos_em_falta', 'mensagens', 'movimentos_a_esclarecer' ] ) );
+		// Sem pagamentos nem mensagens: preenche com as seguintes.
+		self::assertSame( [ 'documentos', 'conta_corrente', 'calendario_fiscal' ], cp_ac_calc_tabs( [ 'calendario_fiscal', 'conta_corrente', 'documentos', 'tarefas' ] ) );
+		// Poucas ferramentas: menos separadores; tarefas e desconhecidas nunca.
+		self::assertSame( [ 'mensagens' ], cp_ac_calc_tabs( [ 'tarefas', 'mensagens', 'outra' ] ) );
+		self::assertSame( [], cp_ac_calc_tabs( [] ) );
 	}
 }

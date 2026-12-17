@@ -780,3 +780,105 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-vf-legenda{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ac-muted);margin-top:6px}
 .ac-vf-leg-barra{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--ac-blue)}
 .ac-vf-leg-linha{display:inline-block;width:18px;border-top:2px dashed var(--ac-muted);margin-left:10px}
+
+/* ─── App no telemóvel (v2.4.1) ────────────────────────────────────────────
+   Só a Área de Cliente (body.ac-app); o Backoffice continua com o menu
+   lateral e o hambúrguer. Abaixo de 860px: barra de separadores em baixo
+   (cp_ac_render_tabbar), topo só com a empresa e o avatar, ecrã "Mais"
+   (cp_ac_vista_mais) e o dashboard em mosaicos. */
+
+/* Transição suave entre páginas (Chrome/Edge 126+, Safari 18.2+; os
+   outros mudam de página como antes). O topo e a barra ficam parados.
+   A regra @view-transition está inline no <head> de page-area-de-cliente.php. */
+.ac-app .ac-topbar{view-transition-name:ac-topbar}
+.ac-tabbar{view-transition-name:ac-tabbar}
+::view-transition-old(root){animation:.16s ease-out both ac-vt-sai}
+::view-transition-new(root){animation:.24s ease-out both ac-vt-entra}
+@keyframes ac-vt-sai{to{opacity:0}}
+@keyframes ac-vt-entra{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* Toque: sem o realce azul do Android, sem o atraso do duplo toque e com
+   resposta ao carregar (em vez do "levantar" do rato). */
+.ac-app{-webkit-tap-highlight-color:transparent}
+.ac-app a,.ac-app button,.ac-app input,.ac-app select,.ac-app textarea,.ac-app label{touch-action:manipulation}
+@media (pointer:coarse){
+	.ac-app .ac-card:hover{transform:none}
+	.ac-app a.ac-card,.ac-app .ac-btn,.ac-app .ac-tabbar-item,.ac-app .ac-mais-item,.ac-app .ac-resumo-row,.ac-app .ac-fab{transition:transform .12s ease,background .15s ease}
+	.ac-app a.ac-card:active,.ac-app .ac-btn:active,.ac-app .ac-mais-item:active,.ac-app .ac-resumo-row:active,.ac-app .ac-fab:active{transform:scale(.97)}
+	.ac-app .ac-tabbar-item:active .ac-tabbar-icone{transform:scale(.9)}
+}
+@media (display-mode:standalone){.ac-app{overscroll-behavior-y:none}}
+
+/* Próximo prazo em destaque (dashboard, todos os tamanhos) */
+.ac-prazo-destaque{display:flex;align-items:center;gap:16px;padding:16px 20px;color:inherit;border-left:4px solid var(--ac-gold);max-width:1080px}
+.ac-prazo-destaque:hover{color:inherit}
+.ac-prazo-data{flex:none;width:56px;height:56px;border-radius:14px;background:var(--ac-bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ac-prazo-dia{font-family:'Fraunces',serif;font-size:22px;line-height:1;color:var(--ac-text)}
+.ac-prazo-mes{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ac-muted);margin-top:3px}
+.ac-prazo-texto{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ac-prazo-label{font-size:12px;font-weight:600;color:var(--ac-muted);text-transform:uppercase;letter-spacing:.03em}
+.ac-prazo-destaque.is-urgente .ac-prazo-label{color:var(--ac-badge-amber-fg)}
+.ac-prazo-titulo{font-size:16px;font-weight:600;color:var(--ac-text)}
+.ac-prazo-ref{font-size:13px;color:var(--ac-muted)}
+
+/* Ecrã "Mais" */
+.ac-mais-lista{padding:6px 8px;display:flex;flex-direction:column;max-width:640px}
+.ac-mais-lista:hover{transform:none}
+.ac-mais-item{display:flex;align-items:center;gap:14px;width:100%;padding:14px 12px;border:none;border-radius:12px;background:none;color:var(--ac-text);font:600 15px 'Public Sans',system-ui,sans-serif;text-align:left;cursor:pointer}
+.ac-mais-item[hidden]{display:none}
+.ac-mais-item:not([hidden])~.ac-mais-item:not([hidden]){border-top:1px solid var(--ac-hairline);border-radius:0}
+.ac-mais-item:hover{color:var(--ac-text);background:var(--ac-row-hover)}
+.ac-mais-item>svg{flex:none;color:var(--ac-blue)}
+.ac-mais-item>span:first-of-type{flex:1;min-width:0}
+.ac-mais-item>svg.ac-mais-chev{color:var(--ac-muted)}
+.ac-mais-estado{font-size:13px;font-weight:500;color:var(--ac-muted)}
+.ac-mais-sair,.ac-mais-sair:hover,.ac-mais-item.ac-mais-sair>svg{color:var(--ac-badge-red-fg)}
+
+/* Barra de separadores e "puxar para atualizar": só no telemóvel */
+.ac-tabbar,.ac-ptr{display:none}
+@keyframes ac-girar{to{transform:rotate(360deg)}}
+
+@media (max-width:860px){
+	.ac-app .ac-sidebar,.ac-app .ac-sidebar-backdrop,.ac-app .ac-sidebar-toggle,.ac-app #cp-push-btn,.ac-app #ac-theme-toggle{display:none!important}
+
+	/* Topo: só a empresa (uma linha) e o avatar; fica preso ao rolar. */
+	.ac-app .ac-topbar{position:sticky;top:0;z-index:20;flex-wrap:nowrap;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+	.ac-app .ac-topbar .ac-empresa-chip{display:block;flex:1 1 auto;max-width:none;min-width:0;padding:0;border:none;background:none;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+
+	.ac-app .ac-content{padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px));gap:18px}
+	body.ac-app:has(.ac-fab-wrap) .ac-content{padding-bottom:calc(156px + env(safe-area-inset-bottom,0px))}
+	.ac-app .ac-pwa-instrucoes{margin:12px 16px 0}
+	.ac-app .ac-fab-wrap{right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+	.ac-app .ac-fab{background:var(--ac-gold);color:#101A27}
+	/* Sem o zoom automático do iPhone ao tocar num campo. */
+	.ac-app input:not([type=checkbox]):not([type=radio]):not([type=file]),.ac-app select,.ac-app textarea{font-size:16px}
+
+	.ac-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:35;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:var(--ac-surface);border-top:1px solid var(--ac-line)}
+	.ac-tabbar-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;color:var(--ac-muted);font-size:11px;font-weight:600;letter-spacing:.01em}
+	.ac-tabbar-item:hover{color:var(--ac-muted)}
+	.ac-tabbar-icone{position:relative;display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:999px;transition:background .2s ease,transform .12s ease}
+	.ac-tabbar-item.is-active,.ac-tabbar-item.is-active:hover{color:var(--ac-text)}
+	.ac-tabbar-item.is-active .ac-tabbar-icone{background:var(--ac-badge-amber-bg);color:var(--ac-badge-amber-fg)}
+	.ac-tabbar-badge{position:absolute;top:-5px;left:calc(50% + 7px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#C0392B;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;border:2px solid var(--ac-surface);box-sizing:content-box}
+	.ac-tabbar-rotulo{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+	/* Dashboard: o nome da empresa já está no topo; resumo em mosaicos. */
+	.ac-app .ac-dash-sub{display:none}
+	.ac-app .ac-dashboard-cols{gap:18px}
+	.ac-app .ac-prazo-destaque{padding:14px 16px;gap:14px}
+	.ac-app .ac-resumo-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;background:none;box-shadow:none;border:none}
+	.ac-app .ac-resumo-card:hover{transform:none;box-shadow:none}
+	.ac-app .ac-resumo-head{grid-column:1/-1;padding:4px 2px 0}
+	.ac-app .ac-resumo-row{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:96px;padding:14px 16px;border:none;border-radius:16px;background:var(--ac-surface);box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 20px -10px rgba(16,24,40,.12)}
+	:root[data-theme="dark"] .ac-app .ac-resumo-row{box-shadow:0 1px 2px rgba(0,0,0,.2),0 8px 20px -10px rgba(0,0,0,.4)}
+	.ac-app .ac-resumo-row .ac-resumo-dot{display:none}
+	.ac-app .ac-resumo-label{font-size:13px;font-weight:600;color:var(--ac-muted)}
+	.ac-app .ac-resumo-value{text-align:left;font-size:14px;color:var(--ac-text)}
+	.ac-app .ac-resumo-value.is-ok{color:var(--ac-badge-green-fg)}
+	.ac-app .ac-resumo-value.is-num{font-family:'Fraunces',serif;font-size:30px;font-weight:600;line-height:1}
+
+	.ac-ptr{display:flex;position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;z-index:50;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:var(--ac-surface);color:var(--ac-muted);box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translate(-50%,0);pointer-events:none;transition:opacity .15s ease}
+	.ac-ptr.is-pronto{color:var(--ac-gold)}
+	.ac-ptr.is-a-carregar svg{animation:ac-girar .7s linear infinite}
+}

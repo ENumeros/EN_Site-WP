@@ -3,6 +3,16 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-17 — v2.4.1 · Área de Cliente com comportamento de app no telemóvel (fase 1)
+
+- v2.4.1 · Abaixo de 860px a Área de Cliente deixa o menu lateral e o hambúrguer: barra de separadores fixa em baixo (`cp_ac_render_tabbar()`) com Início + 3 ferramentas ligadas na empresa (prioridade em `cp_ac_calc_tabs()`: Pagamentos, Documentos em Falta, Mensagens, Documentos, Conta Corrente…) + "Mais", com contagem do que está por tratar.
+- Ecrã "Mais" (`?vista=mais`, `cp_ac_vista_mais()`): as restantes ferramentas, trocar de empresa, notificações, modo escuro, instalar app e Sair. Os botões reencaminham o toque para os do topo (`assets/js/ac-app.js`), por isso push.js, o tema e a instalação não mudaram.
+- Topo no telemóvel: só o nome da empresa numa linha e o avatar, preso ao rolar; respeita o recorte do ecrã (`viewport-fit=cover`) e a barra do sistema acompanha o tema (`theme-color`).
+- Transição suave entre ecrãs (View Transitions entre páginas; a regra `@view-transition` está inline no `<head>` porque o Chrome decide antes de ler o CSS). Sem animação para quem pede movimento reduzido.
+- Toque: sem realce azul, sem zoom do iPhone ao tocar em campos, resposta ao carregar; número no ícone da app instalada (Badging API) e "puxar para atualizar" só na app instalada.
+- Dashboard: o próximo prazo passa a cartão em destaque (dia/mês, quanto falta, em âmbar a 3 dias ou menos), também no computador; no telemóvel o resumo fica em mosaicos com os números grandes e o botão "+" fica dourado acima da barra.
+- O Backoffice não muda (tudo fica sob `body.ac-app`, só na Área de Cliente).
+
 ## 2026-12-17 — v2.3.2 · Capturas da PWA e "Próximo prazo" no telemóvel
 
 - v2.3.2 · Três capturas da Área de Cliente em `assets/img/pwa/` (`telemovel-1` dashboard, `telemovel-2` Pagamentos ao Estado, `computador-1` dashboard), que o manifesto já lê sozinho para a janela de instalação "rica" do Android. Tiradas no site local com um cliente e uma empresa de demonstração ("Exemplo Demonstração, Lda"), apagados a seguir. Nenhum dado de cliente real.

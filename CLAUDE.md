@@ -220,6 +220,13 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   Lidas/por ler são por conversa (usermeta `cp_mensagens_lidas`), não por
   empresa: abrir uma conversa marca só essa como lida; o badge do avatar
   soma as não lidas de todas as conversas da empresa ativa.
+- **Área de Cliente no telemóvel (v2.4.1):** abaixo de 860px tudo o que é
+  "de app" vive sob `body.ac-app` (só `page-area-de-cliente.php`; o
+  Backoffice partilha o CSS mas não tem essa classe — não tirar o prefixo).
+  Barra de baixo = `cp_ac_render_tabbar()` (classes `.ac-tabbar-*`; `.ac-tab`
+  já é dos separadores por mês), ecrã "Mais" = `?vista=mais`, que não é
+  ferramenta. Ferramenta nova: entra em `cp_ac_calc_tabs()` (prioridade) e,
+  se tiver contagem, em `$ac_badges` da página.
 
 - **Documentos** (`inc/area-cliente-documentos.php`): o upload do cliente
   segue para o ERP (Contabilidade Digital da CentralGest) **pela Work**. O

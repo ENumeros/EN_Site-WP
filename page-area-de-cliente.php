@@ -10,7 +10,11 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 <html <?php language_attributes(); ?>>
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF" id="ac-theme-color">
+<?php // Transição suave entre ecrãs: tem de estar no próprio <head> — o Chrome decide
+// antes de ler o area-cliente.css (aí ficam só as animações). ?>
+<style>@view-transition{navigation:auto}</style>
 <title><?php esc_html_e( 'Área de Cliente', 'contabilidade-pro' ); ?> — <?php bloginfo( 'name' ); ?></title>
 <link rel="manifest" href="<?php echo esc_url( home_url( '/manifest.webmanifest' ) ); ?>">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 </script>
 <?php wp_head(); ?>
 </head>
-<body <?php body_class( 'ac-page' ); ?>>
+<body <?php body_class( [ 'ac-page', 'ac-app' ] ); ?>>
 <?php wp_body_open(); ?>
 
 <?php
@@ -84,13 +88,31 @@ else :
 		$houve_ferramenta  = false;
 		$vista_pedida      = isset( $_GET['vista'] ) ? sanitize_key( wp_unslash( $_GET['vista'] ) ) : '';
 		$vista             = ( '' !== $vista_pedida && isset( $ferramentas[ $vista_pedida ] ) && cp_ac_tem_ferramenta( $vista_pedida ) ) ? $vista_pedida : '';
+		// "Mais" não é uma ferramenta: é o menu do telemóvel (cp_ac_vista_mais()).
+		if ( 'mais' === $vista_pedida ) $vista = 'mais';
 		// Atalhos de página inteira (botão "+" e dropdown do utilizador) —
 		// válidos em qualquer vista, por isso calculados aqui e não dentro
 		// de cp_ac_vista_dashboard().
 		$tem_documentos    = cp_ac_tem_ferramenta( 'documentos' );
 		$tem_mensagens     = cp_ac_tem_ferramenta( 'mensagens' );
+		// Contagens para a barra de baixo e para o número no ícone da app
+		// (Badging API, assets/js/ac-app.js): o que espera pelo cliente.
+		$ac_badges = [];
+		if ( $tem_mensagens ) {
+			$ac_badges['mensagens'] = array_sum( wp_list_pluck( cp_ac_conversas( $empresa_ativa ), 'por_ler' ) );
+		}
+		if ( cp_ac_tem_ferramenta( 'documentos_em_falta' ) ) {
+			$ac_badges['documentos_em_falta'] = count( array_filter( cp_ac_pendentes_documentos( $empresa_ativa ), function ( $item ) use ( $empresa_ativa ) {
+				return ! cp_ac_pendente_resposta_do_item( $empresa_ativa, $item['id'] );
+			} ) );
+		}
+		if ( cp_ac_tem_ferramenta( 'movimentos_a_esclarecer' ) ) {
+			$ac_badges['movimentos_a_esclarecer'] = count( array_filter( cp_ac_pendentes_movimentos( $empresa_ativa ), function ( $item ) use ( $empresa_ativa ) {
+				return ! cp_ac_pendente_resposta_do_item( $empresa_ativa, $item['id'] );
+			} ) );
+		}
 		?>
-		<div class="ac-shell">
+		<div class="ac-shell" data-ac-badge="<?php echo (int) array_sum( $ac_badges ); ?>">
 			<div class="ac-sidebar-backdrop" id="ac-sidebar-backdrop"></div>
 			<nav class="ac-sidebar" id="ac-sidebar" aria-label="<?php esc_attr_e( 'Navegação da Área de Cliente', 'contabilidade-pro' ); ?>">
 				<div class="ac-sidebar-logo">
@@ -213,6 +235,8 @@ else :
 					<?php
 					if ( '' === $vista ) {
 						cp_ac_vista_dashboard( $ac_user_name, $ferramentas );
+					} elseif ( 'mais' === $vista ) {
+						cp_ac_vista_mais( $ferramentas, $empresas_user );
 					} else {
 						$ac_fn = 'cp_ac_vista_' . $vista;
 						if ( function_exists( $ac_fn ) ) {
@@ -230,6 +254,15 @@ else :
 					<?php cp_ac_render_mensagem_modal( $empresa_ativa ); ?>
 				<?php endif; ?>
 			</main>
+			<?php
+			// "Mais" acende quando a vista atual não tem separador próprio.
+			$ac_tab_badges = $ac_badges;
+			$ac_tab_badges['mais'] = 0;
+			foreach ( $ac_badges as $chave => $n ) {
+				if ( ! in_array( $chave, cp_ac_calc_tabs( cp_ac_ferramentas_visiveis( $ferramentas ) ), true ) ) $ac_tab_badges['mais'] += $n;
+			}
+			cp_ac_render_tabbar( $ferramentas, $vista, $ac_tab_badges );
+			?>
 		</div>
 		<?php
 	endif;

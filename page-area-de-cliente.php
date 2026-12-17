@@ -191,6 +191,24 @@ else :
 					<?php esc_html_e( 'No iPhone/iPad: toque no ícone Partilhar na barra do Safari e escolha "Adicionar ao Ecrã Principal".', 'contabilidade-pro' ); ?>
 				</div>
 
+				<?php // Aviso de instalação no telemóvel — mostrado por assets/js/pwa-install.js. ?>
+				<div id="cp-pwa-aviso" class="ac-pwa-aviso" role="region" aria-label="<?php esc_attr_e( 'Instalar a app', 'contabilidade-pro' ); ?>" hidden>
+					<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/icon-maskable-192.png' ); ?>" alt="" class="ac-pwa-aviso-icone" width="44" height="44">
+					<div class="ac-pwa-aviso-texto">
+						<strong><?php esc_html_e( 'Instale a Área de Cliente', 'contabilidade-pro' ); ?></strong>
+						<span><?php esc_html_e( 'Abre com um toque a partir do ecrã principal e recebe avisos de novos documentos e pagamentos.', 'contabilidade-pro' ); ?></span>
+						<ol id="cp-pwa-aviso-ios" class="ac-pwa-aviso-passos" hidden>
+							<li><?php esc_html_e( 'Toque no ícone Partilhar (quadrado com seta para cima) na barra do Safari.', 'contabilidade-pro' ); ?></li>
+							<li><?php esc_html_e( 'Escolha "Adicionar ao Ecrã Principal".', 'contabilidade-pro' ); ?></li>
+							<li><?php esc_html_e( 'Abra a app a partir do novo ícone e ative as notificações.', 'contabilidade-pro' ); ?></li>
+						</ol>
+					</div>
+					<div class="ac-pwa-aviso-acoes">
+						<button type="button" class="ac-btn ac-btn-primary" id="cp-pwa-aviso-instalar"><?php esc_html_e( 'Instalar', 'contabilidade-pro' ); ?></button>
+						<button type="button" class="ac-btn ac-btn-ghost" id="cp-pwa-aviso-fechar"><?php esc_html_e( 'Agora não', 'contabilidade-pro' ); ?></button>
+					</div>
+				</div>
+
 				<div class="ac-content">
 					<?php
 					if ( '' === $vista ) {

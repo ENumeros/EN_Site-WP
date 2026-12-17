@@ -132,9 +132,13 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   (ex. `minishlink/web-push`), o deploy tem de mudar primeiro (comitar
   `vendor/` ou acrescentar `composer install --no-dev` ao `.cpanel.yml`).
   Chaves VAPID vivem na opção `cp_push_vapid_keys` (geradas uma única vez,
-  lazy). `/sw-push.js` e `/manifest.webmanifest` são servidos à mão em
+  lazy). `/sw-push.js` e `/manifest.webmanifest` (`cp_pwa_manifesto()`) são servidos à mão em
   `template_redirect`, tratados à mão nesse hook —
-  não usam `add_rewrite_rule`. Antes de disparar uma notificação nova,
+  não usam `add_rewrite_rule`. O SW também mostra a página "sem ligação"
+  (só navegações GET de `/area-de-cliente` e `/backoffice`, sem cache —
+  nunca alargar a outras rotas nem pôr cache de páginas autenticadas). O
+  `id` do manifesto é o `start_url` de sempre: mudá-lo cria outra app nos
+  telemóveis de quem já a instalou. Antes de disparar uma notificação nova,
   confirma sempre `cp_ac_empresa_tem_ferramenta( $empresa_id, 'chave' )`
   primeiro — nunca notificar sobre uma ferramenta que a empresa não tem
   ligada na matriz. `cp_push_notificar_empresa()` notifica os clientes de

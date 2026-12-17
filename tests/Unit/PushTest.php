@@ -17,6 +17,7 @@ use Brain\Monkey\Functions;
  * @covers cp_push_calc_ids_avisados
  * @covers cp_push_der_para_raw_ecdsa
  * @covers cp_push_hkdf_expand
+ * @covers cp_pwa_calc_screenshots
  *
  * A entrega real de uma notificação (cifra aes128gcm + pedido HTTP ao
  * serviço de push do browser) depende de criptografia e de um endpoint
@@ -179,5 +180,32 @@ final class PushTest extends TestCase {
 		$ikm  = random_bytes( 32 );
 
 		self::assertSame( hash_hmac( 'sha256', $ikm, $salt, true ), cp_push_hkdf_extract( $salt, $ikm ) );
+	}
+
+	public function test_screenshots_do_manifesto_sao_lidas_do_nome_e_do_ficheiro(): void {
+		$pasta = sys_get_temp_dir() . '/cp-pwa-' . uniqid();
+		mkdir( $pasta );
+		// PNG 1x1 válido: getimagesize lê as dimensões do cabeçalho.
+		$png = base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' );
+		foreach ( [ 'telemovel-2.png', 'telemovel-1.png', 'computador-1.png', 'outro.png' ] as $nome ) {
+			file_put_contents( $pasta . '/' . $nome, $png );
+		}
+		file_put_contents( $pasta . '/telemovel-3.png', 'não é imagem' );
+
+		$saida = cp_pwa_calc_screenshots( glob( $pasta . '/*.png' ), 'https://exemplo.test/pwa/' );
+
+		array_map( 'unlink', glob( $pasta . '/*' ) );
+		rmdir( $pasta );
+
+		self::assertSame(
+			[ 'https://exemplo.test/pwa/computador-1.png', 'https://exemplo.test/pwa/telemovel-1.png', 'https://exemplo.test/pwa/telemovel-2.png' ],
+			array_column( $saida, 'src' )
+		);
+		self::assertSame( [ 'wide', 'narrow', 'narrow' ], array_column( $saida, 'form_factor' ) );
+		self::assertSame( '1x1', $saida[0]['sizes'] );
+	}
+
+	public function test_screenshots_sem_ficheiros_da_lista_vazia(): void {
+		self::assertSame( [], cp_pwa_calc_screenshots( [], 'https://exemplo.test/pwa/' ) );
 	}
 }

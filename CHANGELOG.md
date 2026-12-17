@@ -3,6 +3,15 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-17 — v2.3.1 · PWA: ícone maskable, manifesto mais rico, página sem ligação e aviso de instalação
+
+- v2.3.1 · Manifesto (`cp_pwa_manifesto()` em `inc/area-cliente-push.php`): `id` igual ao `start_url` de sempre (as apps já instaladas continuam a ser a mesma), `description`, `lang`, `categories` e ícones "maskable" à parte (`assets/img/icon-maskable-192/512.png`, o "EN" com fundo azul a ocupar o quadrado todo). Antes, o Android mostrava o ícone de cantos transparentes encolhido num círculo branco.
+- Atalhos ao manter o dedo no ícone (Android): Documentos, Documentos em Falta, Pagamentos ao Estado e Conta Corrente. Uma ferramenta desligada na empresa abre o dashboard, como qualquer `?vista=` inválida.
+- `screenshots` para a janela de instalação "rica" do Android: entram só os PNG que existirem em `assets/img/pwa/` (`telemovel-*` = narrow, `computador-*` = wide; `cp_pwa_calc_screenshots()`, testada em `PushTest`). Ainda não há nenhum: tirar com dados de demonstração, nunca de um cliente real.
+- Service worker (`assets/js/push-sw.js`): página "Sem ligação à internet" gerada no próprio SW, sem cache, só em navegações GET de `/area-de-cliente` e `/backoffice` quando a rede falha. Volta a abrir sozinha quando a ligação regressa. Site público, wp-admin, REST, formulários e ficheiros não passam por ele. `skipWaiting` + `clients.claim` para a versão nova entrar logo.
+- `pwa-install.js` também regista o SW, para a página sem ligação funcionar no Safari, onde `push.js` não o regista por falta de PushManager.
+- Aviso "Instale a Área de Cliente" no telemóvel (`#cp-pwa-aviso`): no Android só aparece quando o Chrome dispara `beforeinstallprompt` e o botão abre o pedido nativo; no iPhone/iPad mostra os passos do Safari. "Agora não" esconde-o 30 dias (`localStorage['cp-pwa-aviso-fechado']`). Não aparece com a app já instalada nem no computador.
+
 ## 2026-12-16 — v2.3.0 · Envios ao cliente também para contactos da ficha (Work v5.17.52)
 
 - v2.3.0 · `POST /cp/v1/envios` aceita `contactos` (lista de emails): contactos da ficha do cliente na Work que ainda não têm conta no site. A equipa ainda não quer convidar os utilizadores. Vão no mesmo email que os utilizadores da empresa. Só emails válidos, sem repetidos, até 10 (`cp_ac_env_calc_contactos()`).

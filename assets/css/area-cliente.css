@@ -341,6 +341,19 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 /* Instalar app (instruções iOS, sem beforeinstallprompt no Safari) */
 .ac-pwa-instrucoes{margin:14px 32px 0;padding:12px 16px;background:var(--ac-bg);border:1px solid var(--ac-line);border-radius:10px;font-size:13px;color:var(--ac-text)}
 
+/* Aviso "Instale a Área de Cliente" (só telemóvel, assets/js/pwa-install.js) */
+.ac-pwa-aviso{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin:14px 18px 0;padding:14px 16px;background:var(--ac-surface);border:1px solid var(--ac-line);border-left:3px solid var(--ac-gold);border-radius:12px;color:var(--ac-text)}
+.ac-pwa-aviso[hidden]{display:none}
+.ac-pwa-aviso-icone{width:44px;height:44px;border-radius:11px;flex:none}
+.ac-pwa-aviso-texto{flex:1 1 200px;min-width:0;font-size:13px;line-height:1.45}
+.ac-pwa-aviso-texto strong{display:block;font-size:14.5px;margin-bottom:2px}
+.ac-pwa-aviso-texto span{color:var(--ac-muted)}
+.ac-pwa-aviso-passos{margin:10px 0 0;padding-left:18px;font-size:13px}
+.ac-pwa-aviso-passos li{margin:3px 0}
+.ac-pwa-aviso-acoes{display:flex;gap:8px;width:100%}
+.ac-pwa-aviso-acoes .ac-btn{flex:1}
+.ac-pwa-aviso-acoes .ac-btn[hidden]{display:none}
+
 /* Botão "+" flutuante de ações rápidas, canto inferior direito */
 .ac-fab-wrap{position:fixed;right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:40}
 .ac-fab{width:56px;height:56px;border-radius:50%;background:var(--ac-navy);color:var(--ac-on-navy);border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}

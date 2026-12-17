@@ -549,28 +549,111 @@ function cp_push_rotas_estaticas() {
 		$backoffice = '/manifest-backoffice.webmanifest' === $pedido;
 		status_header( 200 );
 		header( 'Content-Type: application/manifest+json; charset=utf-8' );
-		echo wp_json_encode( [
-			'name'             => get_bloginfo( 'name' ) . ' — ' . ( $backoffice ? __( 'Backoffice', 'contabilidade-pro' ) : __( 'Área de Cliente', 'contabilidade-pro' ) ),
-			'short_name'       => get_bloginfo( 'name' ),
-			'start_url'        => home_url( $backoffice ? '/backoffice/' : '/area-de-cliente/' ),
-			'scope'            => home_url( '/' ),
-			'display'          => 'standalone',
-			'background_color' => '#101A27',
-			'theme_color'      => '#1F3752',
-			'icons'            => [
-				[
-					'src'   => get_template_directory_uri() . '/assets/img/favicon-192.png',
-					'sizes' => '192x192',
-					'type'  => 'image/png',
-				],
-				[
-					'src'   => get_template_directory_uri() . '/assets/img/favicon-512.png',
-					'sizes' => '512x512',
-					'type'  => 'image/png',
-				],
-			],
-		] );
+		echo wp_json_encode( cp_pwa_manifesto( $backoffice ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		exit;
 	}
+}
+
+/**
+ * Manifesto PWA da Área de Cliente (ou do Backoffice).
+ *
+ * `id` = o `start_url` de sempre: as apps já instaladas continuam a ser a
+ * mesma app (sem `id`, o Chrome usava o `start_url` como identidade).
+ * Ícones "maskable" à parte dos normais: o Android recorta-os em círculo ou
+ * quadrado; os normais (cantos transparentes) ficavam encolhidos num
+ * círculo branco.
+ */
+function cp_pwa_manifesto( $backoffice ) {
+	$img     = get_template_directory_uri() . '/assets/img/';
+	$caminho = $backoffice ? '/backoffice/' : '/area-de-cliente/';
+
+	$manifesto = [
+		'id'               => $caminho,
+		'name'             => get_bloginfo( 'name' ) . ' — ' . ( $backoffice ? __( 'Backoffice', 'contabilidade-pro' ) : __( 'Área de Cliente', 'contabilidade-pro' ) ),
+		'short_name'       => get_bloginfo( 'name' ),
+		'description'      => $backoffice
+			? __( 'Backoffice da equipa Entre Números.', 'contabilidade-pro' )
+			: __( 'Documentos, pagamentos, conta corrente e mensagens com a Entre Números.', 'contabilidade-pro' ),
+		'lang'             => 'pt-PT',
+		'start_url'        => home_url( $caminho ),
+		'scope'            => home_url( '/' ),
+		'display'          => 'standalone',
+		'orientation'      => 'any',
+		'background_color' => '#101A27',
+		'theme_color'      => '#1F3752',
+		'categories'       => [ 'business', 'finance', 'productivity' ],
+		'icons'            => [
+			[ 'src' => $img . 'favicon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ],
+			[ 'src' => $img . 'favicon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any' ],
+			[ 'src' => $img . 'icon-maskable-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'maskable' ],
+			[ 'src' => $img . 'icon-maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable' ],
+		],
+	];
+
+	if ( $backoffice ) {
+		return $manifesto;
+	}
+
+	// Atalhos (tocar e manter o ícone no Android). Uma ferramenta desligada
+	// na empresa não rebenta: page-area-de-cliente.php cai no dashboard.
+	$atalhos = [
+		'documentos'          => __( 'Documentos', 'contabilidade-pro' ),
+		'documentos_em_falta' => __( 'Documentos em Falta', 'contabilidade-pro' ),
+		'pagamentos'          => __( 'Pagamentos ao Estado', 'contabilidade-pro' ),
+		'conta_corrente'      => __( 'Conta Corrente', 'contabilidade-pro' ),
+	];
+	$manifesto['shortcuts'] = [];
+	foreach ( $atalhos as $vista => $nome ) {
+		$manifesto['shortcuts'][] = [
+			'name'  => $nome,
+			'url'   => add_query_arg( 'vista', $vista, home_url( '/area-de-cliente/' ) ),
+			'icons' => [ [ 'src' => $img . 'icon-maskable-192.png', 'sizes' => '192x192', 'type' => 'image/png' ] ],
+		];
+	}
+
+	// Imagens da janela de instalação "rica" do Android. Só entram as que
+	// existem em assets/img/pwa/ (telemovel-*.png = narrow, computador-*.png
+	// = wide) — tiradas com dados de demonstração, nunca de um cliente real.
+	$manifesto['screenshots'] = cp_pwa_calc_screenshots(
+		glob( get_template_directory() . '/assets/img/pwa/*.png' ) ?: [],
+		$img . 'pwa/'
+	);
+	if ( empty( $manifesto['screenshots'] ) ) {
+		unset( $manifesto['screenshots'] );
+	}
+
+	return $manifesto;
+}
+
+/**
+ * Pura: ficheiros de captura → entradas `screenshots` do manifesto.
+ * O form_factor sai do nome (telemovel-* / computador-*); outros nomes
+ * ficam de fora. As dimensões vêm do próprio ficheiro.
+ */
+function cp_pwa_calc_screenshots( array $ficheiros, $url_base ) {
+	sort( $ficheiros );
+	$saida = [];
+	foreach ( $ficheiros as $ficheiro ) {
+		$nome = basename( $ficheiro );
+		if ( 0 === strpos( $nome, 'telemovel-' ) ) {
+			$formato = 'narrow';
+		} elseif ( 0 === strpos( $nome, 'computador-' ) ) {
+			$formato = 'wide';
+		} else {
+			continue;
+		}
+		$dim = @getimagesize( $ficheiro );
+		if ( ! $dim ) {
+			continue;
+		}
+		$saida[] = [
+			'src'         => $url_base . rawurlencode( $nome ),
+			'sizes'       => $dim[0] . 'x' . $dim[1],
+			'type'        => 'image/png',
+			'form_factor' => $formato,
+			'label'       => __( 'Área de Cliente Entre Números', 'contabilidade-pro' ),
+		];
+	}
+	return $saida;
 }
 add_action( 'template_redirect', 'cp_push_rotas_estaticas', 0 );

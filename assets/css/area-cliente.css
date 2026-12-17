@@ -118,11 +118,11 @@ body:has(.ac-fab-wrap) .ac-content{padding-bottom:calc(104px + env(safe-area-ins
 .ac-resumo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--ac-hairline);color:inherit}
 .ac-resumo-row:last-child{border-bottom:none}
 a.ac-resumo-row:hover .ac-resumo-label{color:var(--ac-blue)}
-.ac-resumo-row-left{display:flex;align-items:center;gap:10px;min-width:0}
+.ac-resumo-row-left{display:flex;align-items:center;gap:10px;flex:none}
 .ac-resumo-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ac-muted)}
 .ac-resumo-dot.is-ok{background:var(--ac-badge-green-fg)}
 .ac-resumo-label{font-size:14px;font-weight:600;color:var(--ac-text)}
-.ac-resumo-value{font-size:13px;font-weight:600;color:var(--ac-muted);flex:none}
+.ac-resumo-value{font-size:13px;font-weight:600;color:var(--ac-muted);flex:0 1 auto;min-width:0;text-align:right}
 .ac-resumo-value.is-ok{color:var(--ac-badge-green-fg)}
 .ac-cc-card{padding:20px}
 .ac-cc-amount{font-family:'Fraunces',serif;font-size:23px;color:var(--ac-text);margin-top:8px}

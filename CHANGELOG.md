@@ -3,6 +3,11 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-17 — v2.3.2 · Capturas da PWA e "Próximo prazo" no telemóvel
+
+- v2.3.2 · Três capturas da Área de Cliente em `assets/img/pwa/` (`telemovel-1` dashboard, `telemovel-2` Pagamentos ao Estado, `computador-1` dashboard), que o manifesto já lê sozinho para a janela de instalação "rica" do Android. Tiradas no site local com um cliente e uma empresa de demonstração ("Exemplo Demonstração, Lda"), apagados a seguir. Nenhum dado de cliente real.
+- Dashboard › "A sua empresa": no telemóvel, um valor comprido (ex. "Retenções na fonte (IRS/IRC) · Daqui a 4 dias") passava por cima do rótulo "Próximo prazo". O rótulo mantém a largura e o valor quebra a linha, alinhado à direita.
+
 ## 2026-12-17 — v2.3.1 · PWA: ícone maskable, manifesto mais rico, página sem ligação e aviso de instalação
 
 - v2.3.1 · Manifesto (`cp_pwa_manifesto()` em `inc/area-cliente-push.php`): `id` igual ao `start_url` de sempre (as apps já instaladas continuam a ser a mesma), `description`, `lang`, `categories` e ícones "maskable" à parte (`assets/img/icon-maskable-192/512.png`, o "EN" com fundo azul a ocupar o quadrado todo). Antes, o Android mostrava o ícone de cantos transparentes encolhido num círculo branco.

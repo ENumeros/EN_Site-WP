@@ -168,7 +168,7 @@ function cp_ac_vista_calendario_fiscal() {
 				<h3 style="font-size:16px"><?php echo esc_html( ucfirst( cp_ac_cal_nome_mes( $mes ) ) . ' ' . $ano ); ?></h3>
 			</div>
 			<div class="ac-table-wrap">
-				<table class="ac-table ac-cal-tabela">
+				<table class="ac-table ac-cal-tabela ac-table-cartoes">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Data', 'contabilidade-pro' ); ?></th>
@@ -181,14 +181,14 @@ function cp_ac_vista_calendario_fiscal() {
 							$dias = cp_ac_cal_dias_ate( $p['data'], $hoje );
 							?>
 							<tr<?php echo ( null !== $dias && $dias < 0 ) ? ' style="opacity:.55"' : ''; ?>>
-								<td style="white-space:nowrap;font-variant-numeric:tabular-nums"><?php echo esc_html( cp_ac_cal_dia( $p['data'] ) ); ?></td>
-								<td>
+								<td class="ac-c-meta" style="white-space:nowrap;font-variant-numeric:tabular-nums"><?php echo esc_html( cp_ac_cal_dia( $p['data'] ) ); ?></td>
+								<td class="ac-c-titulo">
 									<div><?php echo esc_html( $p['titulo'] ); ?></div>
 									<?php if ( $p['referente'] ) : ?>
 										<div style="color:var(--ac-muted);font-size:13px"><?php echo esc_html( sprintf( __( 'Referente a %s', 'contabilidade-pro' ), $p['referente'] ) ); ?></div>
 									<?php endif; ?>
 								</td>
-								<td style="text-align:right;white-space:nowrap">
+								<td class="ac-c-valor" style="text-align:right;white-space:nowrap">
 									<?php if ( null !== $dias && $dias >= 0 && $dias <= 7 ) : ?>
 										<span class="ac-badge ac-badge-<?php echo $dias <= 2 ? 'red' : 'blue'; ?>"><?php echo esc_html( cp_ac_cal_texto_dias( $dias ) ); ?></span>
 									<?php else : ?>

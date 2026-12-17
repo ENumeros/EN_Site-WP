@@ -227,6 +227,11 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   já é dos separadores por mês), ecrã "Mais" = `?vista=mais`, que não é
   ferramenta. Ferramenta nova: entra em `cp_ac_calc_tabs()` (prioridade) e,
   se tiver contagem, em `$ac_badges` da página.
+  Tabela nova na Área de Cliente: põe `ac-table-cartoes` e um papel em
+  cada `<td>` (`ac-c-titulo`, `ac-c-valor`, `ac-c-meta` com `data-label`
+  opcional, `ac-c-acao`, `ac-c-fim`) para ficar em cartões no telemóvel.
+  Janelas novas: `.ac-modal` (+ `id-backdrop`) já ficam folha com arrastar
+  e "voltar" sem código extra.
 
 - **Documentos** (`inc/area-cliente-documentos.php`): o upload do cliente
   segue para o ERP (Contabilidade Digital da CentralGest) **pela Work**. O

@@ -71,7 +71,7 @@
 		document.body.appendChild( marca );
 
 		function aberto() {
-			return document.querySelector( '.ac-modal-backdrop:not([hidden]), .ac-sidebar.is-open, dialog[open]' );
+			return document.querySelector( '.ac-modal:not([hidden]), .ac-fab-menu:not([hidden]), .ac-sidebar.is-open, dialog[open], body.ac-conversa-aberta' );
 		}
 
 		window.addEventListener( 'touchstart', function ( e ) {
@@ -102,11 +102,262 @@
 		} );
 	}
 
+	// ─── Fase 2 (v2.5.1) ────────────────────────────────────────────────────
+
+	var telemovel = window.matchMedia ? window.matchMedia( '(max-width: 860px)' ) : { matches: false };
+
+	// "Voltar" do Android/iPhone fecha o que estiver aberto por cima (folha,
+	// conversa) em vez de sair da página: cada abertura põe uma entrada no
+	// histórico; fechar à mão tira-a.
+	var camadas = [];
+	var ignorarPop = 0;
+	function abrirCamada( fechar ) {
+		if ( ! telemovel.matches ) return;
+		camadas.push( fechar );
+		try { history.pushState( { acCamada: camadas.length }, '' ); } catch ( e ) {}
+	}
+	function fecharCamada( fechar ) {
+		var i = camadas.indexOf( fechar );
+		if ( i < 0 ) return;
+		camadas.splice( i, 1 );
+		if ( history.state && history.state.acCamada ) {
+			ignorarPop++;
+			history.back();
+		}
+	}
+	window.addEventListener( 'popstate', function () {
+		if ( ignorarPop ) { ignorarPop--; return; }
+		var fechar = camadas.pop();
+		if ( fechar ) fechar( true );
+	} );
+
+	// Folhas: cada .ac-modal aberta no telemóvel entra no histórico e fecha a
+	// arrastar para baixo (a partir do topo, sem conteúdo rolado).
+	function folhas() {
+		Array.prototype.forEach.call( document.querySelectorAll( '.ac-modal' ), ligarFolha );
+	}
+
+	function fecharModal( modal ) {
+		var botao = modal.querySelector( '[data-cp-fab-modal-close], .ac-modal-close' );
+		if ( botao ) { botao.click(); }
+		if ( ! modal.hidden ) {
+			modal.hidden = true;
+			var fundo = document.getElementById( modal.id + '-backdrop' );
+			if ( fundo ) fundo.hidden = true;
+		}
+	}
+
+	function ligarFolha( modal ) {
+		if ( modal.__acFolha ) return;
+		modal.__acFolha = true;
+		var fechar = function ( pelaHistoria ) {
+			if ( pelaHistoria && ! modal.hidden ) fecharModal( modal );
+		};
+		new MutationObserver( function () {
+			if ( modal.hidden ) {
+				modal.style.transform = '';
+				fecharCamada( fechar );
+			} else if ( camadas.indexOf( fechar ) < 0 ) {
+				abrirCamada( fechar );
+			}
+		} ).observe( modal, { attributes: true, attributeFilter: [ 'hidden' ] } );
+
+		if ( modal.classList.contains( 'ac-modal-doc' ) ) return;
+		var inicio = null, dist = 0;
+		modal.addEventListener( 'touchstart', function ( e ) {
+			var campo = e.target.closest( 'input, textarea, select' );
+			inicio = ( telemovel.matches && modal.scrollTop <= 0 && ! campo && e.touches.length === 1 ) ? e.touches[0].clientY : null;
+			dist = 0;
+		}, { passive: true } );
+		modal.addEventListener( 'touchmove', function ( e ) {
+			if ( null === inicio ) return;
+			dist = Math.max( 0, e.touches[0].clientY - inicio );
+			modal.classList.add( 'is-a-arrastar' );
+			modal.style.transform = 'translateY(' + dist + 'px)';
+		}, { passive: true } );
+		modal.addEventListener( 'touchend', function () {
+			if ( null === inicio ) return;
+			inicio = null;
+			modal.classList.remove( 'is-a-arrastar' );
+			if ( dist > 90 ) {
+				fecharModal( modal );
+			} else {
+				modal.style.transition = 'transform .2s ease';
+				modal.style.transform = '';
+				setTimeout( function () { modal.style.transition = ''; }, 220 );
+			}
+		} );
+	}
+
+	// Menu do "+" (folha no telemóvel): também fecha com "voltar".
+	function menuMais() {
+		var menu = document.getElementById( 'cp-fab-menu' );
+		var botao = document.getElementById( 'cp-fab-btn' );
+		if ( ! menu || ! botao ) return;
+		var fechar = function ( pelaHistoria ) {
+			if ( pelaHistoria && ! menu.hidden ) botao.click();
+		};
+		new MutationObserver( function () {
+			if ( menu.hidden ) fecharCamada( fechar );
+			else if ( camadas.indexOf( fechar ) < 0 ) abrirCamada( fechar );
+		} ).observe( menu, { attributes: true, attributeFilter: [ 'hidden' ] } );
+	}
+
+	// Pagamentos: no telemóvel, tocar num pagamento abre uma folha com o
+	// valor, o prazo, a entidade e a referência (com "Copiar", para colar no
+	// homebanking), a guia e o "Já paguei". O visor de PDF ao lado é só do
+	// computador.
+	function folhaPagamentos() {
+		if ( ! document.querySelector( '.ac-pag-linha' ) ) return;
+		var fundo = document.createElement( 'div' );
+		fundo.id = 'cp-pag-folha-backdrop';
+		fundo.className = 'ac-modal-backdrop';
+		fundo.hidden = true;
+		var folha = document.createElement( 'div' );
+		folha.id = 'cp-pag-folha';
+		folha.className = 'ac-modal ac-pag-folha';
+		folha.setAttribute( 'role', 'dialog' );
+		folha.setAttribute( 'aria-modal', 'true' );
+		folha.hidden = true;
+		document.body.appendChild( fundo );
+		document.body.appendChild( folha );
+		fundo.addEventListener( 'click', function () { fecharModal( folha ); } );
+		ligarFolha( folha );
+
+		function texto( el ) { return el ? el.textContent.replace( /\s+/g, ' ' ).trim() : ''; }
+
+		function linhaCopiar( rotulo, valor ) {
+			var linha = document.createElement( 'div' );
+			linha.className = 'ac-pag-folha-dado';
+			linha.innerHTML = '<span class="ac-pag-folha-rotulo"></span><span class="ac-pag-folha-valor"></span><button type="button" class="ac-btn ac-btn-ghost ac-pag-copiar">Copiar</button>';
+			linha.children[0].textContent = rotulo;
+			linha.children[1].textContent = valor;
+			linha.children[2].addEventListener( 'click', function () {
+				var b = this;
+				var limpo = valor.replace( /\s+/g, '' );
+				( navigator.clipboard ? navigator.clipboard.writeText( limpo ) : Promise.reject() ).then( function () {
+					b.textContent = 'Copiado';
+					b.classList.add( 'is-ok' );
+					setTimeout( function () { b.textContent = 'Copiar'; b.classList.remove( 'is-ok' ); }, 1800 );
+				}, function () {} );
+			} );
+			return linha;
+		}
+
+		function abrir( tr ) {
+			var td = tr.children;
+			folha.innerHTML = '';
+			var cab = document.createElement( 'div' );
+			cab.className = 'ac-modal-head';
+			cab.innerHTML = '<h3></h3><button type="button" class="ac-modal-close" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>';
+			cab.querySelector( 'h3' ).textContent = texto( td[0] );
+			cab.querySelector( 'button' ).addEventListener( 'click', function () {
+				folha.hidden = true;
+				fundo.hidden = true;
+			} );
+			folha.appendChild( cab );
+
+			var valor = document.createElement( 'div' );
+			valor.className = 'ac-pag-folha-montante';
+			valor.textContent = texto( td[3] );
+			folha.appendChild( valor );
+			var prazo = document.createElement( 'div' );
+			prazo.className = 'ac-pag-folha-prazo';
+			prazo.textContent = 'Prazo: ' + texto( td[2] );
+			folha.appendChild( prazo );
+
+			var dados = document.createElement( 'div' );
+			dados.className = 'ac-pag-folha-dados';
+			Array.prototype.forEach.call( td[1].querySelectorAll( 'div' ), function ( d ) {
+				var t = texto( d );
+				var m = t.match( /^Entidade\s+(.+)$/ );
+				dados.appendChild( m ? linhaCopiar( 'Entidade', m[1] ) : linhaCopiar( 'Referência', t ) );
+			} );
+			folha.appendChild( dados );
+
+			var acoes = document.createElement( 'div' );
+			acoes.className = 'ac-pag-folha-acoes';
+			var pdf = tr.getAttribute( 'data-pdf' );
+			if ( pdf ) {
+				var ver = document.createElement( 'a' );
+				ver.className = 'ac-btn ac-btn-primary';
+				ver.href = pdf;
+				ver.target = '_blank';
+				ver.rel = 'noopener';
+				ver.textContent = 'Ver guia';
+				acoes.appendChild( ver );
+			}
+			var form = tr.querySelector( '.ac-pag-acao form' );
+			if ( form ) acoes.appendChild( form.cloneNode( true ) );
+			folha.appendChild( acoes );
+
+			fundo.hidden = false;
+			folha.hidden = false;
+		}
+
+		document.addEventListener( 'click', function ( e ) {
+			if ( ! telemovel.matches ) return;
+			var tr = e.target.closest( '.ac-pag-linha' );
+			if ( ! tr || e.target.closest( 'form' ) ) return;
+			e.stopPropagation();
+			abrir( tr );
+		}, true );
+	}
+
+	// Mensagens: no telemóvel a conversa abre em ecrã inteiro, como numa app
+	// de mensagens (lista em cima, caixa de escrever presa em baixo), com
+	// "voltar" para a lista.
+	function conversaEcraInteiro() {
+		var painel = document.getElementById( 'cp-conversa-painel' );
+		if ( ! painel ) return;
+		var voltar = document.createElement( 'button' );
+		voltar.type = 'button';
+		voltar.className = 'ac-conversa-voltar';
+		voltar.setAttribute( 'aria-label', 'Voltar às conversas' );
+		voltar.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>';
+		var conteudo = document.getElementById( 'cp-conversa-painel-conteudo' );
+		if ( conteudo ) conteudo.insertBefore( voltar, conteudo.firstChild );
+
+		var fechar = function () {
+			document.body.classList.remove( 'ac-conversa-aberta' );
+		};
+		voltar.addEventListener( 'click', function () {
+			fechar();
+			fecharCamada( fechar );
+		} );
+		document.addEventListener( 'click', function ( e ) {
+			if ( ! telemovel.matches || ! e.target.closest( '.ac-conversa-row-click' ) ) return;
+			document.body.classList.add( 'ac-conversa-aberta' );
+			if ( camadas.indexOf( fechar ) < 0 ) abrirCamada( fechar );
+		} );
+
+		// Mensagens novas: desce até à última, se já se estava lá em baixo.
+		var corpo = document.getElementById( 'cp-conversa-painel-corpo' );
+		if ( ! corpo ) return;
+		new MutationObserver( function () {
+			var lista = document.getElementById( 'cp-mensagens-lista' );
+			if ( ! lista || ! document.body.classList.contains( 'ac-conversa-aberta' ) ) return;
+			if ( ! lista.__acVisto || lista.__acPerto ) lista.scrollTop = lista.scrollHeight;
+			lista.__acVisto = true;
+			if ( ! lista.__acOuvir ) {
+				lista.__acOuvir = true;
+				lista.addEventListener( 'scroll', function () {
+					lista.__acPerto = lista.scrollHeight - lista.scrollTop - lista.clientHeight < 60;
+				}, { passive: true } );
+				lista.__acPerto = true;
+			}
+		} ).observe( corpo, { childList: true, subtree: true } );
+	}
+
 	document.addEventListener( 'DOMContentLoaded', function () {
 		corDoTopo();
 		new MutationObserver( corDoTopo ).observe( document.documentElement, { attributes: true, attributeFilter: [ 'data-theme' ] } );
 		numeroNoIcone();
 		ecraMais();
 		puxarParaAtualizar();
+		folhas();
+		menuMais();
+		folhaPagamentos();
+		conversaEcraInteiro();
 	} );
 } )();

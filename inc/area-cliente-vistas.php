@@ -304,7 +304,7 @@ function cp_ac_vista_conta_corrente() {
 	</div>
 
 	<?php if ( ! empty( $resumo ) ) : ?>
-	<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px">
+	<div class="ac-cc-resumo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px">
 		<?php if ( isset( $resumo['saldo_atual'] ) ) : ?>
 		<div class="ac-card" style="padding:22px;display:flex;flex-direction:column;gap:6px">
 			<div class="ac-stat-label"><?php esc_html_e( 'Saldo atual', 'contabilidade-pro' ); ?></div>
@@ -333,7 +333,7 @@ function cp_ac_vista_conta_corrente() {
 		<?php cp_ac_vazio( __( 'Sem documentos a mostrar', 'contabilidade-pro' ), __( 'As faturas e recibos emitidos pela Entre Números vão aparecer aqui.', 'contabilidade-pro' ) ); ?>
 	<?php else : ?>
 	<div class="ac-table-wrap">
-		<table class="ac-table">
+		<table class="ac-table ac-table-cartoes">
 			<thead>
 				<tr>
 					<th><?php esc_html_e( 'Data', 'contabilidade-pro' ); ?></th>
@@ -350,12 +350,12 @@ function cp_ac_vista_conta_corrente() {
 					$badge_class = in_array( $estado, [ 'pago', 'paga' ], true ) ? 'ac-badge-green' : 'ac-badge-amber';
 					?>
 					<tr>
-						<td><?php echo esc_html( $linha['data'] ); ?></td>
-						<td><?php echo esc_html( $linha['documento'] ); ?></td>
-						<td><?php echo esc_html( $linha['tipo'] ); ?></td>
-						<td><?php echo esc_html( number_format_i18n( $linha['valor'], 2 ) ); ?>&nbsp;€</td>
-						<td><span class="ac-badge <?php echo esc_attr( $badge_class ); ?>"><?php echo esc_html( $linha['estado'] ); ?></span></td>
-						<td>
+						<td class="ac-c-meta"><?php echo esc_html( $linha['data'] ); ?></td>
+						<td class="ac-c-titulo"><?php echo esc_html( $linha['documento'] ); ?></td>
+						<td class="ac-c-meta"><?php echo esc_html( $linha['tipo'] ); ?></td>
+						<td class="ac-c-valor"><?php echo esc_html( number_format_i18n( $linha['valor'], 2 ) ); ?>&nbsp;€</td>
+						<td class="ac-c-meta"><span class="ac-badge <?php echo esc_attr( $badge_class ); ?>"><?php echo esc_html( $linha['estado'] ); ?></span></td>
+						<td class="ac-c-fim">
 							<?php if ( ! empty( $linha['anexo_url'] ) ) : ?>
 								<a class="ac-icon-btn-sm" href="<?php echo esc_url( $linha['anexo_url'] ); ?>" target="_blank" rel="noopener" aria-label="<?php esc_attr_e( 'Descarregar', 'contabilidade-pro' ); ?>">
 									<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10.5 12 14l4-3.5"></path><path d="M5 17v1.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V17"></path></svg>
@@ -579,7 +579,7 @@ function cp_ac_render_tabela_documentos_falta( array $documentos, callable $celu
 	$traco = '<span style="color:var(--ac-muted)">—</span>';
 	?>
 	<div style="overflow-x:auto">
-		<table class="ac-table ac-df-tabela">
+		<table class="ac-table ac-df-tabela ac-table-cartoes">
 			<thead>
 				<tr>
 					<th><?php esc_html_e( 'Data', 'contabilidade-pro' ); ?></th>
@@ -598,13 +598,13 @@ function cp_ac_render_tabela_documentos_falta( array $documentos, callable $celu
 					$valor = isset( $doc['valor'] ) && null !== $doc['valor'] ? number_format_i18n( (float) $doc['valor'], 2 ) . ' €' : '';
 					?>
 					<tr>
-						<td style="white-space:nowrap"><?php echo '' !== $data ? esc_html( $data ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
-						<td style="white-space:nowrap"><?php echo ! empty( $doc['nif'] ) ? esc_html( $doc['nif'] ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
-						<td style="font-weight:600"><?php echo esc_html( $nome ); ?></td>
-						<td><?php echo ! empty( $doc['tipo'] ) ? esc_html( $doc['tipo'] ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
-						<td style="white-space:nowrap"><?php echo ! empty( $doc['numero'] ) ? esc_html( $doc['numero'] ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
-						<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums"><?php echo '' !== $valor ? esc_html( $valor ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
-						<td style="text-align:right;white-space:nowrap"><?php $celula( $doc ); ?></td>
+						<td class="ac-c-meta" style="white-space:nowrap"><?php echo '' !== $data ? esc_html( $data ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
+						<td class="ac-c-meta<?php echo empty( $doc['nif'] ) ? ' ac-c-vazio' : ''; ?>" data-label="NIF" style="white-space:nowrap"><?php echo ! empty( $doc['nif'] ) ? esc_html( $doc['nif'] ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
+						<td class="ac-c-titulo" style="font-weight:600"><?php echo esc_html( $nome ); ?></td>
+						<td class="ac-c-meta<?php echo empty( $doc['tipo'] ) ? ' ac-c-vazio' : ''; ?>"><?php echo ! empty( $doc['tipo'] ) ? esc_html( $doc['tipo'] ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
+						<td class="ac-c-meta<?php echo empty( $doc['numero'] ) ? ' ac-c-vazio' : ''; ?>" style="white-space:nowrap"><?php echo ! empty( $doc['numero'] ) ? esc_html( $doc['numero'] ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
+						<td class="ac-c-valor<?php echo '' === $valor ? ' ac-c-vazio' : ''; ?>" style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums"><?php echo '' !== $valor ? esc_html( $valor ) : $traco; // phpcs:ignore WordPress.Security.EscapeOutput ?></td>
+						<td class="ac-c-acao" style="text-align:right;white-space:nowrap"><?php $celula( $doc ); ?></td>
 					</tr>
 				<?php endforeach; ?>
 			</tbody>
@@ -772,7 +772,7 @@ function cp_ac_vista_movimentos_a_esclarecer() {
 			usort( $movimentos, function ( $a, $b ) { return strcmp( (string) $a['data'], (string) $b['data'] ); } );
 			?>
 			<div style="overflow-x:auto">
-				<table class="ac-table ac-mv-tabela">
+				<table class="ac-table ac-mv-tabela ac-table-cartoes">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Data', 'contabilidade-pro' ); ?></th>
@@ -794,11 +794,11 @@ function cp_ac_vista_movimentos_a_esclarecer() {
 							$ajuda     = ( '' === $pergunta || 'Podes esclarecer este movimento?' === $pergunta ) ? __( 'Escreva a justificação deste movimento…', 'contabilidade-pro' ) : $pergunta;
 							?>
 							<tr>
-								<td style="white-space:nowrap"><?php echo esc_html( $data ); ?></td>
-								<td class="ac-mv-line" style="margin:0"><?php echo esc_html( $mov['descricao'] ); ?></td>
-								<td class="<?php echo esc_attr( $valor_cls ); ?>" style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600"><?php echo esc_html( $valor_txt ); ?></td>
+								<td class="ac-c-meta" style="white-space:nowrap"><?php echo esc_html( $data ); ?></td>
+								<td class="ac-mv-line ac-c-titulo" style="margin:0"><?php echo esc_html( $mov['descricao'] ); ?></td>
+								<td class="ac-c-valor <?php echo esc_attr( $valor_cls ); ?>" style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600"><?php echo esc_html( $valor_txt ); ?></td>
 								<?php if ( $resposta ) : ?>
-									<td style="font-size:13px">
+									<td class="ac-c-acao ac-c-resposta" style="font-size:13px">
 										<?php echo esc_html( $resposta['texto'] ); ?>
 										<?php if ( ! empty( $resposta['anexo_url'] ) ) : ?>
 											<a class="ac-attach-chip" style="margin-left:8px" href="<?php echo esc_url( $resposta['anexo_url'] ); ?>" target="_blank" rel="noopener">
@@ -807,9 +807,9 @@ function cp_ac_vista_movimentos_a_esclarecer() {
 											</a>
 										<?php endif; ?>
 									</td>
-									<td style="text-align:right;white-space:nowrap"><span class="ac-badge ac-badge-green"><?php esc_html_e( 'Respondido', 'contabilidade-pro' ); ?></span></td>
+									<td class="ac-c-meta" style="text-align:right;white-space:nowrap"><span class="ac-badge ac-badge-green"><?php esc_html_e( 'Respondido', 'contabilidade-pro' ); ?></span></td>
 								<?php else : ?>
-									<td colspan="2">
+									<td class="ac-c-acao" colspan="2">
 										<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="ac-mv-linha-form" data-cp-drop>
 											<?php wp_nonce_field( 'cp_pendente_resposta', 'cp_pendente_nonce' ); ?>
 											<input type="hidden" name="action" value="cp_pendente_responder">

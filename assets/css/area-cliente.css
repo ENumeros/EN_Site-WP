@@ -882,3 +882,166 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 	.ac-ptr.is-pronto{color:var(--ac-gold)}
 	.ac-ptr.is-a-carregar svg{animation:ac-girar .7s linear infinite}
 }
+
+/* ─── Fase 2 (v2.5.1): ecrãs no telemóvel ──────────────────────────────────
+   Tabelas .ac-table-cartoes → um cartão por linha. Cada célula diz o seu
+   papel: .ac-c-titulo e .ac-c-valor na primeira linha, .ac-c-meta (dados
+   pequenos, data-label opcional) por baixo, .ac-c-acao em largura total no
+   fim e .ac-c-fim (ícone) encostado à direita dos dados. */
+@media (max-width:860px){
+	.ac-app .ac-table-cartoes{min-width:0!important}
+	.ac-app .ac-table-cartoes thead{display:none}
+	.ac-app .ac-table-cartoes,.ac-app .ac-table-cartoes tbody{display:block;width:100%}
+	.ac-app .ac-table-cartoes tr{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:3px;padding:14px 0;border-bottom:1px solid var(--ac-hairline)}
+	.ac-app .ac-table-wrap .ac-table-cartoes tr{padding:14px 16px}
+	/* Tabela dentro de um cartão (ex. Calendário): sem segunda moldura. */
+	.ac-app .ac-card .ac-table-wrap{box-shadow:none;border-radius:0;background:none}
+	.ac-app .ac-card .ac-table-wrap .ac-table-cartoes tr{padding:14px 0}
+	.ac-app .ac-table-cartoes tr:last-child{border-bottom:none}
+	.ac-app .ac-table-cartoes tr::before{content:"";order:0;flex-basis:100%;height:0}
+	.ac-app .ac-table-cartoes td,.ac-app .ac-table-cartoes tr:last-child td{display:block;padding:0!important;border:none;text-align:left!important;white-space:normal!important;min-width:0;background:none!important;box-shadow:none!important}
+	.ac-app .ac-table-cartoes td.ac-c-titulo{order:-2;flex:1 1 0;font-size:15px;font-weight:600;line-height:1.3;min-width:0}
+	.ac-app .ac-table-cartoes td.ac-c-valor{order:-1;flex:none;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+	.ac-app .ac-table-cartoes td.ac-c-meta{order:1;flex:none;font-size:13px;color:var(--ac-muted)}
+	.ac-app .ac-table-cartoes td.ac-c-meta[data-label]::before{content:attr(data-label) " "}
+	.ac-app .ac-table-cartoes td.ac-c-vazio{display:none}
+	.ac-app .ac-table-cartoes td.ac-c-fim{order:2;margin-left:auto;flex:none}
+	.ac-app .ac-table-cartoes td.ac-c-acao{order:3;flex:1 0 100%;margin-top:10px}
+	.ac-app .ac-table-cartoes td.ac-c-resposta{order:2;padding:8px 12px!important;border-radius:10px;background:var(--ac-bg)!important;color:var(--ac-text)}
+	.ac-app .ac-table-cartoes .ac-badge{font-size:11.5px}
+	/* Linhas antigas do calendário ficam esbatidas pelo style inline (opacity). */
+	.ac-app .ac-cal-tabela td.ac-c-titulo div:first-child{font-weight:600}
+	.ac-app .ac-cal-tabela td.ac-c-titulo div+div{font-weight:400}
+	/* Documentos em falta: formulário de carregar em largura total. */
+	.ac-app .ac-df-tabela .ac-req-form{flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px;width:100%}
+	.ac-app .ac-df-tabela .ac-req-form>.ac-badge{display:none}
+	.ac-app .ac-df-tabela .ac-req-form .ac-anexo-btn{flex:1 1 auto;justify-content:center;min-height:42px}
+	.ac-app .ac-df-tabela .ac-req-form .ac-btn-primary{flex:0 0 auto;min-height:42px;padding:0 18px!important}
+	/* Movimentos: caixa de justificação em largura total, botões grandes. */
+	.ac-app .ac-mv-linha-form{flex-wrap:wrap!important;gap:8px}
+	.ac-app .ac-mv-linha-form textarea{flex-basis:100%!important;max-width:none!important;min-height:76px!important;height:76px;font-size:16px!important;padding:10px 12px!important}
+	.ac-app .ac-mv-linha-form .ac-anexo-grupo{margin-left:0!important;flex:1 1 auto}
+	.ac-app .ac-mv-linha-form .ac-anexo-btn,.ac-app .ac-mv-linha-form .ac-btn-primary{min-height:42px;font-size:14px!important;padding:0 16px!important}
+	.ac-app .ac-mv-pos{color:var(--ac-badge-green-fg)}
+	/* Cartões das vistas: menos margem lateral. */
+	.ac-app .ac-content>.ac-card[style*="padding:22px"]{padding:16px!important}
+	.ac-app .ac-tabs{margin:-6px -16px 8px;padding:0 16px}
+	.ac-app .ac-bo-filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+	.ac-app .ac-bo-filtros::-webkit-scrollbar{display:none}
+	.ac-app .ac-bo-chip{flex:none}
+	.ac-app .ac-content h1{font-size:24px!important}
+}
+
+/* Janelas (.ac-modal): no computador entram com um pequeno zoom; no
+   telemóvel sobem de baixo (bottom sheet), com pega para arrastar e fechar
+   (assets/js/ac-app.js). O visualizador de documentos ocupa o ecrã todo. */
+@keyframes ac-modal-entra{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}}
+@keyframes ac-fundo-entra{from{opacity:0}}
+@keyframes ac-folha-sobe{from{transform:translateY(100%)}}
+.ac-app .ac-modal:not([hidden]){animation:ac-modal-entra .18s ease-out}
+.ac-app .ac-modal-backdrop:not([hidden]){animation:ac-fundo-entra .2s ease-out}
+@media (max-width:860px){
+	.ac-app .ac-modal{top:auto;bottom:0;left:0;right:0;transform:none;width:auto;max-width:none;max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:28px 18px calc(18px + env(safe-area-inset-bottom,0px));touch-action:pan-y}
+	.ac-app .ac-modal:not([hidden]){animation:ac-folha-sobe .3s cubic-bezier(.2,.8,.2,1)}
+	.ac-app .ac-modal::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--ac-line)}
+	.ac-app .ac-modal.is-a-arrastar{animation:none;transition:none}
+	.ac-app .ac-modal .ac-modal-head h3{font-size:18px!important}
+	.ac-app .ac-modal input[type=text],.ac-app .ac-modal textarea,.ac-app .ac-modal select{min-height:44px}
+	.ac-app .ac-modal .ac-btn-primary{min-height:46px;width:100%;justify-content:center}
+	.ac-app .ac-modal-doc{top:0;height:auto;max-height:none;border-radius:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+	.ac-app .ac-modal-doc::before{display:none}
+	.ac-app .ac-modal-doc .ac-btn-primary{width:auto}
+
+	/* Menu do "+": folha em baixo, com o resto do ecrã escurecido. */
+	.ac-app .ac-fab-menu{position:fixed;left:0;right:0;bottom:0;min-width:0;border:none;border-radius:22px 22px 0 0;padding:28px 12px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 100vmax rgba(15,22,32,.5);gap:2px}
+	.ac-app .ac-fab-menu:not([hidden]){animation:ac-folha-sobe .3s cubic-bezier(.2,.8,.2,1)}
+	.ac-app .ac-fab-menu::before{content:"";position:absolute;top:9px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--ac-line)}
+	.ac-app .ac-fab-menu-item{padding:15px 14px;font-size:15.5px;border-radius:12px}
+	.ac-app .ac-fab-menu-item svg{width:21px;height:21px}
+	.ac-app .ac-fab-wrap:has(.ac-fab-menu:not([hidden])) .ac-fab{opacity:0;pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){.ac-app .ac-modal,.ac-app .ac-modal-backdrop,.ac-app .ac-fab-menu{animation:none!important}}
+
+/* Folha de um pagamento (telemóvel, ac-app.js) */
+.ac-pag-folha-montante{font-family:'Fraunces',serif;font-size:34px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.ac-pag-folha-prazo{margin-top:4px;color:var(--ac-muted);font-size:14px}
+.ac-pag-folha-dados{margin:18px 0;border-radius:14px;background:var(--ac-bg);padding:4px 14px}
+.ac-pag-folha-dado{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:2px;padding:12px 0}
+.ac-pag-folha-dado+.ac-pag-folha-dado{border-top:1px solid var(--ac-hairline)}
+.ac-pag-folha-rotulo{grid-column:1;font-size:12px;font-weight:600;color:var(--ac-muted)}
+.ac-pag-folha-valor{grid-column:1;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-pag-copiar{grid-column:2;grid-row:1 / 3;padding:8px 14px;font-size:13px}
+.ac-pag-copiar.is-ok{color:var(--ac-badge-green-fg);border-color:var(--ac-badge-green-fg)}
+.ac-pag-folha-acoes{display:flex;flex-direction:column;gap:10px}
+.ac-pag-folha-acoes form{display:flex;align-items:center;justify-content:center;gap:12px;margin:0}
+.ac-pag-folha-acoes .ac-pag-btn{width:100%;min-height:46px;justify-content:center;font-size:15px}
+
+/* Mensagens: bolhas (cliente à direita) na Área de Cliente. O Backoffice
+   usa a mesma lista mas não tem body.ac-app. */
+.ac-app .ac-mensagem{max-width:82%;border-left:none;border-radius:16px 16px 16px 4px;background:var(--ac-bg)}
+.ac-app .ac-mensagem-cliente{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--ac-navy);color:var(--ac-on-navy)}
+.ac-app .ac-mensagem-cliente .ac-mensagem-meta{color:inherit;opacity:.7}
+.ac-app .ac-mensagem-equipa{box-shadow:inset 3px 0 0 var(--ac-gold)}
+.ac-conversa-voltar{display:none}
+
+@media (max-width:860px){
+	/* Pagamentos: lista em cartões tocáveis; o visor de PDF sai. */
+	.ac-app .ac-pag-visor{display:none}
+	.ac-app .ac-pag-tabela thead{display:none}
+	.ac-app .ac-pag-tabela,.ac-app .ac-pag-tabela tbody{display:block;min-width:0!important;width:100%}
+	.ac-app .ac-pag-tabela tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:14px 16px;border-bottom:1px solid var(--ac-hairline);cursor:pointer}
+	.ac-app .ac-pag-tabela tr:last-child{border-bottom:none}
+	.ac-app .ac-pag-tabela td{display:block;padding:0;border:0;white-space:normal}
+	.ac-app .ac-pag-tabela td:nth-child(1){font-weight:600;font-size:15px}
+	.ac-app .ac-pag-tabela td:nth-child(4){grid-column:2;grid-row:1;text-align:right;font-weight:600;font-size:15px}
+	.ac-app .ac-pag-tabela td:nth-child(2){display:none}
+	.ac-app .ac-pag-tabela td:nth-child(3){grid-column:1;color:var(--ac-muted);font-size:13px}
+	.ac-app .ac-pag-tabela td:nth-child(3)::before{content:"Prazo: "}
+	.ac-app .ac-pag-tabela td.ac-pag-acao{grid-column:2;grid-row:2;text-align:right;margin-top:0}
+	.ac-app .ac-pag-tabela .ac-pag-btn{padding:5px 11px;font-size:12.5px}
+	.ac-app .ac-pag-linha.ativa td{box-shadow:none;background:none}
+	.ac-app .ac-pag-linha.ativa{box-shadow:none}
+	.ac-app .ac-pag-linha:active{background:var(--ac-row-hover)}
+	.ac-app .ac-pag-lista>.ac-card{padding:16px 0 4px!important}
+	.ac-app .ac-pag-lista .ac-sec-head{padding:0 16px}
+	.ac-app .ac-pag-lista .ac-table-wrap{box-shadow:none;border-radius:0;background:none}
+
+	/* Conta corrente: saldo em destaque, os outros dois lado a lado. */
+	.ac-app .ac-cc-resumo{grid-template-columns:1fr 1fr!important;gap:12px!important}
+	.ac-app .ac-cc-resumo>.ac-card{padding:16px!important}
+	.ac-app .ac-cc-resumo>.ac-card:first-child{grid-column:1 / -1}
+	.ac-app .ac-cc-resumo>.ac-card:not(:first-child) div[style*="font-size:37px"]{font-size:22px!important}
+
+	/* Mensagens: a lista de conversas é o ecrã; "Nova conversa" está no "+". */
+	.ac-app .ac-mensagens-col-lista>.ac-card:first-child{display:none}
+	.ac-app .ac-mensagens-col-painel{display:none}
+	.ac-app .ac-conversa-row-click{padding:13px 4px 13px 12px}
+	.ac-app .ac-conversa-assunto{font-size:15px}
+	.ac-app .ac-conversa-resumo{font-size:13px}
+	.ac-app .ac-conversa-btn{width:36px;height:36px}
+	body.ac-app.ac-conversa-aberta{overflow:hidden}
+	.ac-app.ac-conversa-aberta .ac-mensagens-col-painel{display:flex;position:fixed;inset:0;z-index:45;background:var(--ac-bg)}
+	.ac-app.ac-conversa-aberta .ac-mensagens-col-painel:not([hidden]){animation:ac-conversa-entra .25s cubic-bezier(.2,.8,.2,1)}
+	.ac-app.ac-conversa-aberta #cp-conversa-painel{flex:1;display:flex;flex-direction:column;min-height:0;padding:0!important;border-radius:0;box-shadow:none;background:var(--ac-bg)}
+	.ac-app.ac-conversa-aberta #cp-conversa-painel-conteudo{flex:1;display:flex;flex-direction:column;min-height:0}
+	.ac-app.ac-conversa-aberta #cp-conversa-painel-conteudo[hidden]{display:none}
+	.ac-app.ac-conversa-aberta .ac-conversa-voltar{display:flex;position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:6px;width:44px;height:44px;align-items:center;justify-content:center;border:none;background:none;color:var(--ac-text);border-radius:50%;z-index:1}
+	.ac-app.ac-conversa-aberta #cp-conversa-painel-titulo{margin:0!important;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 16px 56px;background:var(--ac-surface);border-bottom:1px solid var(--ac-line);font-size:17px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+	.ac-app.ac-conversa-aberta #cp-conversa-painel-corpo{flex:1;display:flex;flex-direction:column;min-height:0}
+	.ac-app.ac-conversa-aberta .ac-mensagens-lista{flex:1;max-height:none;margin:0;padding:16px;gap:10px}
+	.ac-app.ac-conversa-aberta #cp-conversa-painel-corpo>div:last-child{margin:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ac-surface);border-top:1px solid var(--ac-line)}
+	.ac-app.ac-conversa-aberta .ac-mensagem-form{align-items:flex-end}
+	.ac-app.ac-conversa-aberta .ac-mensagem-campo{border-radius:22px;padding:11px 16px;resize:none;max-height:120px}
+	.ac-app.ac-conversa-aberta .ac-mensagem-form .ac-btn{border-radius:22px;min-height:44px;background:var(--ac-navy);color:var(--ac-on-navy);border-color:var(--ac-navy)}
+	.ac-app.ac-conversa-aberta .ac-tabbar,.ac-app.ac-conversa-aberta .ac-fab-wrap{display:none}
+}
+@keyframes ac-conversa-entra{from{transform:translateX(30%);opacity:.4}}
+
+/* Computador (v2.5.1): conversa com mais altura e "Enviar" em destaque;
+   linhas das tabelas-cartão realçam ao passar o rato. */
+@media (min-width:861px){
+	.ac-app .ac-mensagens-col-painel{position:sticky;top:18px}
+	.ac-app #cp-conversa-painel .ac-mensagens-lista{max-height:min(58vh,560px);gap:10px;padding-right:4px}
+	.ac-app .ac-table-cartoes tbody tr:hover td{background:var(--ac-row-hover)}
+}
+.ac-app #cp-conversa-painel .ac-mensagem-form .ac-btn{background:var(--ac-navy);border-color:var(--ac-navy);color:var(--ac-on-navy)}

@@ -3,6 +3,15 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-17 — v2.5.1 · Área de Cliente no telemóvel, fase 2: cada ecrã
+
+- v2.5.1 · Tabelas em cartões no telemóvel (classe `.ac-table-cartoes` + papéis por célula `.ac-c-titulo/-valor/-meta/-acao/-fim`): Calendário, Conta Corrente, Documentos em Falta e Movimentos a Esclarecer deixam de ficar cortadas à direita. Formulários de resposta em largura total, com botões de toque.
+- Janelas (`.ac-modal`) sobem de baixo no telemóvel (bottom sheet), com pega, fecham a arrastar para baixo e com o "voltar" do Android/iPhone (`assets/js/ac-app.js`). O menu do "+" também é uma folha. O visualizador de documentos ocupa o ecrã todo. No computador as janelas entram com um pequeno zoom.
+- Pagamentos ao Estado: no telemóvel sai o visor de PDF; tocar num pagamento abre uma folha com o valor, o prazo, a entidade e a referência com botão "Copiar" (para colar no homebanking), "Ver guia" e "Já paguei".
+- Mensagens: no telemóvel a lista de conversas é o ecrã e a conversa abre em ecrã inteiro (caixa de escrever presa em baixo, "voltar" para a lista); "Nova conversa" fica no "+". Bolhas de conversa (as do cliente à direita) também no computador, onde a conversa ganha altura e o "Enviar" fica em destaque.
+- Conta Corrente: no telemóvel o saldo fica em destaque e "Faturado"/"Pago" lado a lado.
+- Filtros (Pendentes/Tratados/Todos) deslizam na horizontal em vez de partir a linha.
+
 ## 2026-12-17 — v2.4.1 · Área de Cliente com comportamento de app no telemóvel (fase 1)
 
 - v2.4.1 · Abaixo de 860px a Área de Cliente deixa o menu lateral e o hambúrguer: barra de separadores fixa em baixo (`cp_ac_render_tabbar()`) com Início + 3 ferramentas ligadas na empresa (prioridade em `cp_ac_calc_tabs()`: Pagamentos, Documentos em Falta, Mensagens, Documentos, Conta Corrente…) + "Mais", com contagem do que está por tratar.

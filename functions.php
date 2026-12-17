@@ -125,17 +125,17 @@ function cp_enqueue_assets() {
                 '1.0.0-' . filemtime( get_template_directory() . '/assets/js/ac-fab.js' ),
                 true
             );
-
-            // Comportamento de app no telemóvel (ecrã "Mais", número no
-            // ícone, puxar para atualizar) — só na Área de Cliente.
-            wp_enqueue_script(
-                'cp-ac-app',
-                get_template_directory_uri() . '/assets/js/ac-app.js',
-                [],
-                '1.0.0-' . filemtime( get_template_directory() . '/assets/js/ac-app.js' ),
-                true
-            );
         }
+
+        // Comportamento de app no telemóvel (ecrã "Mais", folhas, número no
+        // ícone, puxar para atualizar) — Área de Cliente e Backoffice.
+        wp_enqueue_script(
+            'cp-ac-app',
+            get_template_directory_uri() . '/assets/js/ac-app.js',
+            [],
+            '1.0.0-' . filemtime( get_template_directory() . '/assets/js/ac-app.js' ),
+            true
+        );
 
         wp_enqueue_script(
             'cp-ac-theme-toggle',

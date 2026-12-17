@@ -523,6 +523,10 @@ function cp_bo_render_resumo( $r = null ) {
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'O que os clientes fizeram no site e o que está à nossa espera.', 'contabilidade-pro' ); ?></div>
 	</div>
 
+	<?php if ( ! empty( $r['work_recolha'] ) ) : // No computador está no topo; no telemóvel o topo só tem "Equipa". ?>
+		<div class="ac-so-telemovel"><span class="ac-badge ac-badge-green"><?php echo esc_html( sprintf( __( 'A Work recolheu documentos %s', 'contabilidade-pro' ), cp_bo_ha( $r['work_recolha'] ) ) ); ?></span></div>
+	<?php endif; ?>
+
 	<?php cp_bo_render_recibos_linha( $r['recibos'] ); ?>
 
 	<?php cp_bo_render_matriz( $r ); ?>

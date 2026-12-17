@@ -811,7 +811,7 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 @media (display-mode:standalone){.ac-app{overscroll-behavior-y:none}}
 
 /* Próximo prazo em destaque (dashboard, todos os tamanhos) */
-.ac-prazo-destaque{display:flex;align-items:center;gap:16px;padding:16px 20px;color:inherit;border-left:4px solid var(--ac-gold);max-width:1080px}
+.ac-prazo-destaque{display:flex;align-items:center;gap:16px;padding:16px 20px;color:inherit;border-left:4px solid var(--ac-gold)}
 .ac-prazo-destaque:hover{color:inherit}
 .ac-prazo-data{flex:none;width:56px;height:56px;border-radius:14px;background:var(--ac-bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ac-prazo-dia{font-family:'Fraunces',serif;font-size:22px;line-height:1;color:var(--ac-text)}
@@ -1045,3 +1045,125 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 	.ac-app .ac-table-cartoes tbody tr:hover td{background:var(--ac-row-hover)}
 }
 .ac-app #cp-conversa-painel .ac-mensagem-form .ac-btn{background:var(--ac-navy);border-color:var(--ac-navy);color:var(--ac-on-navy)}
+
+/* ─── Backoffice no telemóvel (v2.6.1) ─────────────────────────────────────
+   body.ac-app.ac-equipa: herda tudo o que a Área de Cliente tem (barra em
+   baixo, topo limpo, folhas, transições); aqui só o que é da equipa. As
+   tabelas próprias do Backoffice passam a cartões por nth-child (algumas
+   linhas são criadas por JS, sem classes). */
+.ac-so-telemovel{display:none}
+.ac-mais-rodape{text-align:center;font-size:12px;color:var(--ac-muted);margin-top:-8px}
+.ac-mais-item>.ac-badge{flex:none}
+/* Conversa vista pela equipa: as mensagens da equipa é que são "minhas". */
+.ac-equipa .ac-mensagem-cliente{align-self:flex-start;background:var(--ac-bg);color:var(--ac-text);border-radius:16px 16px 16px 4px;box-shadow:inset 3px 0 0 var(--ac-blue)}
+.ac-equipa .ac-mensagem-cliente .ac-mensagem-meta{color:var(--ac-muted);opacity:1}
+.ac-equipa .ac-mensagem-equipa{align-self:flex-end;background:var(--ac-navy);color:var(--ac-on-navy);border-radius:16px 16px 4px 16px;box-shadow:none}
+.ac-equipa .ac-mensagem-equipa .ac-mensagem-meta{color:inherit;opacity:.7}
+.ac-equipa .ac-mensagem-form .ac-btn{background:var(--ac-navy);border-color:var(--ac-navy);color:var(--ac-on-navy)}
+.ac-detalhe-cab{display:none}
+
+@media (max-width:860px){
+	.ac-so-telemovel{display:block}
+	.ac-equipa .ac-topbar-sinc,.ac-equipa .ac-user-dropdown{display:none!important}
+	.ac-equipa .ac-topbar .ac-empresa-chip{font-family:'Fraunces',serif;font-size:18px}
+
+	/* Resumo: grelha de pendentes → um cartão por cliente, meses 6×2. */
+	.ac-equipa .ac-bo-matriz-wrap{overflow:visible;margin:0}
+	.ac-equipa .ac-bo-matriz-tabela{min-width:0!important;display:block}
+	.ac-equipa .ac-bo-matriz-tabela thead{display:none}
+	.ac-equipa .ac-bo-matriz-tabela tbody{display:block}
+	.ac-equipa .ac-bo-matriz-tabela tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 2px;padding:14px 0;border-bottom:1px solid var(--ac-hairline)}
+	.ac-equipa .ac-bo-matriz-tabela tr:last-child{border-bottom:none}
+	.ac-equipa .ac-bo-matriz-tabela th,.ac-equipa .ac-bo-matriz-tabela td{display:block;padding:0!important;border:none}
+	.ac-equipa .ac-bo-matriz-tabela .ac-pm-cliente{grid-column:1 / -1;position:static;background:none;font-size:15px;box-shadow:none!important}
+	.ac-equipa .ac-bo-matriz-tabela tr.tem-por-tratar{box-shadow:inset 3px 0 0 var(--ac-gold);padding-left:12px}
+	.ac-equipa .ac-bo-matriz-tabela .ac-pm-por-tratar{grid-column:1 / -1;min-width:0}
+	.ac-equipa .ac-bo-matriz-tabela .ac-pm-por-tratar .ac-pm-vazio{display:none}
+	.ac-equipa .ac-bo-matriz-tabela .ac-pm-chip{font-size:13.5px}
+	.ac-equipa .ac-bo-tratar{min-height:30px;padding:0 12px;font-size:12.5px}
+	.ac-equipa .ac-pm-celula{text-align:center;padding:4px 0!important;border-radius:8px;background:var(--ac-bg)}
+	.ac-equipa .ac-pm-celula::before{display:block;font-size:10.5px;font-weight:600;color:var(--ac-muted);margin-bottom:3px}
+	.ac-equipa .ac-pm-celula:nth-child(3)::before{content:"Jan"}
+	.ac-equipa .ac-pm-celula:nth-child(4)::before{content:"Fev"}
+	.ac-equipa .ac-pm-celula:nth-child(5)::before{content:"Mar"}
+	.ac-equipa .ac-pm-celula:nth-child(6)::before{content:"Abr"}
+	.ac-equipa .ac-pm-celula:nth-child(7)::before{content:"Mai"}
+	.ac-equipa .ac-pm-celula:nth-child(8)::before{content:"Jun"}
+	.ac-equipa .ac-pm-celula:nth-child(9)::before{content:"Jul"}
+	.ac-equipa .ac-pm-celula:nth-child(10)::before{content:"Ago"}
+	.ac-equipa .ac-pm-celula:nth-child(11)::before{content:"Set"}
+	.ac-equipa .ac-pm-celula:nth-child(12)::before{content:"Out"}
+	.ac-equipa .ac-pm-celula:nth-child(13)::before{content:"Nov"}
+	.ac-equipa .ac-pm-celula:nth-child(14)::before{content:"Dez"}
+	.ac-equipa .ac-pm-q{width:17px;height:17px}
+	.ac-equipa .ac-pm-legenda{gap:6px 12px;margin-top:6px}
+	.ac-equipa .ac-bo-matriz .ac-sec-head{flex-direction:column;align-items:flex-start}
+
+	/* Listas com detalhe ao lado (Contas correntes, Recebimentos): a lista
+	   é o ecrã; o detalhe abre em ecrã inteiro com "voltar" (ac-app.js). */
+	.ac-equipa .cp-bocc-lado,.ac-equipa .cp-rec-lado{display:none}
+	.ac-equipa .cp-bocc-item.sel,.ac-equipa .cp-rec-item.sel{border-color:var(--ac-line);box-shadow:none}
+	.ac-equipa .cp-bocc-item,.ac-equipa .cp-rec-item{padding:13px 14px}
+	.ac-equipa .cp-bocc-item-nome{font-size:15px}
+	.ac-equipa .cp-bocc-filtros input[type=search]{flex:1 1 100%;min-height:44px;font-size:16px}
+	.ac-equipa .cp-bocc-lado.is-ecra,.ac-equipa .cp-rec-lado.is-ecra{display:block;position:fixed;inset:0;z-index:45;overflow-y:auto;overscroll-behavior:contain;background:var(--ac-bg);padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));animation:ac-conversa-entra .25s cubic-bezier(.2,.8,.2,1)}
+	.ac-equipa .is-ecra .ac-detalhe-cab{display:flex;position:sticky;top:0;z-index:2;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px 4px;background:var(--ac-surface);border-bottom:1px solid var(--ac-line)}
+	.ac-detalhe-voltar{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:none;background:none;color:var(--ac-text);border-radius:50%}
+	.ac-detalhe-titulo{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+	.ac-equipa .is-ecra>.ac-card{margin:12px;max-height:none!important;padding:16px!important}
+	body.ac-detalhe-aberto{overflow:hidden}
+	.ac-detalhe-aberto .ac-tabbar,.ac-detalhe-aberto .ac-fab-wrap{display:none}
+	.ac-equipa .cp-bocc-numeros{grid-template-columns:1fr 1fr}
+
+	/* Tabelas do detalhe e Envios: cartões por nth-child. */
+	.ac-equipa .cp-bocc-cc .ac-table,.ac-equipa .cp-rec .ac-table,.ac-equipa .cp-bo-env{min-width:0!important;display:block}
+	.ac-equipa .cp-bocc-cc .ac-table thead,.ac-equipa .cp-rec .ac-table thead,.ac-equipa .cp-bo-env thead{display:none}
+	.ac-equipa .cp-bocc-cc .ac-table tbody,.ac-equipa .cp-rec .ac-table tbody,.ac-equipa .cp-bo-env tbody{display:block}
+	.ac-equipa .cp-bocc-cc .ac-table tr,.ac-equipa .cp-rec .ac-table tr,.ac-equipa .cp-bo-env tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ac-hairline)}
+	.ac-equipa .cp-bocc-cc .ac-table tr:last-child,.ac-equipa .cp-rec .ac-table tr:last-child,.ac-equipa .cp-bo-env tr:last-child{border-bottom:none}
+	.ac-equipa .cp-bocc-cc .ac-table td,.ac-equipa .cp-rec .ac-table td,.ac-equipa .cp-bo-env td{display:block;padding:0!important;border:none;text-align:left!important;font-size:13.5px}
+	/* Conta corrente do cliente: Data | Documento | Valor | Estado | PDF */
+	.ac-equipa .cp-bocc-cc .ac-table td:nth-child(2){grid-row:1;grid-column:1;font-weight:600;font-size:14.5px}
+	.ac-equipa .cp-bocc-cc .ac-table td:nth-child(3){grid-row:1;grid-column:2;text-align:right!important;font-weight:600;font-size:14.5px}
+	.ac-equipa .cp-bocc-cc .ac-table td:nth-child(1){grid-row:2;grid-column:1;color:var(--ac-muted)}
+	.ac-equipa .cp-bocc-cc .ac-table td:nth-child(4){grid-row:2;grid-column:2;text-align:right!important}
+	.ac-equipa .cp-bocc-cc .ac-table td:nth-child(5){grid-column:1 / -1}
+	.ac-equipa .cp-bocc-cc .ac-table td:nth-child(5):empty{display:none}
+	/* Faturas do recebimento: Fatura | Data | Em dívida | A receber */
+	.ac-equipa .cp-rec .ac-table td:nth-child(1){grid-row:1;grid-column:1;font-weight:600}
+	.ac-equipa .cp-rec .ac-table td:nth-child(2){grid-row:2;grid-column:1;color:var(--ac-muted);font-size:12.5px}
+	.ac-equipa .cp-rec .ac-table td:nth-child(3){grid-row:1;grid-column:2;text-align:right!important}
+	.ac-equipa .cp-rec .ac-table td:nth-child(4){grid-row:2;grid-column:2}
+	.ac-equipa .cp-rec .ac-table td[colspan]{grid-column:1 / -1}
+	.ac-equipa .cp-rec-aloc{width:120px!important;min-height:40px;font-size:16px!important}
+	.ac-equipa .cp-rec .ac-table-wrap{box-shadow:none;border:1px solid var(--ac-line)}
+	.ac-equipa .cp-rec-form label{width:100%}
+	.ac-equipa .cp-rec-empresa{width:100%;min-height:44px;font-size:16px!important}
+	.ac-equipa .cp-rec-emitir{width:100%;min-height:46px;justify-content:center}
+	.ac-equipa .cp-rec form[style*="justify-content:flex-end"] input[name=motivo]{flex:1 1 0;min-height:42px;font-size:16px!important}
+	/* Envios: Data | Cliente | Assunto | Para | Anexos | Aprovado | Estado */
+	.ac-equipa .cp-bo-env td:nth-child(2){grid-row:1;grid-column:1;font-weight:600;font-size:15px}
+	.ac-equipa .cp-bo-env td:nth-child(7){grid-row:1;grid-column:2}
+	.ac-equipa .cp-bo-env td:nth-child(1){grid-column:1 / -1;color:var(--ac-muted);font-size:12.5px}
+	.ac-equipa .cp-bo-env td:nth-child(1) .ac-sec-sub{display:inline;margin-left:6px}
+	.ac-equipa .cp-bo-env td:nth-child(3),.ac-equipa .cp-bo-env td:nth-child(4),.ac-equipa .cp-bo-env td:nth-child(5),.ac-equipa .cp-bo-env td:nth-child(6){grid-column:1 / -1}
+	.ac-equipa .cp-bo-env td:nth-child(4)::before{content:"Para: ";color:var(--ac-muted)}
+	.ac-equipa .cp-bo-env td:nth-child(6)::before{content:"Aprovado por ";color:var(--ac-muted)}
+	.ac-equipa .cp-bo-env td:empty{display:none}
+	.ac-equipa .ac-card[style*="padding:8px 0"] .ac-table-wrap{box-shadow:none;background:none}
+
+	/* Formulários com escolha de empresa: largura total, sem zoom. */
+	.ac-equipa #cp-bo-empresa,.ac-equipa #cp-bo-env-empresa,.ac-equipa #cp-bo-vista-cliente,.ac-equipa #cp-bo-conversa{flex:1 1 100%;width:100%;min-height:44px;font-size:16px!important}
+	.ac-equipa .cp-rec .ac-table td[colspan]{white-space:normal}
+	/* Campos com tamanho no próprio HTML: 16px para o iPhone não ampliar. */
+	.ac-equipa input:not([type=checkbox]):not([type=radio]):not([type=file]),.ac-equipa select,.ac-equipa textarea{font-size:16px!important}
+
+	/* Conversa: a lista rola por dentro e a caixa de escrever fica presa
+	   em baixo, por cima da barra. */
+	.ac-equipa #cp-backoffice-mensagens .ac-mensagens-lista{max-height:min(52vh,480px);gap:10px;padding:2px 2px 6px}
+	.ac-equipa #cp-backoffice-mensagens .ac-mensagem{max-width:86%}
+	.ac-equipa .ac-mensagem-form{position:sticky;bottom:calc(var(--ac-tabbar-h,64px) + env(safe-area-inset-bottom,0px) + 8px);z-index:3;align-items:flex-end;background:var(--ac-surface);padding:8px 0 0}
+	.ac-equipa .ac-mensagem-campo{border-radius:22px;padding:11px 16px;resize:none;max-height:120px}
+	.ac-equipa .ac-mensagem-form .ac-btn{border-radius:22px;min-height:44px;padding:0 16px}
+	.ac-equipa #cp-backoffice-mensagens .ac-card,.ac-equipa #cp-backoffice-tarefas .ac-card{padding:16px!important}
+}

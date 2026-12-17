@@ -205,6 +205,20 @@ final class PushTest extends TestCase {
 		self::assertSame( '1x1', $saida[0]['sizes'] );
 	}
 
+	public function test_screenshots_usam_o_rotulo_dado(): void {
+		$pasta = sys_get_temp_dir() . '/cp-pwa-' . uniqid();
+		mkdir( $pasta );
+		file_put_contents( $pasta . '/telemovel-1.png', base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=' ) );
+
+		$saida = cp_pwa_calc_screenshots( glob( $pasta . '/*.png' ), 'https://exemplo.test/pwa/equipa/', 'Backoffice Entre Números' );
+
+		array_map( 'unlink', glob( $pasta . '/*' ) );
+		rmdir( $pasta );
+
+		self::assertSame( 'Backoffice Entre Números', $saida[0]['label'] );
+		self::assertSame( 'https://exemplo.test/pwa/equipa/telemovel-1.png', $saida[0]['src'] );
+	}
+
 	public function test_screenshots_sem_ficheiros_da_lista_vazia(): void {
 		self::assertSame( [], cp_pwa_calc_screenshots( [], 'https://exemplo.test/pwa/' ) );
 	}

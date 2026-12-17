@@ -402,3 +402,62 @@ function cp_bo_render_vista_cliente() {
 	<?php endif; ?>
 	<?php
 }
+
+// ─── Telemóvel (v2.6.1): separador "Mensagens" e ecrã "Mais" ──────────────
+// No telemóvel o menu lateral dá lugar à barra em baixo (page-backoffice.php,
+// cp_ac_render_tabbar_itens). "Mensagens" é a caixa de entrada da equipa:
+// as conversas à espera de resposta de todas as empresas e um atalho para
+// as mensagens de qualquer empresa. No computador estas vistas também
+// abrem (por link), mas o menu lateral continua a ser o caminho normal.
+
+function cp_bo_render_vista_mensagens( $r ) {
+	$empresas = cp_ac_ordenar_empresas( get_posts( [ 'post_type' => 'cp_empresa', 'posts_per_page' => -1, 'post_status' => 'publish' ] ) );
+	?>
+	<div>
+		<h1 style="font-size:23px"><?php esc_html_e( 'Mensagens', 'contabilidade-pro' ); ?></h1>
+		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Conversas à espera de resposta, de todas as empresas.', 'contabilidade-pro' ); ?></div>
+	</div>
+
+	<section class="ac-card" style="padding:22px">
+		<?php if ( empty( $r['conversas'] ) ) : ?>
+			<div class="ac-sec-sub" style="padding:4px 0"><?php esc_html_e( 'Nenhum cliente à espera de resposta.', 'contabilidade-pro' ); ?></div>
+		<?php endif; ?>
+		<?php foreach ( $r['conversas'] as $c ) : ?>
+			<a class="ac-req-row" style="color:inherit;align-items:center" href="<?php echo esc_url( cp_bo_url_empresa( $c['empresa_id'], 'cp-backoffice-mensagens', [ 'conversa_id' => $c['id'] ] ) ); ?>">
+				<div style="min-width:0">
+					<div style="font-size:14px;font-weight:600"><?php echo esc_html( $c['assunto'] ); ?></div>
+					<div class="ac-sec-sub"><?php echo esc_html( $c['empresa'] . ' · ' . cp_bo_ha( $c['em'] ) ); ?></div>
+				</div>
+				<span class="ac-badge ac-badge-amber"><?php esc_html_e( 'Responder', 'contabilidade-pro' ); ?></span>
+			</a>
+		<?php endforeach; ?>
+	</section>
+
+	<section class="ac-card" style="padding:22px">
+		<label for="cp-bo-msg-empresa" style="display:block;font-size:13px;font-weight:600;margin-bottom:8px"><?php esc_html_e( 'Mensagens e lembretes de uma empresa', 'contabilidade-pro' ); ?></label>
+		<select id="cp-bo-msg-empresa" onchange="if(this.value){window.location=this.value;}" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--ac-line);background:var(--ac-bg);color:var(--ac-text);font-size:16px">
+			<option value=""><?php esc_html_e( 'Escolha uma empresa…', 'contabilidade-pro' ); ?></option>
+			<?php foreach ( $empresas as $e ) : ?>
+				<option value="<?php echo esc_url( cp_bo_url_empresa( $e->ID, 'cp-backoffice-mensagens' ) ); ?>"><?php echo esc_html( cp_ac_empresa_label( $e->ID ) ); ?></option>
+			<?php endforeach; ?>
+		</select>
+	</section>
+	<?php
+}
+
+function cp_bo_render_vista_mais( $r, $url_gerir ) {
+	$base = get_permalink();
+	?>
+	<div>
+		<h1 style="font-size:23px"><?php esc_html_e( 'Mais', 'contabilidade-pro' ); ?></h1>
+	</div>
+	<?php
+	cp_ac_render_mais_lista( [
+		[ add_query_arg( 'vista', 'envios', $base ), __( 'Envios ao cliente', 'contabilidade-pro' ), cp_ac_icone( 'envio' ) ],
+		[ $url_gerir . '#cp-backoffice-tarefas', __( 'Lembretes', 'contabilidade-pro' ), cp_ac_icone( 'lembrete' ), (int) $r['lembretes'] ],
+		[ add_query_arg( 'vista', 'cliente', $base ), __( 'Vista cliente', 'contabilidade-pro' ), cp_ac_icone( 'olho' ) ],
+		[ admin_url(), __( 'Abrir wp-admin', 'contabilidade-pro' ), cp_ac_icone( 'admin' ) ],
+	] );
+	/* translators: %s: versão do tema */
+	cp_ac_render_mais_definicoes( [], sprintf( __( 'Versão %s', 'contabilidade-pro' ), wp_get_theme( get_template() )->get( 'Version' ) ) );
+}

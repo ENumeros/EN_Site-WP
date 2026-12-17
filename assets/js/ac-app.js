@@ -71,7 +71,7 @@
 		document.body.appendChild( marca );
 
 		function aberto() {
-			return document.querySelector( '.ac-modal:not([hidden]), .ac-fab-menu:not([hidden]), .ac-sidebar.is-open, dialog[open], body.ac-conversa-aberta' );
+			return document.querySelector( '.ac-modal:not([hidden]), .ac-fab-menu:not([hidden]), .ac-sidebar.is-open, dialog[open], body.ac-conversa-aberta, body.ac-detalhe-aberto' );
 		}
 
 		window.addEventListener( 'touchstart', function ( e ) {
@@ -349,7 +349,59 @@
 		} ).observe( corpo, { childList: true, subtree: true } );
 	}
 
+	// Backoffice (v2.6.1): listas com o detalhe ao lado (Contas correntes,
+	// Recebimentos). No telemóvel o detalhe abre em ecrã inteiro, com o nome
+	// em cima e "voltar"; os scripts das próprias vistas continuam a escolher
+	// qual painel se vê.
+	function detalheEcraInteiro() {
+		[
+			{ item: '.cp-bocc-item', lado: '.cp-bocc-lado', nome: '.cp-bocc-item-nome' },
+			{ item: '.cp-rec-item', lado: '.cp-rec-lado', nome: '.cp-rec-item-quem' }
+		].forEach( function ( c ) {
+			var lado = document.querySelector( c.lado );
+			if ( ! lado ) return;
+			var cab = document.createElement( 'div' );
+			cab.className = 'ac-detalhe-cab';
+			cab.innerHTML = '<button type="button" class="ac-detalhe-voltar" aria-label="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="ac-detalhe-titulo"></span>';
+			lado.insertBefore( cab, lado.firstChild );
+			var fechar = function () {
+				lado.classList.remove( 'is-ecra' );
+				document.body.classList.remove( 'ac-detalhe-aberto' );
+			};
+			cab.querySelector( 'button' ).addEventListener( 'click', function () {
+				fechar();
+				fecharCamada( fechar );
+			} );
+			document.addEventListener( 'click', function ( e ) {
+				var item = e.target.closest( c.item );
+				if ( ! item || ! telemovel.matches ) return;
+				var nome = item.querySelector( c.nome );
+				cab.querySelector( '.ac-detalhe-titulo' ).textContent = nome ? nome.textContent.trim() : '';
+				lado.classList.add( 'is-ecra' );
+				lado.scrollTop = 0;
+				document.body.classList.add( 'ac-detalhe-aberto' );
+				if ( camadas.indexOf( fechar ) < 0 ) abrirCamada( fechar );
+			} );
+		} );
+	}
+
+	// Backoffice: no telemóvel o avatar leva ao "Mais" (o menu do avatar só
+	// tinha as notificações, que passaram para lá).
+	function avatarEquipa() {
+		if ( ! document.body.classList.contains( 'ac-equipa' ) ) return;
+		var botao = document.getElementById( 'cp-user-menu-btn' );
+		var mais = document.querySelector( '.ac-tabbar-item:last-child' );
+		if ( ! botao || ! mais ) return;
+		botao.addEventListener( 'click', function ( e ) {
+			if ( ! telemovel.matches ) return;
+			e.stopImmediatePropagation();
+			window.location.href = mais.href;
+		}, true );
+	}
+
 	document.addEventListener( 'DOMContentLoaded', function () {
+		detalheEcraInteiro();
+		avatarEquipa();
 		corDoTopo();
 		new MutationObserver( corDoTopo ).observe( document.documentElement, { attributes: true, attributeFilter: [ 'data-theme' ] } );
 		numeroNoIcone();

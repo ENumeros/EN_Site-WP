@@ -1217,16 +1217,43 @@ function cp_ac_ferramentas_visiveis( $ferramentas ) {
 
 function cp_ac_render_tabbar( $ferramentas, $vista, $badges = [] ) {
 	$tabs  = cp_ac_calc_tabs( cp_ac_ferramentas_visiveis( $ferramentas ) );
-	$casa  = '<path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6H17.5a1 1 0 0 0 1-1v-9"></path>';
-	$mais  = '<circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>';
-	$itens = [ [ '', __( 'Início', 'contabilidade-pro' ), $casa, get_permalink() ] ];
+	$itens = [ [ '', __( 'Início', 'contabilidade-pro' ), cp_ac_icone( 'casa' ), get_permalink() ] ];
 	foreach ( $tabs as $chave ) {
 		$itens[] = [ $chave, cp_ac_tab_rotulo( $chave, $ferramentas[ $chave ] ), $ferramentas[ $chave ]['icon'] ?? '', cp_ac_vista_url( $chave ) ];
 	}
-	$itens[] = [ 'mais', __( 'Mais', 'contabilidade-pro' ), $mais, cp_ac_vista_url( 'mais' ) ];
+	$itens[] = [ 'mais', __( 'Mais', 'contabilidade-pro' ), cp_ac_icone( 'mais' ), cp_ac_vista_url( 'mais' ) ];
 	// Uma vista que não está na barra (ex. Calendário aberto a partir de
 	// "Mais") acende o "Mais", para o cliente saber onde está.
 	$ativa = ( '' === $vista || in_array( $vista, $tabs, true ) ) ? $vista : 'mais';
+	cp_ac_render_tabbar_itens( $itens, $ativa, $badges );
+}
+
+/** Ícones (interior do <svg> 24×24) partilhados pela barra e pelo "Mais". */
+function cp_ac_icone( $nome ) {
+	$icones = [
+		'casa'     => '<path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6H17.5a1 1 0 0 0 1-1v-9"></path>',
+		'mais'     => '<circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>',
+		'empresa'  => '<path d="M4 20V8l6-4v16"></path><path d="M10 9h9v11"></path><path d="M3 20h18"></path><path d="M14 13h2M14 16h2"></path>',
+		'sino'     => '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>',
+		'lua'      => '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
+		'instalar' => '<rect x="7" y="3" width="10" height="18" rx="2"></rect><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"></path>',
+		'sair'     => '<path d="M9 5H6a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6 19h3"></path><path d="M15 15.5 19.5 11 15 6.5"></path><path d="M19 11H9.5"></path>',
+		'mensagem' => '<path d="M4 5.5h16v11H8l-4 3.5z"></path>',
+		'recibo'   => '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6M9 12h6"></path>',
+		'conta'    => '<rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path><path d="M7 15h3"></path>',
+		'envio'    => '<path d="M21 3 10 14"></path><path d="M21 3l-7 18-4-7-7-4z"></path>',
+		'lembrete' => '<rect x="3.5" y="4" width="17" height="16" rx="2"></rect><path d="M7.5 9.5 9 11l2.5-3"></path><path d="M14 9h4"></path><path d="M7.5 15.5 9 17l2.5-3"></path><path d="M14 15h4"></path>',
+		'olho'     => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle>',
+		'admin'    => '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>',
+	];
+	return isset( $icones[ $nome ] ) ? $icones[ $nome ] : '';
+}
+
+/**
+ * Barra de separadores (telemóvel), partilhada pela Área de Cliente e pelo
+ * Backoffice. $itens: [ chave, rótulo, ícone (interior do svg), url ].
+ */
+function cp_ac_render_tabbar_itens( array $itens, $ativa, $badges = [] ) {
 	?>
 	<nav class="ac-tabbar" aria-label="<?php esc_attr_e( 'Navegação principal', 'contabilidade-pro' ); ?>">
 		<?php foreach ( $itens as $item ) :
@@ -1245,64 +1272,80 @@ function cp_ac_render_tabbar( $ferramentas, $vista, $badges = [] ) {
 	<?php
 }
 
-/**
- * Ecrã "Mais" (telemóvel): as ferramentas que não couberam na barra e as
- * definições que no computador vivem no topo. Os botões de notificações,
- * tema e instalar reencaminham o toque para os do topo (escondidos no
- * telemóvel) — assim push.js, ac-theme-toggle.js e pwa-install.js não mudam.
- */
-function cp_ac_vista_mais( $ferramentas, $empresas_user ) {
-	$tabs   = cp_ac_calc_tabs( cp_ac_ferramentas_visiveis( $ferramentas ) );
-	$chev   = '<svg class="ac-mais-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
-	$outras = [];
-	foreach ( $ferramentas as $chave => $info ) {
-		if ( ! cp_ac_tem_ferramenta( $chave ) || in_array( $chave, $tabs, true ) || 'tarefas' === $chave ) continue;
-		$outras[ $chave ] = $info;
-	}
+/** Cartão de links do ecrã "Mais". $links: [ url, rótulo, ícone, n (opcional) ]. */
+function cp_ac_render_mais_lista( array $links ) {
+	if ( ! $links ) return;
 	?>
-	<div>
-		<h1 style="font-size:23px"><?php esc_html_e( 'Mais', 'contabilidade-pro' ); ?></h1>
-	</div>
-
-	<?php if ( $outras ) : ?>
-		<div class="ac-card ac-mais-lista">
-			<?php foreach ( $outras as $chave => $info ) : ?>
-				<a class="ac-mais-item" href="<?php echo esc_url( cp_ac_vista_url( $chave ) ); ?>">
-					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $info['icon'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo do tema ?></svg>
-					<span><?php echo esc_html( $info['label'] ); ?></span>
-					<?php echo $chev; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo ?>
-				</a>
-			<?php endforeach; ?>
-		</div>
-	<?php endif; ?>
-
 	<div class="ac-card ac-mais-lista">
-		<?php if ( count( $empresas_user ) > 1 ) : ?>
-			<a class="ac-mais-item" href="<?php echo esc_url( add_query_arg( 'cp_trocar', '1', get_permalink() ) ); ?>">
-				<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V8l6-4v16"></path><path d="M10 9h9v11"></path><path d="M3 20h18"></path><path d="M14 13h2M14 16h2"></path></svg>
-				<span><?php esc_html_e( 'Trocar de empresa', 'contabilidade-pro' ); ?></span>
-				<?php echo $chev; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo ?>
+		<?php foreach ( $links as $l ) : ?>
+			<a class="ac-mais-item" href="<?php echo esc_url( $l[0] ); ?>">
+				<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $l[2]; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo do tema ?></svg>
+				<span><?php echo esc_html( $l[1] ); ?></span>
+				<?php if ( ! empty( $l[3] ) ) : ?><span class="ac-badge ac-badge-amber"><?php echo (int) $l[3]; ?></span><?php endif; ?>
+				<svg class="ac-mais-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
 			</a>
-		<?php endif; ?>
+		<?php endforeach; ?>
+	</div>
+	<?php
+}
+
+/**
+ * Definições do ecrã "Mais": $antes (links, ex. trocar de empresa),
+ * notificações, modo escuro, instalar app e Sair. Os botões reencaminham o
+ * toque para os do topo (escondidos no telemóvel) — assim push.js,
+ * ac-theme-toggle.js e pwa-install.js não mudam (assets/js/ac-app.js). Os
+ * que não existem na página ficam escondidos.
+ */
+function cp_ac_render_mais_definicoes( array $antes = [], $rodape = '' ) {
+	$svg = function ( $nome ) {
+		return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . cp_ac_icone( $nome ) . '</svg>';
+	};
+	$chev = '<svg class="ac-mais-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>';
+	// phpcs:disable WordPress.Security.EscapeOutput -- markup fixo do tema
+	?>
+	<div class="ac-card ac-mais-lista">
+		<?php foreach ( $antes as $l ) : ?>
+			<a class="ac-mais-item" href="<?php echo esc_url( $l[0] ); ?>"><?php echo $svg( $l[2] ); ?><span><?php echo esc_html( $l[1] ); ?></span><?php echo $chev; ?></a>
+		<?php endforeach; ?>
 		<button type="button" class="ac-mais-item" data-ac-proxy="cp-push-btn" hidden>
-			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+			<?php echo $svg( 'sino' ); ?>
 			<span><?php esc_html_e( 'Notificações', 'contabilidade-pro' ); ?></span>
 			<span class="ac-mais-estado" data-ac-estado="push"></span>
 		</button>
 		<button type="button" class="ac-mais-item" data-ac-proxy="ac-theme-toggle">
-			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+			<?php echo $svg( 'lua' ); ?>
 			<span><?php esc_html_e( 'Modo escuro', 'contabilidade-pro' ); ?></span>
 			<span class="ac-mais-estado" data-ac-estado="tema"></span>
 		</button>
 		<button type="button" class="ac-mais-item" data-ac-proxy="cp-pwa-install-btn" hidden>
-			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"></rect><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"></path></svg>
+			<?php echo $svg( 'instalar' ); ?>
 			<span><?php esc_html_e( 'Instalar app', 'contabilidade-pro' ); ?></span>
-			<?php echo $chev; // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo ?>
+			<?php echo $chev; ?>
 		</button>
 		<a class="ac-mais-item ac-mais-sair" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
-			<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a1.5 1.5 0 0 0-1.5 1.5v11A1.5 1.5 0 0 0 6 19h3"></path><path d="M15 15.5 19.5 11 15 6.5"></path><path d="M19 11H9.5"></path></svg>
+			<?php echo $svg( 'sair' ); ?>
 			<span><?php esc_html_e( 'Sair', 'contabilidade-pro' ); ?></span>
 		</a>
 	</div>
+	<?php if ( '' !== $rodape ) : ?><div class="ac-mais-rodape"><?php echo esc_html( $rodape ); ?></div><?php endif; ?>
 	<?php
+	// phpcs:enable
+}
+
+/** Ecrã "Mais" da Área de Cliente (telemóvel). */
+function cp_ac_vista_mais( $ferramentas, $empresas_user ) {
+	$tabs   = cp_ac_calc_tabs( cp_ac_ferramentas_visiveis( $ferramentas ) );
+	$outras = [];
+	foreach ( $ferramentas as $chave => $info ) {
+		if ( ! cp_ac_tem_ferramenta( $chave ) || in_array( $chave, $tabs, true ) || 'tarefas' === $chave ) continue;
+		$outras[] = [ cp_ac_vista_url( $chave ), $info['label'], $info['icon'] ?? '' ];
+	}
+	$antes = count( $empresas_user ) > 1 ? [ [ add_query_arg( 'cp_trocar', '1', get_permalink() ), __( 'Trocar de empresa', 'contabilidade-pro' ), 'empresa' ] ] : [];
+	?>
+	<div>
+		<h1 style="font-size:23px"><?php esc_html_e( 'Mais', 'contabilidade-pro' ); ?></h1>
+	</div>
+	<?php
+	cp_ac_render_mais_lista( $outras );
+	cp_ac_render_mais_definicoes( $antes );
 }

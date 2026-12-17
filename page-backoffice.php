@@ -11,7 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 <html <?php language_attributes(); ?>>
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF" id="ac-theme-color">
+<?php // Transição suave entre ecrãs (ver page-area-de-cliente.php). ?>
+<style>@view-transition{navigation:auto}</style>
 <title><?php esc_html_e( 'Backoffice', 'contabilidade-pro' ); ?> — <?php bloginfo( 'name' ); ?></title>
 <link rel="manifest" href="<?php echo esc_url( home_url( '/manifest-backoffice.webmanifest' ) ); ?>">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 </script>
 <?php wp_head(); ?>
 </head>
-<body <?php body_class( 'ac-page' ); ?>>
+<body <?php body_class( [ 'ac-page', 'ac-app', 'ac-equipa' ] ); ?>>
 <?php wp_body_open(); ?>
 
 <?php
@@ -65,14 +68,14 @@ else :
 	$bo_vista       = isset( $_GET['vista'] ) ? sanitize_key( wp_unslash( $_GET['vista'] ) ) : '';
 	if ( $bo_empresa_id ) {
 		$bo_vista = 'empresa';
-	} elseif ( ! in_array( $bo_vista, [ 'empresa', 'recebimentos', 'contas', 'envios', 'cliente' ], true ) ) {
+	} elseif ( ! in_array( $bo_vista, [ 'empresa', 'recebimentos', 'contas', 'envios', 'cliente', 'mensagens', 'mais' ], true ) ) {
 		$bo_vista = 'resumo';
 	}
 	$bo_resumo    = cp_bo_resumo();
 	$bo_url_base  = get_permalink();
 	$bo_url_gerir = $bo_empresa_id ? add_query_arg( 'empresa_id', $bo_empresa_id, $bo_url_base ) : add_query_arg( 'vista', 'empresa', $bo_url_base );
 	?>
-	<div class="ac-shell">
+	<div class="ac-shell" data-ac-badge="<?php echo (int) $bo_resumo['mensagens'] + (int) cp_rec_contagem_por_tratar(); ?>">
 		<div class="ac-sidebar-backdrop" id="ac-sidebar-backdrop"></div>
 		<nav class="ac-sidebar" id="ac-sidebar" aria-label="<?php esc_attr_e( 'Navegação do Backoffice', 'contabilidade-pro' ); ?>">
 			<div class="ac-sidebar-logo">
@@ -175,6 +178,10 @@ else :
 					<?php cp_bo_env_render_vista(); ?>
 				<?php elseif ( 'cliente' === $bo_vista ) : ?>
 					<?php cp_bo_render_vista_cliente(); ?>
+				<?php elseif ( 'mensagens' === $bo_vista ) : ?>
+					<?php cp_bo_render_vista_mensagens( $bo_resumo ); ?>
+				<?php elseif ( 'mais' === $bo_vista ) : ?>
+					<?php cp_bo_render_vista_mais( $bo_resumo, $bo_url_gerir ); ?>
 				<?php else : ?>
 
 				<div id="cp-backoffice-tarefas">
@@ -213,6 +220,22 @@ else :
 				<?php endif; ?>
 			</div>
 		</main>
+		<?php
+		// Telemóvel: barra em baixo (cp_ac_render_tabbar_itens). Lembretes de
+		// uma empresa e a conversa aberta contam como "Mensagens".
+		$bo_tab = [ 'resumo' => 'resumo', 'recebimentos' => 'recebimentos', 'contas' => 'contas', 'mensagens' => 'mensagens', 'empresa' => 'mensagens' ];
+		cp_ac_render_tabbar_itens(
+			[
+				[ 'resumo', __( 'Resumo', 'contabilidade-pro' ), cp_ac_icone( 'casa' ), $bo_url_base ],
+				[ 'recebimentos', __( 'Recibos', 'contabilidade-pro' ), cp_ac_icone( 'recibo' ), add_query_arg( 'vista', 'recebimentos', $bo_url_base ) ],
+				[ 'contas', __( 'Contas', 'contabilidade-pro' ), cp_ac_icone( 'conta' ), add_query_arg( 'vista', 'contas', $bo_url_base ) ],
+				[ 'mensagens', __( 'Mensagens', 'contabilidade-pro' ), cp_ac_icone( 'mensagem' ), add_query_arg( 'vista', 'mensagens', $bo_url_base ) ],
+				[ 'mais', __( 'Mais', 'contabilidade-pro' ), cp_ac_icone( 'mais' ), add_query_arg( 'vista', 'mais', $bo_url_base ) ],
+			],
+			isset( $bo_tab[ $bo_vista ] ) ? $bo_tab[ $bo_vista ] : 'mais',
+			[ 'recebimentos' => $bo_rec_n, 'mensagens' => $bo_resumo['mensagens'], 'mais' => $bo_resumo['lembretes'] ]
+		);
+		?>
 	</div>
 	<?php
 endif;

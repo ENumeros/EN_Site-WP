@@ -3,6 +3,23 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-17 — v2.6.1 · Backoffice com comportamento de app no telemóvel
+
+- v2.6.1 · Abaixo de 860px o Backoffice deixa o menu lateral: barra em baixo com Resumo, Recibos (por emitir), Contas, Mensagens (por responder) e Mais. No computador fica igual.
+- Ecrã "Mais" da equipa (`?vista=mais`): Envios ao cliente, Lembretes, Vista cliente, Abrir wp-admin, notificações, modo escuro, instalar app, Sair e a versão. O avatar abre este ecrã. A barra e o "Mais" passam a ser partilhados com a Área de Cliente (`cp_ac_render_tabbar_itens()`, `cp_ac_render_mais_definicoes()`, ícones em `cp_ac_icone()`).
+- Novo ecrã "Mensagens" (`?vista=mensagens`): conversas à espera de resposta de todas as empresas e um atalho para as mensagens de qualquer empresa.
+- Topo no telemóvel: só "Equipa" e o avatar; o aviso "A Work recolheu documentos…" passa para o Resumo.
+- Resumo: a grelha de pendentes vira um cartão por cliente com os 12 meses em 6×2; os números em mosaicos tocáveis.
+- Contas correntes e Recebimentos: a lista é o ecrã e o detalhe abre em ecrã inteiro com o nome em cima e "voltar" (também o do telemóvel). Tabelas da conta corrente, das faturas do recebimento e dos envios em cartões; "Emitir recibo" em largura total.
+- Conversas: bolhas com as mensagens da equipa à direita (o contrário da Área de Cliente), também no computador; a caixa de escrever fica presa em baixo.
+- Transições entre ecrãs, cor da barra do sistema, número no ícone da app (mensagens por responder + recibos por emitir) e "puxar para atualizar", como na Área de Cliente (`assets/js/ac-app.js` passa a carregar também no Backoffice).
+- Manifesto da equipa com atalhos (Recibos por emitir, Contas correntes, Mensagens) e capturas próprias em `assets/img/pwa/equipa/` (dados de demonstração).
+
+## 2026-12-17 — v2.5.2 · Capturas da PWA com o layout novo
+
+- v2.5.2 · `assets/img/pwa/` (`telemovel-1` dashboard, `telemovel-2` Pagamentos ao Estado, `computador-1` dashboard) tiradas de novo com o layout de app (barra em baixo, próximo prazo em destaque, cartões). Mesmos tamanhos e nomes, por isso o manifesto não muda. Dados de demonstração ("Exemplo Demonstração, Lda"), apagados a seguir.
+- Dashboard no computador: o cartão "Próximo prazo" deixa de ter largura máxima e alinha com as colunas de baixo.
+
 ## 2026-12-17 — v2.5.1 · Área de Cliente no telemóvel, fase 2: cada ecrã
 
 - v2.5.1 · Tabelas em cartões no telemóvel (classe `.ac-table-cartoes` + papéis por célula `.ac-c-titulo/-valor/-meta/-acao/-fim`): Calendário, Conta Corrente, Documentos em Falta e Movimentos a Esclarecer deixam de ficar cortadas à direita. Formulários de resposta em largura total, com botões de toque.

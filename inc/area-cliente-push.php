@@ -591,6 +591,24 @@ function cp_pwa_manifesto( $backoffice ) {
 	];
 
 	if ( $backoffice ) {
+		// Equipa (v2.6.1): atalhos para os separadores da barra e capturas
+		// próprias em assets/img/pwa/equipa/ (dados de demonstração).
+		$manifesto['shortcuts'] = [];
+		foreach ( [ 'recebimentos' => __( 'Recibos por emitir', 'contabilidade-pro' ), 'contas' => __( 'Contas correntes', 'contabilidade-pro' ), 'mensagens' => __( 'Mensagens', 'contabilidade-pro' ) ] as $vista => $nome ) {
+			$manifesto['shortcuts'][] = [
+				'name'  => $nome,
+				'url'   => add_query_arg( 'vista', $vista, home_url( '/backoffice/' ) ),
+				'icons' => [ [ 'src' => $img . 'icon-maskable-192.png', 'sizes' => '192x192', 'type' => 'image/png' ] ],
+			];
+		}
+		$manifesto['screenshots'] = cp_pwa_calc_screenshots(
+			glob( get_template_directory() . '/assets/img/pwa/equipa/*.png' ) ?: [],
+			$img . 'pwa/equipa/',
+			__( 'Backoffice Entre Números', 'contabilidade-pro' )
+		);
+		if ( empty( $manifesto['screenshots'] ) ) {
+			unset( $manifesto['screenshots'] );
+		}
 		return $manifesto;
 	}
 
@@ -630,7 +648,7 @@ function cp_pwa_manifesto( $backoffice ) {
  * O form_factor sai do nome (telemovel-* / computador-*); outros nomes
  * ficam de fora. As dimensões vêm do próprio ficheiro.
  */
-function cp_pwa_calc_screenshots( array $ficheiros, $url_base ) {
+function cp_pwa_calc_screenshots( array $ficheiros, $url_base, $rotulo = '' ) {
 	sort( $ficheiros );
 	$saida = [];
 	foreach ( $ficheiros as $ficheiro ) {
@@ -651,7 +669,7 @@ function cp_pwa_calc_screenshots( array $ficheiros, $url_base ) {
 			'sizes'       => $dim[0] . 'x' . $dim[1],
 			'type'        => 'image/png',
 			'form_factor' => $formato,
-			'label'       => __( 'Área de Cliente Entre Números', 'contabilidade-pro' ),
+			'label'       => '' !== $rotulo ? $rotulo : __( 'Área de Cliente Entre Números', 'contabilidade-pro' ),
 		];
 	}
 	return $saida;

@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-21 — v2.8.2 · Teste do email de pagamentos
+
+- v2.8.2 · `PagamentosTest::test_email_so_com_guias_por_pagar_por_prazo` esperava os valores com espaço nos milhares (`1 208,50 €`), o formato de antes da v2.2.5 ("Ponto nos milhares, como na Work"). O código estava certo; o teste passa a esperar `1.208,50 €`. A suite volta a passar toda.
+
 ## 2026-12-21 — v2.8.1 · Blog no site público
 
 - v2.8.1 · Lista de artigos em `/blog` (`page-blog.php`, 12 por página, com paginação; precisa de uma página WordPress com slug `blog`, cujo título é o título da lista e o conteúdo, se houver, a introdução). "Blog" no menu principal (lista de reserva do tema, `cp_fallback_menu()`), marcado na lista e nos artigos.

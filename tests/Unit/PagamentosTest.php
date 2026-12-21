@@ -47,8 +47,8 @@ final class PagamentosTest extends TestCase {
 			$this->guia( 'a', 'DMR SS', '2026-11-25', 1208.5 ),
 		], 'https://exemplo/area-de-cliente/?vista=pagamentos' );
 		self::assertSame( 'Pagamentos ao Estado de novembro de 2026 — Troviscais', $t['assunto'] );
-		self::assertStringContainsString( "- DMR SS: 1 208,50 € até 25/11/2026\n\n- IMI: 123,45 € até 30/11/2026\n  Referência: 123 456 789", $t['corpo'] );
-		self::assertStringContainsString( 'Total: 1 331,95 €', $t['corpo'] );
+		self::assertStringContainsString( "- DMR SS: 1.208,50 € até 25/11/2026\n\n- IMI: 123,45 € até 30/11/2026\n  Referência: 123 456 789", $t['corpo'] );
+		self::assertStringContainsString( 'Total: 1.331,95 €', $t['corpo'] );
 		self::assertStringNotContainsString( 'IUC', $t['corpo'] );
 		self::assertStringContainsString( '?vista=pagamentos', $t['corpo'] );
 	}

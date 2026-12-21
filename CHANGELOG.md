@@ -3,6 +3,14 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-21 — v2.7.1 · SEO dos artigos do blog
+
+- v2.7.1 · Os artigos (`post`) passam a ter SEO completo com os campos que a Work (Redes) envia em cada rascunho: post meta `cp_seo_titulo`, `cp_seo_descricao` e `cp_seo_palavra_chave` registados com `register_post_meta()` (sem isso a REST API ignorava-os).
+- `<title>` = `cp_seo_titulo` com a marca, como nas outras páginas (sem a repetir se o título já a tiver); meta description = `cp_seo_descricao`, senão o excerto, senão o início do texto.
+- Open Graph de artigo (`og:type` `article`, imagem de destaque ou a og-image do tema, `article:published_time`/`modified_time`).
+- JSON-LD `Article` (autor e editor = a organização `#empresa`, `pt-PT`, `keywords`) e `FAQPage` quando o texto tem uma secção `<h2>Perguntas frequentes</h2>` com pelo menos 2 perguntas no formato `<p><strong>Pergunta?</strong><br>Resposta</p>` (`cp_seo_calc_faq()`, testada em `tests/Unit/SeoTest.php`).
+- Página inicial e páginas fixas sem alterações.
+
 ## 2026-12-17 — v2.6.1 · Backoffice com comportamento de app no telemóvel
 
 - v2.6.1 · Abaixo de 860px o Backoffice deixa o menu lateral: barra em baixo com Resumo, Recibos (por emitir), Contas, Mensagens (por responder) e Mais. No computador fica igual.

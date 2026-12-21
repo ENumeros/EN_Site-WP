@@ -56,6 +56,13 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   slug em `cp_seo_descricoes()`, Open Graph, canonical da página inicial,
   JSON-LD `AccountingService`, `noindex` + fora do sitemap para Área de
   Cliente/Backoffice). Página pública nova → acrescentar a descrição lá.
+  Artigos do blog (`post`, escritos na Work › Redes e enviados como
+  rascunho pela REST `wp/v2/posts`): post meta `cp_seo_titulo`,
+  `cp_seo_descricao`, `cp_seo_palavra_chave` (registados aqui, senão a
+  REST ignora-os) → `<title>`, description, OG `article`, JSON-LD
+  `Article` e `FAQPage` (secção `<h2>Perguntas frequentes</h2>` com
+  `<p><strong>P?</strong><br>R</p>`, mínimo 2; `cp_seo_calc_faq()`,
+  testada em `SeoTest`). Mudar o formato na Work obriga a mudar o parser.
   Se algum dia se instalar Yoast/Rank Math, deixar de carregar este
   ficheiro para não duplicar tags.
 - Tipos de letra (Fraunces, Public Sans) são alojados no tema

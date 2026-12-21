@@ -96,6 +96,7 @@ function cp_fallback_menu() {
     echo '<ul class="site-nav__list">';
     echo '<li><a href="' . esc_url( home_url( '/servicos' ) ) . '">Serviços</a></li>';
     echo '<li><a href="' . esc_url( home_url( '/#sobre' ) ) . '">Sobre</a></li>';
+    echo '<li><a href="' . esc_url( home_url( '/blog/' ) ) . '"' . ( is_page( 'blog' ) || is_singular( 'post' ) ? ' aria-current="page"' : '' ) . '>Blog</a></li>';
     echo '<li><a href="' . esc_url( home_url( '/#contacto' ) ) . '">Contactos</a></li>';
     echo '</ul>';
 }

@@ -3,6 +3,14 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-21 — v2.8.1 · Blog no site público
+
+- v2.8.1 · Lista de artigos em `/blog` (`page-blog.php`, 12 por página, com paginação; precisa de uma página WordPress com slug `blog`, cujo título é o título da lista e o conteúdo, se houver, a introdução). "Blog" no menu principal (lista de reserva do tema, `cp_fallback_menu()`), marcado na lista e nos artigos.
+- Cartão de artigo partilhado (`template-parts/blog-card.php`, também nos arquivos de categoria): imagem de destaque ou monograma "EN", categoria, título, a meta descrição do artigo, data e tempo de leitura. O cartão inteiro é clicável. Grelha `auto-fill` com no máximo 3 colunas.
+- Artigo (`single.php`): trilho Início › Blog › categoria, data (e "Atualizado a" quando muda de dia), tempo de leitura, tipografia de leitura (títulos, listas, ligações, tabelas), caixa "Falar com a Entre Números" (leva a `/#contacto`) e "Continue a ler" com 3 relacionados (mesma categoria, completados com os mais recentes).
+- SEO: descrição de `/blog`, JSON-LD `BreadcrumbList` nos artigos e `/blog/page/N/` canónica de si própria.
+- Funções em `inc/blog.php`; `cp_blog_calc_minutos_leitura()` e `cp_blog_calc_mostrar_atualizado()` testadas em `tests/Unit/BlogTest.php`.
+
 ## 2026-12-21 — v2.7.1 · SEO dos artigos do blog
 
 - v2.7.1 · Os artigos (`post`) passam a ter SEO completo com os campos que a Work (Redes) envia em cada rascunho: post meta `cp_seo_titulo`, `cp_seo_descricao` e `cp_seo_palavra_chave` registados com `register_post_meta()` (sem isso a REST API ignorava-os).

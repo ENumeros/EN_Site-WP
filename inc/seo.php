@@ -32,6 +32,7 @@ function cp_seo_descricoes() {
     return [
         '__inicio'                => 'Gabinete de contabilidade e consultoria em Coimbra: contabilidade, fiscalidade e recursos humanos para empresas de todo o país, de forma simples e digital.',
         'servicos'                => 'Serviços de contabilidade, fiscalidade, recursos humanos e consultoria da Entre Números em Coimbra: abrir empresa, mudar de contabilista e apoio administrativo.',
+        'blog'                    => 'Artigos da Entre Números sobre contabilidade, impostos, salários e gestão de empresas em Portugal, explicados de forma simples e com exemplos práticos.',
         'politica-de-privacidade' => 'Política de privacidade da Entre Números, contabilidade e consultoria em Coimbra: que dados recolhemos neste site, para que servem e quais são os seus direitos.',
     ];
 }
@@ -358,7 +359,7 @@ function cp_seo_calc_faq( $html ) {
     return $pares;
 }
 
-// JSON-LD "Article" e, com pelo menos 2 perguntas, "FAQPage".
+// JSON-LD "Article", "BreadcrumbList" (Início › Blog › artigo) e, com pelo menos 2 perguntas, "FAQPage".
 function cp_seo_json_ld_artigo() {
     if ( ! is_singular( 'post' ) ) return;
     $post_id = get_queried_object_id();
@@ -394,7 +395,18 @@ function cp_seo_json_ld_artigo() {
     $palavra = cp_seo_artigo_meta( $post_id, 'cp_seo_palavra_chave' );
     if ( '' !== $palavra ) $artigo['keywords'] = $palavra;
 
-    $blocos = [ $artigo ];
+    $trilho = [
+        [ 'nome' => cp_seo_marca(), 'url' => home_url( '/' ) ],
+        [ 'nome' => 'Blog', 'url' => home_url( '/blog/' ) ],
+        [ 'nome' => cp_seo_artigo_titulo( $post_id ), 'url' => $url ],
+    ];
+    $blocos = [ $artigo, [
+        '@context'        => 'https://schema.org',
+        '@type'           => 'BreadcrumbList',
+        'itemListElement' => array_map( function ( $item, $i ) {
+            return [ '@type' => 'ListItem', 'position' => $i + 1, 'name' => $item['nome'], 'item' => $item['url'] ];
+        }, $trilho, array_keys( $trilho ) ),
+    ] ];
 
     $faq = cp_seo_calc_faq( get_post_field( 'post_content', $post_id ) );
     if ( count( $faq ) >= 2 ) {

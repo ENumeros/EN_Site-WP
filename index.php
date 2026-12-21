@@ -19,27 +19,7 @@
         <div class="blog-grid">
             <?php if ( have_posts() ) : ?>
                 <?php while ( have_posts() ) : the_post(); ?>
-                <article id="post-<?php the_ID(); ?>" <?php post_class( 'post-card' ); ?>>
-                    <?php if ( has_post_thumbnail() ) : ?>
-                    <a class="post-card__thumb" href="<?php the_permalink(); ?>">
-                        <?php the_post_thumbnail( 'medium_large' ); ?>
-                    </a>
-                    <?php endif; ?>
-                    <div class="post-card__body">
-                        <div class="post-card__meta">
-                            <time datetime="<?php echo get_the_date( 'c' ); ?>">
-                                <?php echo get_the_date( 'd M Y' ); ?>
-                            </time>
-                        </div>
-                        <h2 class="post-card__title">
-                            <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
-                        </h2>
-                        <p class="post-card__excerpt"><?php the_excerpt(); ?></p>
-                        <a class="btn btn--outline btn--sm" href="<?php the_permalink(); ?>">
-                            <?php esc_html_e( 'Ler mais', 'contabilidade-pro' ); ?>
-                        </a>
-                    </div>
-                </article>
+                <?php get_template_part( 'template-parts/blog-card' ); ?>
                 <?php endwhile; ?>
             <?php else : ?>
                 <p class="no-posts"><?php esc_html_e( 'Ainda não há artigos publicados.', 'contabilidade-pro' ); ?></p>

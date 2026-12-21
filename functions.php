@@ -17,6 +17,7 @@ require_once get_template_directory() . '/inc/area-cliente-limpeza.php';
 require_once get_template_directory() . '/inc/area-cliente-mensagens.php';
 require_once get_template_directory() . '/inc/area-cliente-visao-financeira.php';
 require_once get_template_directory() . '/inc/seo.php';
+require_once get_template_directory() . '/inc/blog.php';
 require_once get_template_directory() . '/inc/area-cliente-pagamentos.php';
 require_once get_template_directory() . '/inc/area-cliente-calendario.php';
 require_once get_template_directory() . '/inc/area-cliente-faturas.php';

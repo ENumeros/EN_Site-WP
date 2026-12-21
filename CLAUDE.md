@@ -10,7 +10,7 @@ inconsistência:
 
 | | Site público | Área de Cliente | Backoffice |
 |---|---|---|---|
-| Ficheiros | `front-page.php`, `page.php`, `page-servicos.php`, `header.php`, `footer.php` | `page-area-de-cliente.php` + `inc/area-cliente.php` + `inc/area-cliente-vistas.php` | `page-backoffice.php` + `inc/area-cliente-backoffice.php` |
+| Ficheiros | `front-page.php`, `page.php`, `page-servicos.php`, `page-blog.php`, `single.php`, `header.php`, `footer.php` | `page-area-de-cliente.php` + `inc/area-cliente.php` + `inc/area-cliente-vistas.php` | `page-backoffice.php` + `inc/area-cliente-backoffice.php` |
 | Público | Visitantes anónimos | Clientes autenticados (`subscriber`) | Equipa (`administrator` ou papel `equipa_en`) |
 | Layout | Usa `header.php`/`footer.php`, `wp_head()`/`wp_footer()` normais | Documento HTML autónomo, sem `get_header()`/`get_footer()` | Igual à Área de Cliente |
 | CSS | `assets/css/main.css`, prefixo de classes `c-` / sem prefixo | `assets/css/area-cliente.css`, prefixo `ac-` | **Partilha** `area-cliente.css` com a Área de Cliente (mesma família "app autenticada") |
@@ -65,6 +65,14 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   testada em `SeoTest`). Mudar o formato na Work obriga a mudar o parser.
   Se algum dia se instalar Yoast/Rank Math, deixar de carregar este
   ficheiro para não duplicar tags.
+- **Blog** (`inc/blog.php`, v2.8.1): lista em `/blog` = página com slug
+  `blog` + `page-blog.php` (a página inicial não é estática, por isso não
+  se usa "Página de artigos" em Definições › Leitura); artigo em
+  `single.php` (trilho, tempo de leitura, caixa de contacto, 3
+  relacionados). O cartão é um só, `template-parts/blog-card.php`, usado na
+  lista, nos arquivos (`index.php`) e nos relacionados — não duplicar.
+  "Blog" está no menu de reserva (`cp_fallback_menu()` em `header.php`); se
+  um dia se criar um menu no wp-admin, acrescentá-lo lá.
 - Tipos de letra (Fraunces, Public Sans) são alojados no tema
   (`assets/fonts/` + `assets/css/fonts.css`, handle `cp-fonts`), nunca via
   `fonts.googleapis.com` — evita pedidos ao Google antes do consentimento

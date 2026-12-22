@@ -435,13 +435,14 @@ function cp_bo_render_vista_cliente() {
 
 function cp_bo_render_vista_mensagens( $r ) {
 	$empresas = cp_ac_ordenar_empresas( get_posts( [ 'post_type' => 'cp_empresa', 'posts_per_page' => -1, 'post_status' => 'publish' ] ) );
+	cp_ac_movel_bo_mensagens( $r, $empresas );
 	?>
-	<div>
+	<div class="acm-nao-movel">
 		<h1 style="font-size:23px"><?php esc_html_e( 'Mensagens', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Conversas à espera de resposta, de todas as empresas.', 'contabilidade-pro' ); ?></div>
 	</div>
 
-	<section class="ac-card" style="padding:22px">
+	<section class="ac-card acm-nao-movel" style="padding:22px">
 		<?php if ( empty( $r['conversas'] ) ) : ?>
 			<div class="ac-sec-sub" style="padding:4px 0"><?php esc_html_e( 'Nenhum cliente à espera de resposta.', 'contabilidade-pro' ); ?></div>
 		<?php endif; ?>
@@ -456,7 +457,7 @@ function cp_bo_render_vista_mensagens( $r ) {
 		<?php endforeach; ?>
 	</section>
 
-	<section class="ac-card" style="padding:22px">
+	<section class="ac-card acm-nao-movel" style="padding:22px">
 		<label for="cp-bo-msg-empresa" style="display:block;font-size:13px;font-weight:600;margin-bottom:8px"><?php esc_html_e( 'Mensagens e lembretes de uma empresa', 'contabilidade-pro' ); ?></label>
 		<select id="cp-bo-msg-empresa" onchange="if(this.value){window.location=this.value;}" style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--ac-line);background:var(--ac-bg);color:var(--ac-text);font-size:16px">
 			<option value=""><?php esc_html_e( 'Escolha uma empresa…', 'contabilidade-pro' ); ?></option>

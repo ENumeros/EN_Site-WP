@@ -182,15 +182,26 @@ else :
 					<?php cp_bo_render_vista_mensagens( $bo_resumo ); ?>
 				<?php elseif ( 'mais' === $bo_vista ) : ?>
 					<?php cp_bo_render_vista_mais( $bo_resumo, $bo_url_gerir ); ?>
-				<?php else : ?>
+				<?php else :
+					// Telemóvel (area-cliente-movel-conversas.php): sem empresa, os
+					// lembretes de todas; com empresa, um separador de cada vez; com
+					// uma conversa aberta, só ela, em ecrã inteiro.
+					$bo_empresa_ok = $bo_empresa_id && 'cp_empresa' === get_post_type( $bo_empresa_id );
+					$bo_conversa   = cp_ac_movel_bo_conversa_aberta( $bo_empresa_id, $bo_conversa_id );
+					$bo_aba        = cp_ac_calc_aba_empresa( $bo_conversa ? [ 'conversa_id' => 1 ] : array_diff_key( $_GET, [ 'conversa_id' => 1 ] ) );
+					$bo_abas       = $bo_empresa_ok && ! $bo_conversa;
+					if ( ! $bo_empresa_ok ) cp_ac_movel_bo_lembretes();
+					elseif ( $bo_abas ) cp_ac_movel_bo_empresa_topo( $bo_empresa_id, $bo_aba );
+					?>
 
-				<div id="cp-backoffice-tarefas">
-					<div>
+				<div id="cp-backoffice-tarefas" class="<?php echo $bo_abas ? 'acm-aba' . ( 'lembretes' === $bo_aba ? ' is-aba' : '' ) : 'acm-nao-movel'; ?>">
+					<?php if ( $bo_abas ) cp_ac_movel_bo_lembretes_empresa( $bo_empresa_id ); ?>
+					<div class="acm-nao-movel">
 						<h1 style="font-size:23px"><?php esc_html_e( 'Lembretes', 'contabilidade-pro' ); ?></h1>
 						<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Deixe uma nota rápida para um cliente, ou conclua um lembrete dele.', 'contabilidade-pro' ); ?></div>
 					</div>
 
-					<div class="ac-card" style="padding:22px;margin-top:18px">
+					<div class="ac-card acm-nao-movel" style="padding:22px;margin-top:18px">
 						<form method="get" action="<?php echo esc_url( get_permalink() ); ?>" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
 							<label for="cp-bo-empresa" style="font-size:12.5px;font-weight:600"><?php esc_html_e( 'Empresa', 'contabilidade-pro' ); ?></label>
 							<select name="empresa_id" id="cp-bo-empresa" onchange="this.form.submit()" style="max-width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--ac-line);background:var(--ac-bg);color:var(--ac-text);font-size:13.5px">
@@ -203,12 +214,12 @@ else :
 					</div>
 
 					<?php if ( $bo_empresa_id && get_post_type( $bo_empresa_id ) === 'cp_empresa' ) : ?>
-						<?php cp_ac_render_tarefas( $bo_empresa_id, true ); ?>
+						<div class="acm-nao-movel"><?php cp_ac_render_tarefas( $bo_empresa_id, true ); ?></div>
 					<?php endif; ?>
 				</div>
 
-				<div id="cp-backoffice-mensagens" style="margin-top:36px">
-					<div>
+				<div id="cp-backoffice-mensagens" class="<?php echo ! $bo_empresa_ok ? 'acm-nao-movel' : 'acm-aba' . ( 'mensagens' === $bo_aba ? ' is-aba' : '' ); ?>" style="margin-top:36px">
+					<div class="acm-nao-movel">
 						<h1 style="font-size:23px"><?php esc_html_e( 'Mensagens', 'contabilidade-pro' ); ?></h1>
 						<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Converse com um cliente — escolha a empresa acima, em Lembretes.', 'contabilidade-pro' ); ?></div>
 					</div>
@@ -221,9 +232,11 @@ else :
 			</div>
 		</main>
 		<?php
-		// Telemóvel: barra em baixo (cp_ac_render_tabbar_itens). Lembretes de
-		// uma empresa e a conversa aberta contam como "Mensagens".
-		$bo_tab = [ 'resumo' => 'resumo', 'recebimentos' => 'recebimentos', 'contas' => 'contas', 'mensagens' => 'mensagens', 'empresa' => 'mensagens' ];
+		// Telemóvel: barra em baixo (cp_ac_render_tabbar_itens). A página de uma
+		// empresa conta como "Mensagens"; os Lembretes (e a empresa aberta a
+		// partir deles, ?de=lembretes) contam como "Mais".
+		$bo_tab = [ 'resumo' => 'resumo', 'recebimentos' => 'recebimentos', 'contas' => 'contas', 'mensagens' => 'mensagens' ];
+		if ( 'cp_empresa' === get_post_type( $bo_empresa_id ?: -1 ) && ! ( isset( $_GET['de'] ) && 'lembretes' === $_GET['de'] ) ) $bo_tab['empresa'] = 'mensagens';
 		cp_ac_render_tabbar_itens(
 			[
 				[ 'resumo', __( 'Resumo', 'contabilidade-pro' ), cp_ac_icone( 'casa' ), $bo_url_base ],

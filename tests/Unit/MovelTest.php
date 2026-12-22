@@ -30,6 +30,7 @@ namespace ContabilidadePro\Tests\Unit;
  * @covers cp_ac_calc_equipa_frase
  * @covers cp_ac_calc_equipa_lista_meses
  * @covers cp_ac_calc_equipa_em_falta
+ * @covers cp_ac_calc_equipa_etiqueta
  * @covers cp_ac_calc_equipa_rever
  * @covers cp_ac_calc_equipa_por_mes
  */
@@ -303,6 +304,15 @@ final class MovelTest extends TestCase {
 		self::assertSame( '2 pedidos sem mês por responder', cp_ac_calc_equipa_em_falta( [ 1 => $m( 1, 1 ) ], [ 3, 1 ] ) );
 		self::assertSame( '', cp_ac_calc_equipa_em_falta( [ 1 => $m( 1, 1 ), 2 => $m( 0, 0 ) ], [ 1, 1 ] ) );
 		self::assertSame( '', cp_ac_calc_equipa_em_falta( [] ) );
+	}
+
+	public function test_equipa_etiqueta_do_cliente(): void {
+		$e = function ( $meses, $sem_mes = [ 0, 0 ] ) { return cp_ac_calc_equipa_etiqueta( $meses, $sem_mes )[0]; };
+		self::assertSame( 'Sem resposta', $e( [ 10 => [ 'doc' => [ 4, 2 ] ], 11 => [ 'doc' => [ 2, 2 ], 'banco' => [ 1, 0 ] ] ] ) );
+		self::assertSame( 'Incompleto', $e( [ 10 => [ 'doc' => [ 4, 2 ], 'banco' => [ 1, 1 ] ] ], [ 1, 0 ] ), 'os sem mês não mudam a etiqueta quando há meses em falta' );
+		self::assertSame( 'Completo', $e( [ 10 => [ 'doc' => [ 4, 4 ], 'banco' => [ 0, 0 ] ] ], [ 1, 1 ] ) );
+		self::assertSame( 'Sem resposta', $e( [ 10 => [ 'doc' => [ 4, 4 ] ] ], [ 2, 0 ] ) );
+		self::assertSame( 'Incompleto', $e( [], [ 3, 1 ] ) );
 	}
 
 	public function test_equipa_recebimento_para_rever(): void {

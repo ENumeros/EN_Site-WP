@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.12.1 · Resumo da equipa no telemóvel: uma só lista de clientes
+
+- v2.12.1 · "Documentos e extratos pedidos" junta todos os clientes, por ordem do código, em vez de os separar por estado. Mantém a frase com o que falta e ganha uma etiqueta: Sem resposta, Incompleto ou Completo. O computador não muda.
+
 ## 2026-12-22 — v2.12.0 · Telemóvel: todos os ecrãs redesenhados, cliente e equipa
 
 - v2.12.0 · Todos os ecrãs do cliente e da equipa até 860px com o mesmo desenho: valor principal em destaque, listas em vez de tabelas, datas curtas, estados em pastilha. O computador não muda.

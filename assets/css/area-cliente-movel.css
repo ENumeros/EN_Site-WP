@@ -70,6 +70,7 @@
 	.acm-linha+.acm-linha{border-top:1px solid var(--ac-hairline)}
 	.acm-icone{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ac-badge-blue-bg);color:var(--ac-badge-blue-fg)}
 	.acm-icone.is-ambar{background:var(--ac-badge-amber-bg);color:var(--ac-badge-amber-fg)}
+	.acm-icone.is-vermelho{background:var(--ac-badge-red-bg);color:var(--ac-badge-red-fg)}
 	.acm-icone.is-verde{background:var(--ac-badge-green-bg);color:var(--ac-badge-green-fg)}
 	.acm-texto{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 	.acm-texto b{font-size:15px;font-weight:600;line-height:1.3}
@@ -545,6 +546,9 @@
 	.acm-erro,.acm-destaque p.acm-erro{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--ac-badge-red-fg)}
 	.acm-rodape{margin:10px 2px 0;font-size:14px;color:var(--ac-muted)}
 	.acm-rodape[hidden]{display:none}
+	.acm-texto>.acm-nome-etiqueta{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:2px;color:var(--ac-text)}
+	.acm-nome-etiqueta b{min-width:0;overflow-wrap:anywhere}
+	.acm-nome-etiqueta .ac-badge{flex:none;font-style:normal}
 	.acm-resto{border-top:1px solid var(--ac-hairline)}
 	.acm-abre[hidden],.acm-cliente[hidden],section[data-acm-grupo][hidden]{display:none}
 
@@ -571,6 +575,7 @@
 	.ac-movel-novo.ac-equipa .acm-quadro .ac-pm-q,.ac-movel-novo.ac-equipa .acm-legenda .ac-pm-q{flex:none;width:18px;height:18px;margin:0;box-sizing:border-box;font-size:12px}
 	:root[data-theme=dark] .acm-inicio .ac-pm-vermelho{color:#101A27}
 	.acm-quadro-nota{margin:0;font-size:14px;color:var(--ac-muted)}
+	@media (max-width:389px){.acm-quadro{gap:6px}.acm-quadro>div{padding-left:5px;padding-right:3px}.acm-quadro>div>span{gap:3px;letter-spacing:-.03em}}
 
 	/* Detalhe em ecrã inteiro (Recebimentos e Contas correntes). */
 	.ac-movel-novo.ac-equipa .is-ecra .ac-detalhe-cab{background:var(--ac-sidebar-bg);border-bottom:none}

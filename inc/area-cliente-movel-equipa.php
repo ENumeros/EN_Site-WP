@@ -65,6 +65,23 @@ function cp_ac_calc_equipa_em_falta( array $meses, array $sem_mes = [ 0, 0 ] ) {
 }
 
 /**
+ * Etiqueta de um cliente em "Documentos e extratos pedidos": [ texto, cor da
+ * pastilha, cor do ícone ]. Segue a frase de cp_ac_calc_equipa_em_falta(): os
+ * pedidos sem mês só contam quando os meses estão completos.
+ */
+function cp_ac_calc_equipa_etiqueta( array $meses, array $sem_mes = [ 0, 0 ] ) {
+	$estados = [];
+	foreach ( $meses as $cel ) {
+		$estados[] = cp_bo_calc_estado_pendente( $cel['doc'][0] ?? 0, $cel['doc'][1] ?? 0 );
+		$estados[] = cp_bo_calc_estado_pendente( $cel['banco'][0] ?? 0, $cel['banco'][1] ?? 0 );
+	}
+	if ( ! array_intersect( [ 'vermelho', 'amarelo' ], $estados ) ) $estados[] = cp_bo_calc_estado_pendente( $sem_mes[0] ?? 0, $sem_mes[1] ?? 0 );
+	if ( in_array( 'vermelho', $estados, true ) ) return [ __( 'Sem resposta', 'contabilidade-pro' ), 'red', 'is-vermelho' ];
+	if ( in_array( 'amarelo', $estados, true ) ) return [ __( 'Incompleto', 'contabilidade-pro' ), 'amber', 'is-ambar' ];
+	return [ __( 'Completo', 'contabilidade-pro' ), 'green', 'is-verde' ];
+}
+
+/**
  * Porque é que um recebimento precisa de ser revisto antes de emitir; '' =
  * pronto. $abertas: as faturas que se podem escolher (cp_rec_calc_abertas()).
  * Só serve para arrumar a lista: quem valida o pedido é cp_rec_handle_acao().
@@ -138,12 +155,8 @@ function cp_bo_movel_resumo( array $r ) {
 	$rec     = $r['recibos'];
 	$tratar  = array_values( array_filter( $r['matriz'], function ( $l ) { return $l['n']; } ) );
 	$pedidos = array_values( array_filter( $r['matriz'], function ( $l ) { return $l['tem_pedidos']; } ) );
-	foreach ( $pedidos as &$p ) $p['falta'] = cp_ac_calc_equipa_em_falta( $p['meses'], $p['sem_mes'] );
-	unset( $p );
-	$em_falta = array_filter( $pedidos, function ( $l ) { return '' !== $l['falta']; } );
-	$completos = array_filter( $pedidos, function ( $l ) { return '' === $l['falta']; } );
-	$ano      = $r['matriz_ano'] ?: (int) current_time( 'Y' );
-	$quadro   = function ( $l ) use ( $ano ) { cp_bo_movel_quadro( $l, $ano ); };
+	usort( $pedidos, function ( $a, $b ) { return strnatcasecmp( $a['nome'], $b['nome'] ); } ); // pelo código, como na Work
+	$ano     = $r['matriz_ano'] ?: (int) current_time( 'Y' );
 	?>
 	<div class="acm-inicio acm-so-movel">
 		<div class="acm-topo-inicio<?php echo $rec['total'] ? '' : ' is-curto'; ?>">
@@ -174,14 +187,8 @@ function cp_bo_movel_resumo( array $r ) {
 			<section data-acm-grupo>
 				<h2 class="acm-titulo"><?php esc_html_e( 'Documentos e extratos pedidos', 'contabilidade-pro' ); ?></h2>
 				<div class="ac-card acm-cartao">
-					<?php if ( ! $em_falta ) cp_ac_movel_linha( '', '<path d="m5 13 4 4L19 7"></path>', $completos ? __( 'Está tudo recebido', 'contabilidade-pro' ) : sprintf( /* translators: %d: ano */ __( 'Sem pedidos em %d', 'contabilidade-pro' ), $ano ), '', 'is-verde' ); ?>
-					<?php cp_bo_movel_lista( $em_falta, CP_BO_MOVEL_MUITOS, $quadro, __( 'Mais %d cliente com pedidos em falta', 'contabilidade-pro' ), __( 'Mais %d clientes com pedidos em falta', 'contabilidade-pro' ) ); ?>
-					<?php if ( $completos ) : ?>
-						<details class="acm-abre" data-acm-grupo>
-							<summary class="acm-linha"><span class="acm-texto"><b><?php echo esc_html( cp_bo_plural( count( $completos ), __( '%d cliente com tudo recebido', 'contabilidade-pro' ), __( '%d clientes com tudo recebido', 'contabilidade-pro' ) ) ); ?></b></span><?php cp_ac_movel_chevron(); ?></summary>
-							<div class="acm-resto"><?php foreach ( $completos as $l ) $quadro( $l ); ?></div>
-						</details>
-					<?php endif; ?>
+					<?php if ( ! $pedidos ) cp_ac_movel_linha( '', '<path d="m5 13 4 4L19 7"></path>', sprintf( /* translators: %d: ano */ __( 'Sem pedidos em %d', 'contabilidade-pro' ), $ano ), '', 'is-verde' ); ?>
+					<?php foreach ( $pedidos as $l ) cp_bo_movel_quadro( $l, $ano ); ?>
 				</div>
 				<?php if ( $r['matriz_em'] ) : ?><p class="acm-rodape"><?php echo esc_html( sprintf( /* translators: %s: "há 6 horas" */ __( 'Atualizado pela Work %s', 'contabilidade-pro' ), cp_bo_ha( $r['matriz_em'] ) ) ); ?></p><?php endif; ?>
 			</section>
@@ -242,6 +249,8 @@ function cp_bo_movel_por_tratar( array $l ) {
 function cp_bo_movel_quadro( array $l, $ano ) {
 	$id = $l['empresa_id'];
 	list( $nome, $codigo ) = cp_bo_movel_empresa( $id );
+	$falta    = cp_ac_calc_equipa_em_falta( $l['meses'], $l['sem_mes'] );
+	$etiqueta = cp_ac_calc_equipa_etiqueta( $l['meses'], $l['sem_mes'] );
 	$sinais  = [ 'vermelho' => '!', 'amarelo' => '½', 'verde' => '✓', 'cinzento' => '–' ];
 	$celula  = function ( $curto, $longo, $cel ) use ( $sinais ) {
 		$t = (int) ( $cel[0] ?? 0 );
@@ -252,7 +261,14 @@ function cp_bo_movel_quadro( array $l, $ano ) {
 	};
 	?>
 	<details class="acm-abre" data-procura="<?php echo esc_attr( $codigo . ' ' . $nome ); ?>">
-		<summary class="acm-linha"><?php echo cp_bo_movel_miolo( cp_ac_ferramenta_icone( 'documentos_em_falta' ), '' === $l['falta'] ? 'is-verde' : 'is-ambar', $nome, '' === $l['falta'] ? __( 'Tudo recebido', 'contabilidade-pro' ) : $l['falta'], '', [], 'chevron' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></summary>
+		<summary class="acm-linha">
+			<span class="acm-icone <?php echo esc_attr( $etiqueta[2] ); ?>"><?php echo cp_ac_svg( cp_ac_ferramenta_icone( 'documentos_em_falta' ), 21 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+			<span class="acm-texto">
+				<span class="acm-nome-etiqueta"><b><?php echo esc_html( $nome ); ?></b><i class="ac-badge ac-badge-<?php echo esc_attr( $etiqueta[1] ); ?>"><?php echo esc_html( $etiqueta[0] ); ?></i></span>
+				<span><?php echo esc_html( '' === $falta ? __( 'Tudo recebido', 'contabilidade-pro' ) : $falta ); ?></span>
+			</span>
+			<?php cp_ac_movel_chevron(); ?>
+		</summary>
 		<div class="acm-abre-corpo">
 			<div class="acm-quadro">
 				<?php for ( $m = 1; $m <= 12; $m++ ) : $cel = $l['meses'][ $m ] ?? []; ?>

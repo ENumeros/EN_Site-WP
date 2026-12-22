@@ -460,6 +460,86 @@
 	.ac-movel-novo .acm-vf-valores small{display:block;font-size:12px;font-weight:400;color:var(--ac-muted)}
 }
 
+/* ─── Pacote D: mensagens, conversa aberta e página da empresa (equipa) ─── */
+@media (max-width:860px){
+	/* Lista de conversas. */
+	.ac-movel-novo .acm-linha.ac-conversa-row-click{flex:none;flex-direction:row;gap:12px;padding:12px 14px;border-radius:0}
+	.acm-linha.ac-conversa-row-click:active{background:var(--ac-row-hover)}
+	.acm-conversa-texto b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+	.ac-conversa-row-click .acm-conversa-texto span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+	.ac-movel-novo #cp-backoffice-mensagens .acm-cartao,.ac-movel-novo #cp-backoffice-tarefas .acm-cartao{padding:0!important}
+	.acm-quando{align-self:stretch;padding-top:2px;font-size:12px;color:var(--ac-muted)}
+	.ac-movel-novo .acm-quando .ac-conversa-badge{min-width:20px;height:20px}
+	.ac-movel-novo button.ac-bo-chip{font-family:inherit;cursor:pointer}
+	.acm-grupos{display:flex;flex-direction:column;gap:20px}
+	.acm-ecra .acm-titulo-linha a{padding:13px 8px;margin:-13px -8px}
+	.ac-movel-novo #cp-nova-conversa-modal .ac-modal-close{padding:13px;margin:-13px}
+	.acm-nota-lista{margin:0 2px;font-size:14px;color:var(--ac-muted)}
+	.ac-movel-novo .ac-content .acm-ligacao{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 2px;font-size:14px;font-weight:600;color:var(--ac-badge-amber-fg)}
+
+	/* Conversa aberta: topo azul-marinho, como o resto da app. */
+	.ac-movel-novo.ac-conversa-aberta #cp-conversa-painel-titulo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;padding:calc(18px + env(safe-area-inset-top,0px)) 60px 0 56px;border:solid transparent;border-width:0 0 18px;background:var(--ac-sidebar-bg);color:#fff;font-size:18px!important;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+	.ac-movel-novo.ac-conversa-aberta .ac-conversa-voltar{color:#fff}
+	#cp-conversa-painel-conteudo .acm-menu{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:6px;z-index:4}
+	.acm-conversa-cab.acm-so-movel{display:flex!important;align-items:flex-start;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 6px 10px;background:var(--ac-sidebar-bg);color:#fff}
+	.acm-conversa-cab>a{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+	.ac-movel-novo .acm-conversa-cab>a{color:#fff}
+	.acm-conversa-cab>div{flex:1;min-width:0;align-self:center}
+	.ac-movel-novo .ac-content .acm-conversa-cab h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:18px!important;line-height:1.3;color:#fff;overflow-wrap:anywhere}
+	.acm-conversa-cab p{margin:1px 0 0;font-size:14px;color:#D5DEEA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+	.acm-menu{position:relative;flex:none}
+	.acm-menu summary{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff;list-style:none;cursor:pointer}
+	.acm-menu summary::-webkit-details-marker{display:none}
+	.acm-menu[open] summary{background:rgba(255,255,255,.14)}
+	.acm-menu-lista{position:absolute;top:48px;right:2px;z-index:5;min-width:210px;padding:6px;border-radius:20px;border:1px solid var(--ac-line);background:var(--ac-surface);box-shadow:0 12px 32px rgba(0,0,0,.24)}
+	.ac-movel-novo .acm-menu-lista>:is(a,button){display:flex;align-items:center;width:100%;min-height:46px;padding:0 14px;border:none;border-radius:12px;background:none;color:var(--ac-text);font:600 15px 'Public Sans',system-ui,sans-serif;text-align:left;cursor:pointer}
+	.ac-movel-novo .acm-menu-lista>[hidden]{display:none}
+	.ac-movel-novo .acm-menu-lista>:active{background:var(--ac-row-hover)}
+	.ac-movel-novo .acm-menu-lista>.is-perigo{color:var(--ac-badge-red-fg)}
+
+	/* Mensagens: dia ao centro, nome quando muda, hora em cada bolha. */
+	.ac-movel-novo.ac-conversa-aberta .ac-mensagens-lista{gap:6px;overscroll-behavior:contain}
+	.ac-movel-novo .ac-mensagem[data-em]>.ac-mensagem-meta{display:none}
+	.ac-movel-novo .ac-mensagem{padding:9px 13px 7px}
+	.ac-movel-novo .ac-mensagem .ac-mensagem-texto{font-size:15px}
+	.ac-movel-novo:not(.ac-equipa) .ac-mensagem-equipa,.ac-movel-novo.ac-equipa .ac-mensagem-cliente{background:var(--ac-surface);border:1px solid var(--ac-line);box-shadow:none}
+	.ac-movel-novo .acm-dia{align-self:center;margin:8px 0 4px;font-size:12px;font-weight:600;color:var(--ac-muted)}
+	.acm-dia:first-child{margin-top:0}
+	.acm-autor{margin-bottom:2px;font-size:12px;font-weight:600}
+	.acm-hora{margin-top:2px;font-size:12px;text-align:right;opacity:.8}
+	.ac-movel-novo .ac-mensagem:has(>.acm-autor):not(.acm-dia+*){margin-top:8px}
+
+	/* Conversa da equipa em ecrã inteiro. */
+	.ac-movel-novo #cp-backoffice-mensagens .acm-conversa-bo{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;padding:0!important;border:none;border-radius:0;box-shadow:none;transform:none;background:var(--ac-bg)}
+	.ac-movel-novo #cp-backoffice-mensagens .acm-conversa-bo .ac-mensagens-lista{max-height:none;min-height:0;padding:16px}
+	.ac-movel-novo #cp-backoffice-mensagens .ac-mensagem{max-width:82%}
+	.acm-conversa-bo>div:last-child{margin:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ac-surface);border-top:1px solid var(--ac-line)}
+	.ac-movel-novo.ac-equipa .acm-conversa-bo .ac-mensagem-form{position:static;padding:0}
+
+	/* Formulários atrás de um botão. */
+	.acm-novo-abre summary{list-style:none}
+	.acm-novo-abre summary::-webkit-details-marker{display:none}
+	.ac-movel-novo .acm-novo-abre summary.acm-botao{margin-top:0}
+	.acm-novo-abre:not([open]) summary span:last-child,.acm-novo-abre[open] summary span:first-child{display:none}
+	.ac-movel-novo .acm-novo-abre[open] summary.acm-botao{background:none;border-color:var(--ac-line);color:var(--ac-text)}
+	.ac-movel-novo .ac-content .acm-novo-corpo{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:16px!important}
+	.acm-novo-corpo label{font-size:14px;font-weight:600}
+	.acm-novo-corpo .ac-btn-primary{width:100%;min-height:46px;margin-top:6px;font-size:15px}
+	.acm-campo{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--ac-line);border-radius:12px;background:var(--ac-surface);color:var(--ac-text);font:400 16px 'Public Sans',system-ui,sans-serif}
+
+	/* Página da empresa: um separador de cada vez (âncora ou .is-aba). */
+	.acm-topo-empresa{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-8px 0 -10px}
+	.acm-topo-empresa a.acm-voltar.acm-so-movel{margin:0 0 0 -4px;align-self:center}
+	.ac-movel-novo .ac-content .acm-topo-empresa select{flex:0 1 auto;width:168px;min-height:44px;padding:0;border:none;background:none;color:var(--ac-badge-amber-fg);font:600 14px 'Public Sans',system-ui,sans-serif;text-align-last:right}
+	.ac-movel-novo .ac-content>.acm-aba{margin-top:0!important;scroll-margin-top:100vh}
+	.acm-aba:not(.is-aba),.ac-content:has(>.acm-aba:target)>.acm-aba:not(:target){display:none}
+	.ac-content>.acm-aba:target{display:block}
+	.acm-apagar{display:grid;place-items:center;width:44px;height:44px;margin:-2px -6px -2px 0;border:none;border-radius:12px;background:none;color:var(--ac-muted);cursor:pointer}
+	.acm-apagar:active{color:var(--ac-badge-red-fg)}
+	.acm-lembrete.is-feito b{font-weight:500;color:var(--ac-muted);text-decoration:line-through}
+	.ac-movel-novo :is(.acm-apagar,.acm-menu summary,.acm-conversa-cab>a):focus-visible{outline:2px solid var(--ac-gold);outline-offset:-2px}
+}
+
 /* Ecrãs de 360px: "Documentos" tem de caber inteiro na barra. */
 @media (max-width:380px){
 	.ac-movel-novo .ac-tabbar{padding-left:0;padding-right:0}

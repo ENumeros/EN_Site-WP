@@ -510,7 +510,7 @@ function cp_ac_render_mensagens_lista( $mensagens ) {
 			<div class="ac-mensagens-vazio"><?php esc_html_e( 'Ainda sem mensagens nesta conversa.', 'contabilidade-pro' ); ?></div>
 		<?php else : ?>
 			<?php foreach ( $mensagens as $mensagem ) : ?>
-				<div class="ac-mensagem ac-mensagem-<?php echo esc_attr( $mensagem['autor_tipo'] ); ?>" data-id="<?php echo esc_attr( $mensagem['id'] ); ?>">
+				<div class="ac-mensagem ac-mensagem-<?php echo esc_attr( $mensagem['autor_tipo'] ); ?>" data-id="<?php echo esc_attr( $mensagem['id'] ); ?>" data-em="<?php echo esc_attr( $mensagem['enviado_em'] ); ?>" data-autor="<?php echo esc_attr( $mensagem['autor_user_id'] ); ?>" data-nome="<?php echo esc_attr( $mensagem['autor_nome'] ); ?>">
 					<div class="ac-mensagem-meta">
 						<?php
 						printf(
@@ -535,7 +535,7 @@ function cp_ac_render_mensagens( $empresa_id, $conversa_id = '' ) {
 	$mostrar_arquivadas = ! empty( $_GET['cp_mostrar_arquivadas'] );
 	$conversas = cp_ac_conversas( $empresa_id, null, $mostrar_arquivadas ? 'todas' : 'ativas' );
 	?>
-	<div class="ac-card" style="padding:22px;margin-bottom:18px">
+	<div class="ac-card acm-nao-movel" style="padding:22px;margin-bottom:18px">
 		<form method="get" action="<?php echo esc_url( get_permalink() ); ?>" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
 			<input type="hidden" name="empresa_id" value="<?php echo esc_attr( $empresa_id ); ?>">
 			<?php if ( $mostrar_arquivadas ) : ?><input type="hidden" name="cp_mostrar_arquivadas" value="1"><?php endif; ?>
@@ -559,8 +559,9 @@ function cp_ac_render_mensagens( $empresa_id, $conversa_id = '' ) {
 		}
 		$pode_apagar = cp_ac_conversa_pode_apagar( $empresa_id, $conversa_id );
 		?>
-		<div class="ac-card" style="padding:22px">
-			<div class="ac-sec-head">
+		<div class="ac-card acm-conversa-bo" style="padding:22px">
+			<?php if ( $conversa_atual ) cp_ac_movel_bo_conversa_cab( $empresa_id, $conversa_atual, $pode_apagar ); ?>
+			<div class="ac-sec-head acm-nao-movel">
 				<h3 style="font-size:16px"><?php echo esc_html( $conversa_atual ? $conversa_atual['assunto'] : '' ); ?></h3>
 				<div style="display:flex;gap:8px">
 					<button type="button" class="ac-btn ac-btn-ghost" style="padding:7px 14px;font-size:12.5px" data-cp-conversa-arquivar data-conversa-id="<?php echo esc_attr( $conversa_id ); ?>" data-arquivar="<?php echo ( $conversa_atual && $conversa_atual['arquivada'] ) ? '0' : '1'; ?>">
@@ -579,7 +580,8 @@ function cp_ac_render_mensagens( $empresa_id, $conversa_id = '' ) {
 			</div>
 		</div>
 	<?php else : ?>
-		<div class="ac-card" style="padding:22px">
+		<?php cp_ac_movel_bo_conversas_empresa( $empresa_id, $conversas, $mostrar_arquivadas ); ?>
+		<div class="ac-card acm-nao-movel" style="padding:22px">
 			<div class="ac-sec-head">
 				<h3 style="font-size:16px"><?php esc_html_e( 'Nova conversa', 'contabilidade-pro' ); ?></h3>
 			</div>
@@ -614,6 +616,7 @@ function cp_ac_render_mensagens_pagina( $empresa_id ) {
 	$conversas = cp_ac_conversas( $empresa_id );
 	?>
 	<button type="button" class="ac-btn acm-botao acm-novo acm-so-movel" data-cp-fab-target="cp-nova-conversa-modal"><?php esc_html_e( 'Nova conversa', 'contabilidade-pro' ); ?></button>
+	<?php cp_ac_movel_conversas( $conversas ); ?>
 	<div class="ac-mensagens-colunas">
 		<div class="ac-mensagens-col-lista">
 			<div class="ac-card" style="padding:22px">
@@ -623,7 +626,7 @@ function cp_ac_render_mensagens_pagina( $empresa_id ) {
 				<?php cp_ac_render_conversa_form( $empresa_id, 'cp-conversa-form-pagina' ); ?>
 			</div>
 
-			<div class="ac-card" style="padding:22px">
+			<div class="ac-card acm-nao-movel" style="padding:22px">
 				<div class="ac-sec-head">
 					<h3 style="font-size:16px"><?php esc_html_e( 'Conversas', 'contabilidade-pro' ); ?></h3>
 					<div style="display:flex;gap:6px">
@@ -666,6 +669,7 @@ function cp_ac_render_mensagens_pagina( $empresa_id ) {
 				<div id="cp-conversa-painel-vazio" class="ac-mensagens-vazio"><?php esc_html_e( 'Escolha uma conversa à esquerda.', 'contabilidade-pro' ); ?></div>
 				<div id="cp-conversa-painel-conteudo" hidden>
 					<h3 id="cp-conversa-painel-titulo" style="font-size:16px;margin-bottom:16px"></h3>
+					<?php cp_ac_movel_conversa_menu(); ?>
 					<div id="cp-conversa-painel-corpo"></div>
 				</div>
 			</div>

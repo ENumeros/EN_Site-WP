@@ -1179,7 +1179,7 @@ function cp_ac_vista_mensagens() {
 	?>
 	<div>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Mensagens', 'contabilidade-pro' ); ?></h1>
-		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Converse com a Entre Números — uma conversa por assunto.', 'contabilidade-pro' ); ?></div>
+		<div class="acm-nao-movel" style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Converse com a Entre Números — uma conversa por assunto.', 'contabilidade-pro' ); ?></div>
 	</div>
 
 	<?php cp_ac_render_mensagens_pagina( $empresa_id ); ?>

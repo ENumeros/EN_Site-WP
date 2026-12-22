@@ -22,6 +22,10 @@ namespace ContabilidadePro\Tests\Unit;
  * @covers cp_ac_calc_filtro_mes
  * @covers cp_ac_calc_lembretes
  * @covers cp_ac_calc_iniciais
+ * @covers cp_ac_calc_quando
+ * @covers cp_ac_calc_conversas_respondidas
+ * @covers cp_ac_calc_lembretes_por_empresa
+ * @covers cp_ac_calc_aba_empresa
  */
 final class MovelTest extends TestCase {
 
@@ -53,6 +57,7 @@ final class MovelTest extends TestCase {
 	public function test_iniciais(): void {
 		self::assertSame( 'AS', cp_ac_calc_iniciais( '  ana  silva ' ) );
 		self::assertSame( 'AD', cp_ac_calc_iniciais( 'admin' ) );
+		self::loadThemeFile( 'inc/area-cliente-movel-conversas.php' );
 	}
 
 	public function test_todas_as_ferramentas_se_alcancam(): void {
@@ -239,5 +244,37 @@ final class MovelTest extends TestCase {
 		$this->assertSame( 'Nota credito NC 2', cp_ac_calc_cc_titulo( [ 'tipo' => 'nota_credito', 'documento' => 'NC 2' ] ) );
 		$this->assertSame( 'Fatura 3', cp_ac_calc_cc_titulo( [ 'tipo' => 'fatura', 'documento' => 'Fatura 3' ] ) );
 		$this->assertSame( 'Documento', cp_ac_calc_cc_titulo( [] ) );
+	}
+
+	public function test_quando(): void {
+		$q = function ( $data ) { return cp_ac_calc_quando( $data, '2026-12-22 00:30:00' ); };
+		self::assertSame( [ 'agora', 'há 10 min', 'ontem', '', '' ], array_map( $q, [ '2026-12-22 00:30:10', '2026-12-22 00:20:00', '2026-12-21 23:59:00', '2026-12-20 23:59:00', '' ] ) );
+		self::assertSame( 'há 2 h', cp_ac_calc_quando( '2026-12-22 09:00:00', '2026-12-22 11:59:00' ) );
+	}
+
+	public function test_conversas_respondidas(): void {
+		$c     = function ( $id, $x = [] ) { return $x + [ 'id' => $id, 'assunto' => $id, 'criado_em' => '2026-12-01 09:00:00' ]; };
+		$dados = [
+			1 => [ 'nome' => 'A', 'conversas' => [ $c( 'espera' ), $c( 'velha' ), $c( 'arq', [ 'arquivada' => true ] ) ], 'mensagens' => [ [ 'conversa_id' => 'velha', 'enviado_em' => '2026-12-10 09:00:00' ], [ 'enviado_em' => '2026-12-21 09:00:00' ] ] ],
+			2 => [ 'nome' => 'B', 'conversas' => [ $c( 'nova' ), $c( 'vazia' ) ], 'mensagens' => [ [ 'conversa_id' => 'nova', 'enviado_em' => '2026-12-20 09:00:00' ] ] ],
+		];
+		list( $lista, $total ) = cp_ac_calc_conversas_respondidas( $dados, [ 'espera' ], 2 );
+		self::assertSame( [ [ 'nova', 'velha' ], 3 ], [ array_column( $lista, 'id' ), $total ], 'recentes primeiro, com limite, sem as arquivadas nem as à espera' );
+		self::assertSame( [ 2, 'B', '2026-12-20 09:00:00' ], [ $lista[0]['empresa_id'], $lista[0]['empresa'], $lista[0]['em'] ] );
+	}
+
+	public function test_lembretes_por_empresa(): void {
+		$t = function ( $id, $dia, $feito = false ) { return [ 'id' => $id, 'criado_em' => "2026-12-$dia 09:00:00", 'concluido' => $feito ]; };
+		$g = cp_ac_calc_lembretes_por_empresa( [ 1 => [ $t( 'a', '01' ), $t( 'b', '05' ) ], 2 => [ $t( 'c', '09', true ) ], 3 => [ $t( 'd', '07' ) ] ] );
+		self::assertSame( [ 3, 1 ], array_keys( $g ), 'só empresas com lembretes em aberto' );
+		self::assertSame( [ 'b', 'a' ], array_column( $g[1], 'id' ) );
+	}
+
+	public function test_aba_da_empresa(): void {
+		self::assertSame( 'mensagens', cp_ac_calc_aba_empresa( [ 'empresa_id' => '1' ] ) );
+		self::assertSame( 'mensagens', cp_ac_calc_aba_empresa( [ 'conversa_id' => 'x', 'de' => 'lembretes' ] ) );
+		foreach ( [ [ 'cp_lembretes' => 'todos' ], [ 'cp_sucesso' => 'tarefa_criada' ], [ 'cp_erro' => 'tarefa_invalida' ], [ 'de' => 'lembretes' ] ] as $get ) {
+			self::assertSame( 'lembretes', cp_ac_calc_aba_empresa( $get ) );
+		}
 	}
 }

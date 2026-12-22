@@ -397,7 +397,7 @@ function cp_ac_vista_colaboradores() {
 					list( $rotulo, $cor ) = cp_ac_colab_estado_info( $p['estado'] );
 					?>
 					<tr>
-						<td class="ac-c-meta" style="white-space:nowrap"><?php echo esc_html( mysql2date( 'd/m/Y', $p['criado_em'] ) ); ?></td>
+						<td class="ac-c-meta" style="white-space:nowrap"><span class="acm-nao-movel"><?php echo esc_html( mysql2date( 'd/m/Y', $p['criado_em'] ) ); ?></span><span class="acm-so-movel"><?php echo esc_html( cp_ac_movel_dia( $p['criado_em'] ) ); ?></span></td>
 						<td class="ac-c-titulo"><?php echo esc_html( $p['dados']['nome'] ); ?></td>
 						<td class="ac-c-meta"><?php echo esc_html( $p['dados']['categoria'] ?: '—' ); ?></td>
 						<td class="ac-c-meta">

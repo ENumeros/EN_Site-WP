@@ -72,10 +72,13 @@ else :
 		<div class="ac-center">
 			<div class="ac-card" style="width:100%;max-width:440px;padding:36px 32px">
 				<h1 style="font-size:19px"><?php esc_html_e( 'Escolha a empresa', 'contabilidade-pro' ); ?></h1>
-				<p style="color:var(--ac-muted);font-size:13px;margin:8px 0 20px"><?php esc_html_e( 'Tem acesso a mais do que uma empresa. Selecione com qual quer trabalhar.', 'contabilidade-pro' ); ?></p>
+				<p class="acm-so-movel"><?php esc_html_e( 'Com qual quer trabalhar?', 'contabilidade-pro' ); ?></p>
+				<p class="acm-nao-movel" style="color:var(--ac-muted);font-size:13px;margin:8px 0 20px"><?php esc_html_e( 'Tem acesso a mais do que uma empresa. Selecione com qual quer trabalhar.', 'contabilidade-pro' ); ?></p>
 				<?php foreach ( $empresas_user as $empresa_id ) : ?>
 					<a class="ac-empresa-row" href="<?php echo esc_url( add_query_arg( 'cp_empresa', $empresa_id, get_permalink() ) ); ?>">
-						<?php echo esc_html( get_the_title( $empresa_id ) ); ?>
+						<span class="acm-so-movel"><?php cp_ac_movel_icone( cp_ac_icone( 'empresa' ) ); ?></span>
+						<span class="acm-empresa-nome"><?php echo esc_html( get_the_title( $empresa_id ) ); ?></span>
+						<span class="acm-so-movel"><span class="acm-seta"><?php echo cp_ac_svg( '<path d="m9 6 6 6-6 6"></path>', 18 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></span>
 					</a>
 				<?php endforeach; ?>
 			</div>
@@ -170,8 +173,7 @@ else :
 					<?php
 					$ac_user       = wp_get_current_user();
 					$ac_user_name  = $ac_user->display_name ? $ac_user->display_name : $ac_user->user_login;
-					$ac_user_parts = preg_split( '/\s+/', trim( $ac_user_name ) );
-					$ac_initials   = mb_strtoupper( mb_substr( $ac_user_parts[0], 0, 1 ) . ( isset( $ac_user_parts[1] ) ? mb_substr( $ac_user_parts[1], 0, 1 ) : mb_substr( $ac_user_parts[0], 1, 1 ) ) );
+					$ac_initials   = cp_ac_calc_iniciais( $ac_user_name );
 					?>
 					<div class="ac-user">
 						<button type="button" class="ac-theme-toggle ac-push-toggle" id="cp-push-btn" aria-pressed="false" aria-label="<?php esc_attr_e( 'Ativar notificações', 'contabilidade-pro' ); ?>" title="<?php esc_attr_e( 'Ativar notificações', 'contabilidade-pro' ); ?>" hidden>

@@ -30,6 +30,7 @@ require_once get_template_directory() . '/inc/area-cliente-movel-ecras.php';
 require_once get_template_directory() . '/inc/area-cliente-movel-pagar.php';
 require_once get_template_directory() . '/inc/area-cliente-movel-docs.php';
 require_once get_template_directory() . '/inc/area-cliente-movel-conversas.php';
+require_once get_template_directory() . '/inc/area-cliente-movel-equipa.php';
 
 // ─── Barra de admin do WP: desligada em todo o site público ──────────────
 // A Área de Cliente/Backoffice têm a sua própria topbar (ac-topbar) e no

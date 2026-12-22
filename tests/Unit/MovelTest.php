@@ -26,6 +26,12 @@ namespace ContabilidadePro\Tests\Unit;
  * @covers cp_ac_calc_conversas_respondidas
  * @covers cp_ac_calc_lembretes_por_empresa
  * @covers cp_ac_calc_aba_empresa
+ * @covers cp_ac_calc_equipa_saudacao
+ * @covers cp_ac_calc_equipa_frase
+ * @covers cp_ac_calc_equipa_lista_meses
+ * @covers cp_ac_calc_equipa_em_falta
+ * @covers cp_ac_calc_equipa_rever
+ * @covers cp_ac_calc_equipa_por_mes
  */
 final class MovelTest extends TestCase {
 
@@ -58,6 +64,9 @@ final class MovelTest extends TestCase {
 		self::assertSame( 'AS', cp_ac_calc_iniciais( '  ana  silva ' ) );
 		self::assertSame( 'AD', cp_ac_calc_iniciais( 'admin' ) );
 		self::loadThemeFile( 'inc/area-cliente-movel-conversas.php' );
+		self::loadThemeFile( 'inc/area-cliente-backoffice-resumo.php' );
+		self::loadThemeFile( 'inc/area-cliente-recebimentos.php' );
+		self::loadThemeFile( 'inc/area-cliente-movel-equipa.php' );
 	}
 
 	public function test_todas_as_ferramentas_se_alcancam(): void {
@@ -276,5 +285,42 @@ final class MovelTest extends TestCase {
 		foreach ( [ [ 'cp_lembretes' => 'todos' ], [ 'cp_sucesso' => 'tarefa_criada' ], [ 'cp_erro' => 'tarefa_invalida' ], [ 'de' => 'lembretes' ] ] as $get ) {
 			self::assertSame( 'lembretes', cp_ac_calc_aba_empresa( $get ) );
 		}
+	}
+
+	public function test_equipa_saudacao_e_frase(): void {
+		self::assertSame( [ 'Boa noite', 'Bom dia', 'Bom dia', 'Boa tarde', 'Boa tarde', 'Boa noite' ], array_map( 'cp_ac_calc_equipa_saudacao', [ 5, 6, 11, 12, 19, 20 ] ) );
+		self::assertSame( '7 assuntos por tratar, 3 recibos por emitir.', cp_ac_calc_equipa_frase( 7, 3 ) );
+		self::assertSame( '1 assunto por tratar.', cp_ac_calc_equipa_frase( 1, 0 ) );
+		self::assertSame( '1 recibo por emitir.', cp_ac_calc_equipa_frase( 0, 1 ) );
+		self::assertSame( 'Nada por tratar de momento.', cp_ac_calc_equipa_frase( 0, 0 ) );
+	}
+
+	public function test_equipa_em_falta_em_palavras(): void {
+		$m = function ( $dt, $dr, $bt = 0, $br = 0 ) { return [ 'doc' => [ $dt, $dr ], 'banco' => [ $bt, $br ] ]; };
+		self::assertSame( 'Novembro sem resposta, outubro e setembro incompletos', cp_ac_calc_equipa_em_falta( [ 8 => $m( 3, 3, 1, 1 ), 9 => $m( 4, 2, 1, 1 ), 10 => $m( 4, 2, 2, 1 ), 11 => $m( 2, 0, 2, 1 ), 12 => $m( 0, 0 ) ], [ 1, 0 ] ) );
+		self::assertSame( 'Março incompleto', cp_ac_calc_equipa_em_falta( [ 3 => $m( 0, 0, 2, 1 ) ] ) );
+		self::assertSame( 'Maio, abril e mais 2 meses sem resposta', cp_ac_calc_equipa_em_falta( [ 2 => $m( 1, 0 ), 3 => $m( 1, 0 ), 4 => $m( 1, 0 ), 5 => $m( 1, 0 ) ] ) );
+		self::assertSame( '2 pedidos sem mês por responder', cp_ac_calc_equipa_em_falta( [ 1 => $m( 1, 1 ) ], [ 3, 1 ] ) );
+		self::assertSame( '', cp_ac_calc_equipa_em_falta( [ 1 => $m( 1, 1 ), 2 => $m( 0, 0 ) ], [ 1, 1 ] ) );
+		self::assertSame( '', cp_ac_calc_equipa_em_falta( [] ) );
+	}
+
+	public function test_equipa_recebimento_para_rever(): void {
+		$item = [ 'estado' => 'novo', 'valor' => 246.0, 'pagador' => 'ANA', 'aviso' => '', 'sugestao' => 'verde', 'alocacao' => [ [ 'ext_poc_cab_id' => '9', 'valor' => 246.0 ] ], 'resultado' => null ];
+		$f    = [ [ 'ext_poc_cab_id' => '9', 'documento' => 'FT 1', 'por_pagar' => 246.0 ] ];
+		self::assertSame( '', cp_ac_calc_equipa_rever( $item, true, $f ), 'pronto' );
+		self::assertSame( 'Pagador: ANA', cp_ac_calc_equipa_rever( $item, false, [] ) );
+		self::assertSame( 'Já paga', cp_ac_calc_equipa_rever( [ 'estado' => 'erro', 'resultado' => [ 'mensagem' => 'Já paga.' ] ] + $item, true, $f ) );
+		self::assertSame( 'Não foi emitido', cp_ac_calc_equipa_rever( [ 'estado' => 'erro' ] + $item, true, $f ) );
+		self::assertSame( 'Dois clientes possíveis', cp_ac_calc_equipa_rever( [ 'aviso' => 'Dois clientes possíveis' ] + $item, true, $f ) );
+		self::assertSame( 'Escolha pelo menos uma fatura', cp_ac_calc_equipa_rever( [ 'alocacao' => [] ] + $item, true, $f ) );
+		self::assertStringContainsString( 'As faturas somam', cp_ac_calc_equipa_rever( [ 'valor' => 300.0 ] + $item, true, $f ), 'alocação incompleta' );
+		self::assertNotSame( '', cp_ac_calc_equipa_rever( [ 'sugestao' => 'amarelo' ] + $item, true, $f ) );
+	}
+
+	public function test_equipa_conta_por_mes(): void {
+		$r = cp_ac_calc_equipa_por_mes( [ [ 'data' => '2026-11-14', 'n' => 1 ], [ 'data' => '', 'n' => 2 ], [ 'data' => '2026-12-02', 'n' => 3 ], [ 'data' => '2026-11-03', 'n' => 4 ] ] );
+		self::assertSame( [ '2026-12', '2026-11', '' ], array_map( 'strval', array_keys( $r ) ) );
+		self::assertSame( [ 1, 4 ], array_column( $r['2026-11'], 'n' ) );
 	}
 }

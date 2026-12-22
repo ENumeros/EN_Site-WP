@@ -40,31 +40,27 @@
 		} );
 	}
 
-	// Só junta classes e um botão ao título; ac-visao-financeira.js continua
-	// a desenhar tudo. Ao abrir, "resize" faz recalcular o que mede larguras.
+	// O título de cada secção passa a ser um botão com o aspeto da linha padrão;
+	// ac-visao-financeira.js continua a desenhar tudo. No computador o botão não
+	// se nota. Ao abrir, "resize" faz recalcular o que mede larguras.
 	function secoes( raiz ) {
-		var corpo = null;
-		Array.prototype.slice.call( raiz.children ).forEach( function ( el ) {
-			var h = 'H2' === ( el.firstElementChild || {} ).tagName ? el.firstElementChild : null;
-			if ( ! h || ! h.dataset.acmNota ) {
-				if ( corpo ) { corpo.push( el ); el.classList.add( 'acm-dentro' ); }
-				return;
-			}
-			var meu = corpo = Array.prototype.slice.call( el.children, 1 );
-			meu.forEach( function ( x ) { x.classList.add( 'acm-dentro' ); } );
-			var botao = document.createElement( 'button' ), nota = document.createElement( 'small' );
+		Array.prototype.forEach.call( raiz.querySelectorAll( '.acm-sec' ), function ( sec ) {
+			var h = sec.querySelector( 'h2[data-acm-nota]' );
+			var botao = document.createElement( 'button' );
 			botao.type = 'button';
-			botao.className = 'acm-secao';
+			botao.className = 'acm-linha acm-secao';
 			botao.setAttribute( 'aria-expanded', 'false' );
-			while ( h.firstChild ) botao.appendChild( h.firstChild );
-			nota.textContent = h.dataset.acmNota;
-			botao.appendChild( nota );
+			botao.innerHTML = '<span class="acm-icone"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + h.dataset.acmIcone + '</svg></span>'
+				+ '<span class="acm-texto"><b></b><span></span></span>'
+				+ '<span class="acm-seta"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span>';
+			var titulo = botao.querySelector( 'b' );
+			while ( h.firstChild ) titulo.appendChild( h.firstChild );
+			botao.querySelector( '.acm-texto>span' ).textContent = h.dataset.acmNota;
 			h.appendChild( botao );
-			el.classList.add( 'acm-secao-cab' );
+			( h.parentNode === sec ? h : h.parentNode ).classList.add( 'acm-secao-cab' );
 			botao.addEventListener( 'click', function () {
-				var abrir = 'true' !== botao.getAttribute( 'aria-expanded' );
+				var abrir = sec.classList.toggle( 'is-aberta' );
 				botao.setAttribute( 'aria-expanded', abrir ? 'true' : 'false' );
-				meu.forEach( function ( x ) { x.classList.toggle( 'is-aberta', abrir ); } );
 				if ( abrir ) window.dispatchEvent( new Event( 'resize' ) );
 			} );
 		} );

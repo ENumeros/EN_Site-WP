@@ -10,7 +10,9 @@
 .acm-so-computador{display:contents}
 .ac-tabbar-vaga{flex:1 1 0}
 .acm-secao{all:unset}
-.acm-secao small{display:none}
+.acm-secao>.acm-icone,.acm-secao>.acm-seta,.acm-secao .acm-texto>span{display:none}
+.acm-secao b{font:inherit}
+.acm-grupo{display:contents}
 .acm-mais-texto b{font-weight:600}
 .acm-mais-texto small{display:none}
 
@@ -130,17 +132,6 @@
 	.ac-movel-novo .ac-colab-form input,.ac-movel-novo .ac-colab-form textarea,.ac-movel-novo .ac-fat-form textarea{box-sizing:border-box;width:100%}
 	.ac-movel-novo #cp-fat-form .ac-fat-linha{background:var(--ac-surface)}
 	.ac-movel-novo .ac-fat-form [type=submit],.ac-movel-novo .ac-colab-form [type=submit]{width:100%;justify-content:center;min-height:48px;font-size:15px}
-
-	/* Visão financeira por secções */
-	.acm-secao-cab .acm-secao{position:relative;display:block;box-sizing:border-box;width:100%;padding:14px 44px 14px 16px;border:1px solid var(--ac-line);border-radius:20px;background:var(--ac-surface);color:var(--ac-text);cursor:pointer}
-	.acm-secao-cab{flex-wrap:wrap}
-	.acm-secao-cab:has([aria-expanded=false])>.ac-info,.acm-secao-cab:has([aria-expanded=false])>.ac-vf-vista{display:none!important}
-	.acm-secao-cab h2{flex:1 1 100%;margin:0!important;font-size:18px!important}
-	.acm-secao small{display:block;margin-top:3px;font:400 14px/1.35 'Public Sans',system-ui,sans-serif;color:var(--ac-muted)}
-	.acm-secao::after{content:"";position:absolute;right:20px;top:50%;width:8px;height:8px;border:solid var(--ac-muted);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
-	.acm-secao[aria-expanded=true]::after{transform:translateY(-20%) rotate(225deg)}
-	.acm-secao:focus-visible{outline:2px solid var(--ac-gold);outline-offset:2px}
-	.acm-dentro:not(.is-aberta){display:none!important}
 
 	.acm-concluir{display:grid;place-items:center;width:44px;height:44px;margin:-2px;border:none;background:none;cursor:pointer}
 	.acm-concluir i{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid var(--ac-muted)}
@@ -265,6 +256,112 @@
 	.ac-movel-novo .ac-center .ac-btn{min-height:48px;font-size:15px}
 	:root:not([data-theme=dark]) .ac-movel-novo .ac-center-logo{filter:brightness(.4)}
 	.ac-movel-novo .ac-empresa-row{min-height:56px;box-sizing:border-box;font-size:15px}
+}
+
+/* ─── Pacote C: Visão financeira ────────────────────────────────────────── */
+@media (max-width:860px){
+	.ac-movel-novo #cp-vf-root{gap:16px}
+
+	/* Mês: seta, nome (com a escolha direta por cima) e seta. */
+	.ac-movel-novo .ac-card.ac-vf-nav{order:-3;padding:0;border:none;background:none;box-shadow:none}
+	.ac-movel-novo .ac-vf-nav-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;margin:0}
+	.ac-movel-novo .ac-vf-nav-setas{display:contents}
+	.ac-movel-novo .ac-vf-seta{grid-row:1;width:44px;height:44px;background:var(--ac-surface)}
+	.ac-movel-novo #cp-vf-mes-prev{grid-column:1}
+	.ac-movel-novo #cp-vf-mes-next{grid-column:3}
+	.ac-movel-novo .ac-vf-nav-titulo{grid-area:1/2;font-size:18px;text-align:center}
+	.ac-movel-novo .acm-vf-nome::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 8px;border:solid var(--ac-muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+	.ac-movel-novo .acm-vf-prev{display:block;font:400 12px 'Public Sans',system-ui,sans-serif;color:var(--ac-muted)}
+	.ac-movel-novo #cp-vf-mes-escolha{grid-area:1/2;position:relative;z-index:1;width:100%;height:44px;opacity:0;cursor:pointer}
+	.ac-movel-novo #cp-vf-mes-escolha:focus-visible+.ac-vf-nav-titulo{outline:2px solid var(--ac-gold);border-radius:12px}
+	.ac-movel-novo .ac-vf-trilho{display:none}
+	.ac-movel-novo .ac-vf-revisto{text-align:center;margin-top:6px}
+	.ac-movel-novo .ac-vf-pv-aviso{order:-2;padding:14px 16px}
+
+	/* Destaque das vendas e os outros dois por linha. */
+	.ac-movel-novo #cp-vf-root .ac-stats-grid{order:-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+	.ac-movel-novo #cp-vf-root .ac-vf-card{min-width:0;padding:14px 10px;gap:4px}
+	.ac-movel-novo #cp-vf-root .acm-vf-vendas,.ac-movel-novo #cp-vf-root .acm-vf-pend,.ac-movel-novo #cp-vf-root.is-previsao .acm-vf-lucro{grid-column:1/-1}
+	.ac-movel-novo #cp-vf-root .acm-vf-vendas{padding:16px}
+	.ac-movel-novo .ac-vf-card .ac-vf-card-head{align-items:flex-start;gap:4px}
+	.ac-movel-novo .ac-vf-card .ac-info-btn{flex:none}
+	.ac-movel-novo .ac-vf-card .ac-badge{align-self:center}
+	.ac-movel-novo #cp-vf-root .ac-vf-card .ac-vf-destaque-val{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
+	.ac-movel-novo #cp-vf-root .acm-vf-vendas .ac-vf-destaque-val{font-size:34px;white-space:normal}
+	.ac-movel-novo #cp-vf-root .ac-vf-card .ac-vf-destaque-val.acm-longo{font-size:18px;white-space:normal;overflow-wrap:anywhere}
+	.ac-movel-novo .ac-vf-card .ac-trend{display:block}
+	.ac-movel-novo .ac-vf-destaque-extra{flex-wrap:wrap;gap:6px}
+	.ac-movel-novo .ac-vf-destaque-extra .ac-vf-spark{width:100%;max-width:124px}
+	.ac-movel-novo .acm-vf-vendas .ac-vf-spark{display:none}
+	.ac-movel-novo #cp-vf-barras[hidden]{display:none}
+	.ac-movel-novo #cp-vf-barras button.is-previsto i{box-sizing:border-box;border:2px dashed var(--ac-muted);border-bottom:none}
+	.ac-movel-novo #cp-vf-barras+.ac-vf-valor{min-height:0}
+	.ac-movel-novo #cp-vf-barras+.ac-vf-valor:empty{display:none}
+
+	/* O mês em poucas palavras. */
+	.ac-movel-novo #cp-vf-root>.ac-card #cp-vf-resumo-label{font:600 18px 'Fraunces',serif;color:var(--ac-text)}
+	.ac-movel-novo #cp-vf-root>.ac-card:has(#cp-vf-resumo-label){padding:16px!important}
+	.ac-movel-novo #cp-vf-resumo-texto{font-weight:400!important}
+
+	/* Ver em detalhe: um cartão com uma linha por assunto. */
+	.ac-movel-novo #cp-vf-root>h2.acm-titulo{margin:0 2px -8px}
+	.ac-movel-novo .acm-detalhe{display:block;border-radius:20px;background:var(--ac-surface);box-shadow:0 10px 26px -10px rgba(16,24,40,.12)}
+	.ac-movel-novo .acm-sec{display:block;min-width:0}
+	.ac-movel-novo .acm-sec[hidden]{display:none}
+	.ac-movel-novo .acm-sec+.acm-sec{border-top:1px solid var(--ac-hairline)}
+	/* A comparação com o setor vem fora do cartão dos outros: tem o seu. */
+	.ac-movel-novo #cp-vf-setor-secao{margin-top:-4px;border-radius:20px;background:var(--ac-surface)}
+	.ac-movel-novo .acm-sec .acm-secao-cab{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:0}
+	.ac-movel-novo .acm-sec h2{flex:1 1 100%;min-width:0;margin:0!important;font-size:15px!important}
+	.ac-movel-novo .acm-sec .acm-secao{display:flex;box-sizing:border-box;width:100%;font-family:'Public Sans',system-ui,sans-serif;font-weight:400;text-align:left;cursor:pointer}
+	.ac-movel-novo .acm-sec .acm-secao>.acm-icone{display:grid}
+	.ac-movel-novo .acm-sec .acm-secao>.acm-seta{display:flex}
+	.ac-movel-novo .acm-sec .acm-secao .acm-texto>span{display:block}
+	.ac-movel-novo .acm-sec .acm-texto b{font-weight:600}
+	.ac-movel-novo .acm-sec .acm-secao:focus-visible{outline:2px solid var(--ac-gold);outline-offset:-2px;border-radius:12px}
+	.ac-movel-novo .acm-sec.is-aberta .acm-secao>.acm-seta{transform:rotate(180deg)}
+	.ac-movel-novo .acm-sec:not(.is-aberta)>:not(.acm-secao-cab),
+	.ac-movel-novo .acm-sec:not(.is-aberta) .acm-secao-cab>:not(h2){display:none!important}
+
+	/* Conteúdo aberto: fundo próprio, ligado à linha, com caixas lá dentro. */
+	.ac-movel-novo .acm-sec.is-aberta{padding-bottom:10px;background:var(--ac-bg);box-shadow:inset 3px 0 0 var(--ac-navy)}
+	.ac-movel-novo .acm-sec.is-aberta:last-child{border-radius:0 0 20px 20px}
+	.ac-movel-novo .acm-sec.is-aberta .acm-secao-cab{margin-bottom:10px;background:var(--ac-surface)}
+	.ac-movel-novo .acm-sec.is-aberta:first-child .acm-secao-cab{border-radius:20px 20px 0 0}
+	.ac-movel-novo .acm-sec .acm-secao-cab>.ac-info{margin:0 0 8px 14px}
+	.ac-movel-novo .acm-sec .acm-secao-cab>.ac-vf-vista{margin:0 12px 8px auto}
+	.ac-movel-novo .acm-sec>:not(.acm-secao-cab){margin:0 10px}
+	.ac-movel-novo .acm-sec>:not(.acm-secao-cab)+:not(.acm-secao-cab){margin-top:10px}
+	.ac-movel-novo .acm-sec .ac-vf-contas-grid,.ac-movel-novo .acm-sec .ac-vf-duas-col,.ac-movel-novo .acm-sec .ac-vf-grid3-card{gap:10px}
+	.ac-movel-novo .acm-sec .ac-card{min-width:0;padding:14px!important;border-radius:12px;box-shadow:none}
+	.ac-movel-novo .acm-sec .ac-vf-contas-grid{margin:0 4px}
+	.ac-movel-novo .acm-sec .ac-card:has(#cp-vf-contas){padding:6px 4px 12px!important}
+	.ac-movel-novo .acm-sec .ac-vf-destaque-val{font-size:24px!important;font-weight:600;line-height:1.2}
+	.ac-movel-novo .acm-sec .ac-vf-grid4 .ac-vf-destaque-val,.ac-movel-novo .acm-sec .ac-vf-grid3>div>div:last-child{font-size:18px!important}
+	.ac-movel-novo .acm-sec .ac-vf-grid3{gap:10px}
+	.ac-movel-novo .acm-sec .ac-vf-grid4>div:has(.ac-vf-regua){grid-column:1/-1}
+	.ac-movel-novo .acm-sec .ac-vf-estado-tipo strong{white-space:nowrap}
+	/* A barra dos totais da cascata é quase preta: no escuro não se via. */
+	:root[data-theme=dark] .ac-movel-novo .ac-vf-cx-barra[style*="rgb(31, 42, 36)"]{background:var(--ac-navy)!important}
+	.ac-movel-novo #cp-vf-clientes div{font-size:14px!important}
+	.ac-movel-novo .acm-sec .ac-vf-mapa td{padding-top:13px;padding-bottom:13px}
+	.ac-movel-novo .acm-sec .ac-vf-mapa-parcela td,.ac-movel-novo .acm-sec .ac-vf-mapa-exp td{padding-top:6px;padding-bottom:6px}
+	.ac-movel-novo .acm-sec .ac-vf-vista button{min-height:44px;padding:0 16px}
+	.ac-movel-novo .acm-sec .ac-vf-vista{padding:0}
+	.ac-movel-novo .acm-sec .ac-vf-cx-modo{max-width:100%}
+	.ac-movel-novo .acm-sec .ac-vf-valor-ir{min-height:44px;padding:0 4px}
+	.ac-movel-novo .acm-sec .ac-vf-ponto{width:26px;height:44px;margin:-22px 0 0 -13px}
+	.ac-movel-novo .acm-sec .ac-vf-ponto::after{inset:19px 10px}
+	.ac-movel-novo .acm-sec .ac-vf-ponto.is-sel::after{inset:17px 8px}
+	/* Cada redesenho das vendas junta outra frase por baixo da legenda: fica só a primeira. */
+	.ac-movel-novo #cp-vf-vendas-grafico~.ac-vf-valor~.ac-vf-valor{display:none}
+	.ac-movel-novo .acm-vf-valores[hidden]{display:none!important}
+	.ac-movel-novo .acm-vf-valores summary{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:var(--ac-badge-amber-fg);cursor:pointer}
+	.ac-movel-novo .acm-vf-valores dl{margin:0}
+	.ac-movel-novo .acm-vf-valores dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--ac-hairline);font-size:14px}
+	.ac-movel-novo .acm-vf-valores dt{color:var(--ac-muted)}
+	.ac-movel-novo .acm-vf-valores dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+	.ac-movel-novo .acm-vf-valores small{display:block;font-size:12px;font-weight:400;color:var(--ac-muted)}
 }
 
 /* Ecrãs de 360px: "Documentos" tem de caber inteiro na barra. */

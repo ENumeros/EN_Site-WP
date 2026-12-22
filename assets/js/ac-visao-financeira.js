@@ -144,6 +144,90 @@
 	btnPrev.addEventListener( 'click', function () { irParaMes( indiceAtual - 1 ); } );
 	btnNext.addEventListener( 'click', function () { irParaMes( indiceAtual + 1 ); } );
 
+	// ─── Telemóvel ──────────────────────────────────────────────────────────
+	// Escolha direta do mês, barras dos últimos 6 meses e os valores dos
+	// gráficos por escrito. No computador ficam escondidos (acm-so-movel).
+	var telemovel = window.matchMedia( '(max-width: 860px)' );
+	var elEscolha = document.getElementById( 'cp-vf-mes-escolha' );
+	var elBarras  = document.getElementById( 'cp-vf-barras' );
+	meses.forEach( function ( m, i ) {
+		var o = el( 'option' );
+		o.value = i;
+		o.textContent = mesMaiusc( m.mes ) + ' de ' + partesMes( m.mes ).ano + ( m.previsto ? ' (previsão)' : '' );
+		elEscolha.insertBefore( o, elEscolha.firstChild );
+	} );
+	elEscolha.addEventListener( 'change', function () { irParaMes( parseInt( elEscolha.value, 10 ) ); } );
+
+	function mesMaiusc( chave ) {
+		var n = NOMES_MES[ partesMes( chave ).mes - 1 ];
+		return n.charAt( 0 ).toUpperCase() + n.slice( 1 );
+	}
+
+	// Vendas até ao mês escolhido: a série, e por cima os destaques de cada mês
+	// (o valor mostrado em grande). Tocar numa barra muda para esse mês; um mês
+	// só com o valor (sem contas no pacote) mostra-o por baixo.
+	function renderBarras( mes ) {
+		var porMes = {};
+		( series.vendas || [] ).forEach( function ( p ) { porMes[ p.mes ] = p.valor; } );
+		meses.forEach( function ( m ) { if ( m.destaques && typeof m.destaques.vendas === 'number' ) porMes[ m.mes ] = m.destaques.vendas; } );
+		var chaves = Object.keys( porMes ).filter( function ( c ) { return c <= mes.mes; } ).sort().slice( -6 );
+		limpar( elBarras );
+		limpar( caixaValor( elBarras ) );
+		elBarras.hidden = chaves.length < 2;
+		var max = Math.max.apply( null, [ 1 ].concat( chaves.map( function ( c ) { return porMes[ c ] || 0; } ) ) );
+		chaves.forEach( function ( chave ) {
+			var idx = meses.findIndex( function ( m ) { return m.mes === chave; } );
+			var b = el( 'button', idx > -1 && meses[ idx ].previsto ? 'is-previsto' : '' );
+			var texto = mesMaiusc( chave ) + ' ' + partesMes( chave ).ano + ': ' + fmtEuro( porMes[ chave ] );
+			b.type = 'button';
+			b.setAttribute( 'aria-pressed', chave === mes.mes ? 'true' : 'false' );
+			b.setAttribute( 'aria-label', 'Vendas de ' + texto + ( idx > -1 && meses[ idx ].previsto ? ' (previsão)' : '' ) );
+			b.appendChild( el( 'i' ) ).style.height = Math.max( 3, Math.round( Math.max( 0, porMes[ chave ] || 0 ) / max * 100 ) ) + '%';
+			b.appendChild( el( 'span', '', ABREV_MES[ partesMes( chave ).mes - 1 ] ) );
+			b.addEventListener( 'click', function () {
+				if ( idx === -1 ) mostrarValor( elBarras, b, texto, null );
+				else if ( idx !== indiceAtual ) {
+					irParaMes( idx );
+					var novo = elBarras.querySelector( '[aria-pressed="true"]' );
+					if ( novo ) novo.focus( { preventScroll: true } );
+				}
+			} );
+			elBarras.appendChild( b );
+		} );
+	}
+
+	// Valores grandes que não cabem em meia largura descem de tamanho (CSS do telemóvel).
+	function ajustarValores() {
+		[ 'cp-vf-d-lucro-val', 'cp-vf-d-dinheiro-val' ].forEach( function ( id ) {
+			var v = document.getElementById( id );
+			v.classList.remove( 'acm-longo' );
+			if ( telemovel.matches && v.scrollWidth > v.clientWidth ) v.classList.add( 'acm-longo' );
+		} );
+	}
+	// A medida só está certa depois de a letra carregar.
+	if ( document.fonts ) document.fonts.ready.then( ajustarValores );
+
+	// "Ver valores" por baixo de um gráfico: linhas [ mês, valor, nota ].
+	function listaValores( elGraf, linhas ) {
+		var id = elGraf.id + '-valores';
+		var d = document.getElementById( id );
+		if ( ! d ) {
+			d = el( 'details', 'acm-so-movel acm-vf-valores', '<summary>Ver valores</summary><dl></dl>' );
+			d.id = id;
+			elGraf.parentNode.appendChild( d );
+		}
+		var dl = d.querySelector( 'dl' );
+		limpar( dl );
+		d.hidden = ! linhas.length;
+		linhas.forEach( function ( l ) {
+			var linha = dl.appendChild( el( 'div' ) );
+			linha.appendChild( el( 'dt' ) ).textContent = l[0];
+			var dd = linha.appendChild( el( 'dd' ) );
+			dd.textContent = l[1];
+			if ( l[2] ) dd.appendChild( el( 'small' ) ).textContent = l[2];
+		} );
+	}
+
 	var aArrastar = false;
 	elTrilho.addEventListener( 'pointerdown', function ( e ) {
 		aArrastar = true;
@@ -554,6 +638,13 @@
 			col.appendChild( el( 'span', 'ac-vf-vendas-mes-label', ABREV_MES[ m - 1 ] ) );
 			elGraf.appendChild( col );
 		}
+		var linhas = [];
+		for ( var n = 12; n >= 1; n-- ) {
+			var k = '-' + ( n < 10 ? '0' + n : n ), a = porMesAno[ anoAtual + k ], b = porMesAno[ ( anoAtual - 1 ) + k ];
+			if ( a === undefined && b === undefined ) continue;
+			linhas.push( [ mesMaiusc( anoAtual + k ), a === undefined ? 'sem dados' : fmtEuro( a ), b === undefined ? '' : ( anoAtual - 1 ) + ': ' + fmtEuro( b ) ] );
+		}
+		listaValores( elGraf, linhas );
 		if ( comLinhaAnt ) {
 			linhaAnoAnterior( elGraf, pontosLinha, esc );
 			var leg = document.getElementById( elGraf.id + '-legenda' );
@@ -633,7 +724,7 @@
 		if ( mes.clientes_top && mes.clientes_top.length ) {
 			elClientes.hidden = false;
 			limpar( elClientes );
-			elClientes.appendChild( el( 'div', 'ac-stat-label', 'OS SEUS MAIORES CLIENTES' ) );
+			elClientes.appendChild( el( 'div', 'ac-stat-label', 'Os seus maiores clientes' ) );
 			var sub = el( 'div', '', 'Peso nas vendas de janeiro a ' + NOMES_MES[ partesMes( mes.mes ).mes - 1 ] );
 			sub.style.cssText = 'font-size:12.5px;color:var(--ac-muted);margin-bottom:10px';
 			elClientes.appendChild( sub );
@@ -662,6 +753,7 @@
 	function desenharLinha( alvo, pontos, cor ) {
 		limpar( alvo );
 		limpar( caixaValor( alvo ) );
+		listaValores( alvo, pontos.length < 2 ? [] : pontos.slice().reverse().map( function ( p ) { return [ nomeMesAno( p.mes ), fmtEuro( p.valor ) ]; } ) );
 		if ( pontos.length < 2 ) return;
 		var w = 600, h = 120, pad = 8;
 		var vals = pontos.map( function ( p ) { return p.valor; } );
@@ -736,7 +828,7 @@
 		var temDivida = pontosDiv.some( function ( p ) { return Math.round( p.valor ) > 0; } );
 		var elDivLinha = document.getElementById( 'cp-vf-divida-linha' );
 		if ( temDivida ) desenharLinha( elDivLinha, pontosDiv, 'var(--ac-blue)' );
-		else limpar( elDivLinha );
+		else { limpar( elDivLinha ); listaValores( elDivLinha, [] ); }
 		document.getElementById( 'cp-vf-juros' ).textContent = t.juros_acumulado ? 'Juros pagos este ano: ' + fmtEuro( t.juros_acumulado ) : '';
 	}
 
@@ -912,7 +1004,7 @@
 		var lista = mes.proximos_pagamentos || [];
 		alvo.hidden = ! lista.length;
 		if ( ! lista.length ) return;
-		alvo.appendChild( el( 'div', 'ac-stat-label', 'PRÓXIMOS PAGAMENTOS' ) );
+		alvo.appendChild( el( 'div', 'ac-stat-label', 'Próximos pagamentos' ) );
 		lista.forEach( function ( x ) {
 			var d = fmtData( x.data );
 			var linha = el( 'div', 'ac-vf-prox' + ( x.estimativa ? ' is-estimativa' : '' ) );
@@ -938,7 +1030,7 @@
 		limpar( elS ); limpar( elP );
 		elS.hidden = ! s; elP.hidden = ! pme;
 		if ( s ) {
-			elS.appendChild( el( 'div', 'ac-stat-label', 'EM COMPARAÇÃO COM A MÉDIA DO SETOR' ) );
+			elS.appendChild( el( 'div', 'ac-stat-label', 'Em comparação com a média do setor' ) );
 			s.indicadores.forEach( function ( i ) {
 				var linha = el( 'div', 'ac-vf-setor-linha' );
 				linha.appendChild( el( 'div', 'ac-vf-setor-nome', '' ) ).textContent = i.nome;
@@ -954,7 +1046,7 @@
 		}
 		if ( pme ) {
 			var head = el( 'div', 'ac-vf-card-head' );
-			head.appendChild( el( 'div', 'ac-stat-label', 'PME LÍDER' ) );
+			head.appendChild( el( 'div', 'ac-stat-label', 'PME líder' ) );
 			head.appendChild( el( 'span', 'ac-badge ' + ( pme.cumpre === pme.total ? 'ac-badge-green' : 'ac-badge-amber' ), pme.cumpre + ' de ' + pme.total ) );
 			elP.appendChild( head );
 			var ul = el( 'ul', 'ac-vf-pme' );
@@ -999,7 +1091,10 @@
 	function render() {
 		var mes = meses[ indiceAtual ];
 
-		elTitulo.textContent = NOMES_MES[ partesMes( mes.mes ).mes - 1 ].replace( /^./, function ( c ) { return c.toUpperCase(); } ) + ' ' + partesMes( mes.mes ).ano + ( mes.previsto ? ' · previsão' : '' );
+		// No telemóvel lê-se "Outubro de 2026", com "previsão" por baixo.
+		elTitulo.innerHTML = '<span class="acm-vf-nome">' + mesMaiusc( mes.mes ) + ' <span class="acm-so-movel">de </span>' + partesMes( mes.mes ).ano + '</span>'
+			+ ( mes.previsto ? '<span class="acm-nao-movel"> · </span><span class="acm-vf-prev">previsão</span>' : '' );
+		elEscolha.value = indiceAtual;
 		btnPrev.disabled = indiceAtual === 0;
 		btnNext.disabled = indiceAtual === meses.length - 1;
 		atualizarBotoesMes();
@@ -1013,7 +1108,7 @@
 		}
 
 		var resumo = mes.resumo || {};
-		document.getElementById( 'cp-vf-resumo-label' ).textContent = resumo.tipo === 'equipa' ? 'O MÊS EM POUCAS PALAVRAS' : ( resumo.tipo === 'previsao' ? 'PREVISÃO DO MÊS' : 'RESUMO AUTOMÁTICO' );
+		document.getElementById( 'cp-vf-resumo-label' ).textContent = resumo.tipo === 'equipa' ? 'O mês em poucas palavras' : ( resumo.tipo === 'previsao' ? 'Previsão do mês' : 'Resumo automático' );
 		document.getElementById( 'cp-vf-resumo-texto' ).textContent = resumo.texto || '';
 		document.getElementById( 'cp-vf-resumo-assinatura' ).textContent = resumo.assinatura || '';
 
@@ -1042,6 +1137,8 @@
 		document.getElementById( 'cp-vf-d-pendentes-val' ).textContent = pendentes + ( pendentes === 1 ? ' item' : ' itens' );
 
 		renderNovos( mes );
+		renderBarras( mes );
+		ajustarValores();
 		renderContas( mes );
 		renderCascata( mes );
 		mostrarVistaContas();
@@ -1059,7 +1156,7 @@
 	var tRedim = null;
 	window.addEventListener( 'resize', function () {
 		clearTimeout( tRedim );
-		tRedim = setTimeout( function () { renderVendas( meses[ indiceAtual ] ); }, 150 );
+		tRedim = setTimeout( function () { renderVendas( meses[ indiceAtual ] ); ajustarValores(); }, 150 );
 	} );
 
 } )();

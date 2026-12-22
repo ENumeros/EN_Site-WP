@@ -113,7 +113,7 @@ function cp_ac_vista_visao_financeira() {
 	$empresa_id = cp_ac_empresa_ativa();
 	$dados      = cp_ac_visao_financeira( $empresa_id );
 	?>
-	<div>
+	<div<?php echo empty( $dados['meses'] ) ? '' : ' class="acm-nao-movel"'; ?>>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Como está a sua empresa', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Números da contabilidade, mês a mês.', 'contabilidade-pro' ); ?></div>
 	</div>
@@ -128,7 +128,11 @@ function cp_ac_vista_visao_financeira() {
 		<!-- Navegador de mês -->
 		<div class="ac-card ac-vf-nav">
 			<div class="ac-vf-nav-head">
-				<h2 id="cp-vf-mes-titulo" class="ac-vf-nav-titulo"></h2>
+				<div class="acm-grupo">
+					<!-- Telemóvel: tocar no mês abre a escolha direta (a fila de meses não se vê). -->
+					<select id="cp-vf-mes-escolha" class="acm-so-movel" aria-label="<?php esc_attr_e( 'Escolher o mês', 'contabilidade-pro' ); ?>"></select>
+					<h2 id="cp-vf-mes-titulo" class="ac-vf-nav-titulo"></h2>
+				</div>
 				<div class="ac-vf-nav-setas">
 					<button type="button" class="ac-vf-seta" id="cp-vf-mes-prev" aria-label="<?php esc_attr_e( 'Mês anterior', 'contabilidade-pro' ); ?>">
 						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
@@ -167,15 +171,16 @@ function cp_ac_vista_visao_financeira() {
 
 		<!-- 4 destaques (explicação de cada um no ícone (i)) -->
 		<div class="ac-stats-grid" style="max-width:none">
-			<div class="ac-card ac-vf-card">
+			<div class="ac-card ac-vf-card acm-vf-vendas">
 				<div class="ac-vf-card-head">
 					<div class="ac-stat-label" id="cp-vf-d-vendas-label"></div>
 					<?php cp_ac_info( __( 'Tudo o que faturou no mês, sem IVA, comparado com o mesmo mês do ano passado.', 'contabilidade-pro' ) ); ?>
 				</div>
 				<div class="ac-vf-destaque-val" id="cp-vf-d-vendas-val"></div>
 				<div id="cp-vf-d-vendas-trend" class="ac-trend"></div>
+				<div class="acm-so-movel"><div class="acm-barras" id="cp-vf-barras"></div></div>
 			</div>
-			<div class="ac-card ac-vf-card">
+			<div class="ac-card ac-vf-card acm-vf-lucro">
 				<div class="ac-vf-card-head">
 					<div class="ac-stat-label"><?php esc_html_e( 'Lucro acumulado', 'contabilidade-pro' ); ?></div>
 					<?php cp_ac_info( __( 'O que sobra das vendas depois de pagar todos os custos do ano. Antes do imposto sobre o lucro.', 'contabilidade-pro' ) ); ?>
@@ -191,7 +196,7 @@ function cp_ac_vista_visao_financeira() {
 				<div class="ac-vf-destaque-val" id="cp-vf-d-dinheiro-val"></div>
 				<div id="cp-vf-d-dinheiro-trend" class="ac-trend"></div>
 			</div>
-			<div class="ac-card ac-vf-card">
+			<div class="ac-card ac-vf-card acm-vf-pend">
 				<div class="ac-vf-card-head">
 					<div class="ac-stat-label"><?php esc_html_e( 'O que precisamos de si', 'contabilidade-pro' ); ?></div>
 					<?php cp_ac_info( __( 'Faturas e movimentos bancários que ainda não conseguimos justificar. Não depende do mês escolhido.', 'contabilidade-pro' ) ); ?>
@@ -201,9 +206,12 @@ function cp_ac_vista_visao_financeira() {
 			</div>
 		</div>
 
+		<h2 class="acm-titulo acm-so-movel"><?php esc_html_e( 'Ver em detalhe', 'contabilidade-pro' ); ?></h2>
+		<div class="acm-grupo acm-detalhe">
+		<div class="acm-grupo acm-sec">
 		<!-- As contas do mês -->
 		<div class="ac-vf-secao-head">
-			<h2 data-acm-nota="<?php esc_attr_e( 'Das vendas ao lucro, custo a custo', 'contabilidade-pro' ); ?>" style="font-size:18px"><?php esc_html_e( 'As contas do mês', 'contabilidade-pro' ); ?></h2>
+			<h2 data-acm-icone="<?php echo esc_attr( cp_ac_icone( 'recibo' ) ); ?>" data-acm-nota="<?php esc_attr_e( 'Das vendas ao lucro, custo a custo', 'contabilidade-pro' ); ?>" style="font-size:18px"><?php esc_html_e( 'As contas do mês', 'contabilidade-pro' ); ?></h2>
 			<?php cp_ac_info( __( 'A Demonstração de Resultados, de cima para baixo: começa nas vendas, tira cada custo e mostra o que fica (margem, EBITDA e lucro). O mês escolhido, o acumulado do ano e o mesmo período do ano passado.', 'contabilidade-pro' ) ); ?>
 			<!-- Tabela ou gráfico em cascata (Work 2026-11-28); a escolha fica neste browser. -->
 			<div class="ac-vf-vista" role="group" aria-label="<?php esc_attr_e( 'Ver as contas em', 'contabilidade-pro' ); ?>">
@@ -220,8 +228,11 @@ function cp_ac_vista_visao_financeira() {
 			<div class="ac-card" id="cp-vf-ebitda" style="padding:22px"></div>
 		</div>
 
+		</div>
+
+		<div class="acm-grupo acm-sec">
 		<!-- Vendas e compras: o que entra e o que sai, mês a mês -->
-		<div><h2 data-acm-nota="<?php esc_attr_e( 'Mês a mês, com o ano passado ao lado', 'contabilidade-pro' ); ?>" style="font-size:18px"><?php esc_html_e( 'Vendas e compras — o que entra e o que sai', 'contabilidade-pro' ); ?></h2></div>
+		<div><h2 data-acm-icone="<?php echo esc_attr( '<path d="M4 20h16"></path><path d="M7 20v-6M12 20V5M17 20v-10"></path>' ); ?>" data-acm-nota="<?php esc_attr_e( 'Mês a mês, com o ano passado ao lado', 'contabilidade-pro' ); ?>" style="font-size:18px"><?php esc_html_e( 'Vendas e compras', 'contabilidade-pro' ); ?><span class="acm-nao-movel"> <?php esc_html_e( '— o que entra e o que sai', 'contabilidade-pro' ); ?></span></h2></div>
 		<div class="ac-vf-duas-col">
 			<div class="ac-card" style="padding:22px">
 				<div class="ac-vf-card-head">
@@ -251,8 +262,11 @@ function cp_ac_vista_visao_financeira() {
 		<div class="ac-card" id="cp-vf-clientes" style="padding:22px" hidden></div>
 
 
+		</div>
+
+		<div class="acm-grupo acm-sec" data-vf-so-real>
 		<!-- Dinheiro: caixa e dívida lado a lado; fôlego por baixo -->
-		<div data-vf-so-real><h2 data-acm-nota="<?php esc_attr_e( 'Caixa e bancos, dívida e quanto tempo dá', 'contabilidade-pro' ); ?>" style="font-size:18px"><?php esc_html_e( 'Dinheiro — tesouraria', 'contabilidade-pro' ); ?></h2></div>
+		<div data-vf-so-real><h2 data-acm-icone="<?php echo esc_attr( cp_ac_icone( 'conta' ) ); ?>" data-acm-nota="<?php esc_attr_e( 'Caixa e bancos, dívida e quanto tempo dá', 'contabilidade-pro' ); ?>" style="font-size:18px"><?php esc_html_e( 'Dinheiro', 'contabilidade-pro' ); ?><span class="acm-nao-movel"> <?php esc_html_e( '— tesouraria', 'contabilidade-pro' ); ?></span></h2></div>
 		<div class="ac-vf-duas-col" data-vf-so-real>
 			<div class="ac-card" style="padding:22px">
 				<div class="ac-stat-label"><?php esc_html_e( 'Dinheiro em caixa e bancos', 'contabilidade-pro' ); ?></div>
@@ -305,8 +319,11 @@ function cp_ac_vista_visao_financeira() {
 			<div class="ac-vf-ponte-scroll"><div id="cp-vf-ponte-grafico" class="ac-vf-ponte-grafico"></div></div>
 		</div>
 
+		</div>
+
+		<div class="acm-grupo acm-sec" data-vf-so-real>
 		<!-- Estado, equipa e solidez -->
-		<div data-vf-so-real><h2 data-acm-nota="<?php esc_attr_e( 'Impostos devidos, custo da equipa e autonomia', 'contabilidade-pro' ); ?>" style="font-size:18px"><?php esc_html_e( 'Estado, equipa e solidez', 'contabilidade-pro' ); ?></h2></div>
+		<div data-vf-so-real><h2 data-acm-icone="<?php echo esc_attr( cp_ac_icone( 'empresa' ) ); ?>" data-acm-nota="<?php esc_attr_e( 'Impostos devidos, custo da equipa e autonomia', 'contabilidade-pro' ); ?>" style="font-size:18px"><?php esc_html_e( 'Estado, equipa e solidez', 'contabilidade-pro' ); ?></h2></div>
 		<div class="ac-vf-grid3-card" data-vf-so-real>
 			<div class="ac-card" style="padding:22px">
 				<div style="display:flex;align-items:center;justify-content:space-between">
@@ -337,13 +354,17 @@ function cp_ac_vista_visao_financeira() {
 			</div>
 		</div>
 
+		</div>
+
 		<!-- Como se compara com empresas como a sua (mes.setor, mes.pme_lider — Work WORK-201) -->
-		<div id="cp-vf-setor-secao" data-vf-so-real hidden>
-			<h2 data-acm-nota="<?php esc_attr_e( 'Os seus números e os do setor', 'contabilidade-pro' ); ?>" style="font-size:18px;margin-bottom:12px"><?php esc_html_e( 'Como se compara com empresas como a sua', 'contabilidade-pro' ); ?></h2>
+		<div id="cp-vf-setor-secao" class="acm-sec" data-vf-so-real hidden>
+			<h2 data-acm-icone="<?php echo esc_attr( '<path d="M4 20h16"></path><path d="M7 20v-6M12 20V5M17 20v-10"></path>' ); ?>" data-acm-nota="<?php esc_attr_e( 'Os seus números e os do setor', 'contabilidade-pro' ); ?>" style="font-size:18px;margin-bottom:12px"><?php esc_html_e( 'Como se compara com empresas como a sua', 'contabilidade-pro' ); ?></h2>
 			<div class="ac-vf-duas-col">
 				<div class="ac-card" id="cp-vf-setor" style="padding:22px" hidden></div>
 				<div class="ac-card" id="cp-vf-pme" style="padding:22px" hidden></div>
 			</div>
+		</div>
+
 		</div>
 
 		<div style="font-size:12px;color:var(--ac-muted);text-align:center;padding:8px 0"><?php esc_html_e( 'Os valores desta página são calculados a partir da contabilidade mensal. Em caso de dúvida, fale connosco.', 'contabilidade-pro' ); ?></div>

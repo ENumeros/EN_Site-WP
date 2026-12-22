@@ -628,6 +628,14 @@
 	.acm-email pre{margin:6px 0 0;font:400 14px/1.5 'Public Sans',system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
 }
 
+/* A abrir a página seguinte (avisoDeNavegacao() em ac-app.js). */
+.acm-a-abrir{display:none}
+@media (max-width:860px){
+	.acm-a-abrir:not([hidden]){display:block;position:fixed;z-index:1000;top:env(safe-area-inset-top,0px);left:0;right:0;height:3px;background:var(--ac-gold);transform-origin:0 50%;animation:acm-a-abrir 6s cubic-bezier(.1,.7,.2,1) both;pointer-events:none}
+}
+@keyframes acm-a-abrir{from{transform:scaleX(.08)}to{transform:scaleX(.94)}}
+@media (prefers-reduced-motion:reduce){.acm-a-abrir:not([hidden]){animation:none}}
+
 /* Ecrãs de 360px: "Documentos" tem de caber inteiro na barra. */
 @media (max-width:380px){
 	.ac-movel-novo .ac-tabbar{padding-left:0;padding-right:0}

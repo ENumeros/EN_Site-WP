@@ -1,0 +1,11 @@
+# Os CSS e JS levam ?ver= com a data do ficheiro (functions.php): quando mudam,
+# o endereço muda, por isso o browser pode guardá-los. Sem isto volta a perguntar
+# por cada um em cada página.
+<IfModule mod_headers.c>
+	<FilesMatch "\.(css|js|woff2)$">
+		Header set Cache-Control "public, max-age=31536000"
+	</FilesMatch>
+	<FilesMatch "\.(png|jpe?g|webp|svg|ico)$">
+		Header set Cache-Control "public, max-age=604800"
+	</FilesMatch>
+</IfModule>

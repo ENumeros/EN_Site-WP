@@ -451,7 +451,47 @@
 		}, true );
 	}
 
+	// Telemóvel: enquanto a página seguinte não chega, uma linha no topo e o
+	// separador tocado já marcado, para se ver que o toque foi aceite.
+	function avisoDeNavegacao() {
+		var linha = document.createElement( 'div' ), espera;
+		linha.className = 'acm-a-abrir';
+		linha.hidden = true;
+		linha.setAttribute( 'aria-hidden', 'true' );
+		document.body.appendChild( linha );
+		var separadores = Array.prototype.slice.call( document.querySelectorAll( '.ac-tabbar-item' ) );
+		var ativo = document.querySelector( '.ac-tabbar-item.is-active' );
+		function marcar( qual ) {
+			separadores.forEach( function ( i ) { i.classList.toggle( 'is-active', i === qual ); } );
+		}
+		function parar() {
+			clearTimeout( espera );
+			linha.hidden = true;
+			marcar( ativo );
+		}
+		function mostrar() {
+			clearTimeout( espera );
+			linha.hidden = false;
+			espera = setTimeout( parar, 15000 ); // se a página não chegar a mudar
+		}
+		// No window, para correr depois dos outros e saber se cancelaram o toque.
+		window.addEventListener( 'click', function ( e ) {
+			var a = e.target.closest ? e.target.closest( 'a[href]' ) : null;
+			if ( ! telemovel.matches || ! a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute( 'download' ) ) return;
+			// Só páginas da app: um PDF ou uma ligação de fora não mudam de ecrã aqui.
+			if ( a.origin !== location.origin || a.pathname !== location.pathname ) return;
+			if ( a.hash && a.search === location.search ) return;
+			mostrar();
+			if ( a.classList.contains( 'ac-tabbar-item' ) ) marcar( a );
+		} );
+		window.addEventListener( 'submit', function ( e ) {
+			if ( telemovel.matches && ! e.defaultPrevented && ! e.target.target ) mostrar();
+		} );
+		window.addEventListener( 'pageshow', function ( e ) { if ( e.persisted ) parar(); } );
+	}
+
 	document.addEventListener( 'DOMContentLoaded', function () {
+		avisoDeNavegacao();
 		detalheEcraInteiro();
 		listasEquipa();
 		avatarEquipa();

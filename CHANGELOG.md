@@ -3,6 +3,11 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.12.2 · Navegação mais fluida
+
+- v2.12.2 · O browser passa a guardar os CSS, JS, letras e imagens do tema (`assets/.htaccess`), em vez de perguntar por cada um em cada página. Os endereços já mudam quando o ficheiro muda.
+- Telemóvel: ao tocar numa opção aparece logo uma linha dourada no topo e o separador fica marcado, enquanto a página seguinte não chega.
+
 ## 2026-12-22 — v2.12.1 · Resumo da equipa no telemóvel: uma só lista de clientes
 
 - v2.12.1 · "Documentos e extratos pedidos" junta todos os clientes, por ordem do código, em vez de os separar por estado. Mantém a frase com o que falta e ganha uma etiqueta: Sem resposta, Incompleto ou Completo. O computador não muda.

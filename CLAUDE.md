@@ -272,7 +272,11 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   no lugar do botão aparece um cadeado com o motivo. Ao
   cliente só se mostra "enviado"; o estado na CentralGest é controlado na
   Work. Só PDF/JPG/PNG (`cp_ac_documento_mimes_permitidos()`), até 10 MB
-  (filtro `cp_ac_documento_max_mb`, valor ainda por avaliar).
+  (filtro `cp_ac_documento_max_mb`, valor ainda por avaliar) ou o limite do
+  alojamento, se for menor (`cp_ac_envio_limites()`, também usado nas
+  respostas a pendentes). Um anexo recusado nunca deixa a resposta gravada;
+  um pedido acima do `post_max_size` (o PHP esvazia-o) volta ao formulário
+  com aviso, e à Work responde 413 `cp_ficheiro_grande`.
   **Destino escolhido pelo cliente** (decisão de 2026-11-13): a Work envia
   as pastas da empresa na CentralGest (`POST cp/v1/documentos/pastas`,
   lista completa, meta `_cp_doc_pastas` = `[{id, nome, anos}]`). No upload o

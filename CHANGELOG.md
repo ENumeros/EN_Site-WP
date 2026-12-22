@@ -3,6 +3,15 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.8.6 · Envio de ficheiros: limites e avisos certos
+
+- v2.8.6 · Respostas a pendentes (Documentos em Falta, Movimentos, Extratos, SAF-T): se o anexo for recusado, a resposta já não é gravada nem aparece "Resposta enviada" sem o ficheiro; o aviso diz o motivo e o tamanho máximo.
+- O tamanho máximo mostrado passa a ser o menor entre o do tema (10 MB nos Documentos) e o do alojamento (`upload_max_filesize`/`post_max_size`), com verificação no browser antes de enviar, por ficheiro e no total.
+- Um envio acima do `post_max_size` volta ao formulário com aviso, em vez de uma página em branco.
+- Um erro logo a seguir a um envio com sucesso já não aparece como sucesso, e no Dashboard um erro de documentos já não mostra também o aviso dos Lembretes.
+- PDFs da Work grandes demais: 413 `cp_ficheiro_grande` com o máximo, em vez de 400 "Ficheiro em falta" ou "Parâmetros em falta".
+- Tema verificado em PHP 8.3 (continua a funcionar em 8.1).
+
 ## 2026-12-22 — v2.8.5 · Banner de cookies: categorias no modo escuro
 
 - v2.8.5 · Em "Ver preferências", no modo escuro, as categorias passam a ter fundo escuro e setas claras (`cookie-banner.css`). O plugin fixa um fundo cinzento-claro, sobre o qual o "Sempre ativo" dourado mal se lia. Modo claro e botões sem alterações.

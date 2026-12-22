@@ -5,9 +5,12 @@ namespace ContabilidadePro\Tests\Unit;
 use Brain\Monkey\Functions;
 
 /**
+ * @covers cp_ac_calc_envio_limites
+ * @covers cp_ac_calc_envio_excedido
  * @covers cp_ac_documento_destino_anterior
  * @covers cp_ac_render_documento_form
  * @covers cp_ac_handle_documento_upload
+ * @covers cp_ac_handle_pendente_resposta
  * @covers cp_ac_render_documentos
  */
 final class DocumentosTest extends TestCase {
@@ -20,6 +23,8 @@ final class DocumentosTest extends TestCase {
 		Functions\when( 'current_time' )->alias( fn( $f ) => [ 'Y' => '2026', 'n' => '11' ][ $f ] );
 		Functions\when( 'absint' )->alias( fn( $v ) => abs( (int) $v ) );
 		Functions\when( 'cp_ac_empresa_ativa' )->justReturn( 5 );
+		Functions\when( 'wp_convert_hr_to_bytes' )->justReturn( 64 * MB_IN_BYTES );
+		Functions\when( 'remove_query_arg' )->returnArg( 2 );
 		Functions\when( 'get_post_meta' )->alias( fn( $id, $chave ) => ( 5 === $id && '_cp_doc_pastas' === $chave ) ? [
 			[ 'id' => '7', 'nome' => 'Compras', 'anos' => [ 2026, 2025 ] ],
 			[ 'id' => '8', 'nome' => 'Vendas', 'anos' => [ 2026, 2025 ] ],
@@ -29,6 +34,44 @@ final class DocumentosTest extends TestCase {
 	protected function tearDown(): void {
 		$_GET = $_POST = $_FILES = [];
 		parent::tearDown();
+	}
+
+	public function test_limites_de_envio_do_alojamento(): void {
+		$mb = MB_IN_BYTES;
+		self::assertSame( [ 'ficheiro' => 2 * $mb, 'pedido' => 8 * $mb - 65536 ], cp_ac_calc_envio_limites( 2 * $mb, 8 * $mb ) );
+		// upload_max_filesize acima do post_max_size: manda o pedido.
+		self::assertSame( 8 * $mb - 65536, cp_ac_calc_envio_limites( 16 * $mb, 8 * $mb )['ficheiro'] );
+		self::assertSame( [ 'ficheiro' => 16 * $mb, 'pedido' => PHP_INT_MAX ], cp_ac_calc_envio_limites( 16 * $mb, 0 ) );   // 0 = sem limite
+	}
+
+	public function test_envio_excedido_so_com_pedido_esvaziado_pelo_php(): void {
+		self::assertTrue( cp_ac_calc_envio_excedido( 9000, 8000, true ) );
+		self::assertFalse( cp_ac_calc_envio_excedido( 9000, 8000, false ) );
+		self::assertFalse( cp_ac_calc_envio_excedido( 100, 8000, true ) );
+		self::assertFalse( cp_ac_calc_envio_excedido( 9000, 0, true ) );
+	}
+
+	/** @dataProvider anexos_recusados */
+	public function test_resposta_com_anexo_recusado_nao_e_gravada( int $erro, string $esperado ): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'wp_verify_nonce' )->justReturn( true );
+		Functions\when( 'sanitize_textarea_field' )->returnArg( 1 );
+		Functions\when( 'wp_list_pluck' )->alias( 'array_column' );
+		Functions\when( 'cp_ac_pendentes_movimentos' )->justReturn( [ [ 'id' => 'm1' ] ] );
+		Functions\when( 'wp_get_referer' )->justReturn( 'https://site/area/?vista=movimentos_a_esclarecer' );
+		Functions\when( 'cp_ac_exigir_ferramenta' )->justReturn( null );
+		Functions\when( 'add_query_arg' )->alias( [ self::class, 'add_query_arg' ] );
+		Functions\when( 'wp_safe_redirect' )->alias( function ( $url ) { throw new \RuntimeException( $url ); } );
+		Functions\expect( 'update_post_meta' )->never();
+		$_POST  = [ 'cp_pendente_nonce' => 'x', 'item_id' => 'm1', 'tipo' => 'movimento', 'texto' => 'com texto' ];
+		$_FILES = [ 'anexo' => [ 'name' => 'a.pdf', 'type' => '', 'tmp_name' => '', 'error' => $erro, 'size' => 0 ] ];
+
+		$this->expectExceptionMessage( $esperado );
+		cp_ac_handle_pendente_resposta();
+	}
+
+	public static function anexos_recusados(): array {
+		return [ 'grande' => [ UPLOAD_ERR_INI_SIZE, 'cp_erro=anexo_grande' ], 'interrompido' => [ UPLOAD_ERR_PARTIAL, 'cp_erro=anexo_falhou' ] ];
 	}
 
 	public function test_destino_anterior_so_se_for_valido_nesta_empresa(): void {

@@ -76,7 +76,7 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 			<div class="ac-status-icon green"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"></path></svg></div>
 			<div><div class="ac-status-title"><?php echo esc_html( $lembretes_titulos[ $lembretes_sucesso ] ); ?></div></div>
 		</div>
-	<?php elseif ( $tem_tarefas && $lembretes_erro ) : ?>
+	<?php elseif ( $tem_tarefas && $lembretes_erro && '' === cp_ac_documento_erro_texto( $lembretes_erro ) ) : ?>
 		<div class="ac-status-banner amber">
 			<div class="ac-status-icon amber"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg></div>
 			<div><div class="ac-status-title"><?php esc_html_e( 'Não foi possível concluir o pedido', 'contabilidade-pro' ); ?></div><div class="ac-status-sub amber"><?php esc_html_e( 'Escreva um texto para o lembrete e tente novamente.', 'contabilidade-pro' ); ?></div></div>
@@ -514,6 +514,8 @@ function cp_ac_render_banner_resposta_pendente() {
 			<div><div class="ac-status-title"><?php esc_html_e( 'Não foi possível enviar', 'contabilidade-pro' ); ?></div><div class="ac-status-sub amber">
 				<?php if ( $tipo_recusado ) : ?>
 					<?php printf( /* translators: %s: tipos aceites, ex. "PDF ou Excel" */ esc_html__( 'Este tipo de ficheiro não é aceite aqui. Envie %s.', 'contabilidade-pro' ), esc_html( cp_ac_pendente_tipos_texto( $tipo_recusado ) ) ); ?>
+				<?php elseif ( '' !== cp_ac_documento_erro_texto( $erro ) ) : ?>
+					<?php echo esc_html( cp_ac_documento_erro_texto( $erro ) ); ?>
 				<?php else : ?>
 					<?php esc_html_e( 'Escreva uma resposta, anexe um ficheiro, ou marque "sem dados", e tente novamente.', 'contabilidade-pro' ); ?>
 				<?php endif; ?>
@@ -1017,6 +1019,7 @@ function cp_ac_render_anexo_pendente_script() {
 		'rotulo'   => __( 'Escolher ou arrastar', 'contabilidade-pro' ),
 		'trocar'   => __( 'Trocar', 'contabilidade-pro' ),
 		'formato'  => __( 'Este tipo de ficheiro não é aceite aqui.', 'contabilidade-pro' ),
+		'grande'   => sprintf( /* translators: %s: tamanho máximo, ex. "16 MB" */ __( 'O ficheiro é demasiado grande. O máximo é %s.', 'contabilidade-pro' ), size_format( cp_ac_envio_limites()['ficheiro'] ) ),
 		'um'       => __( 'Um ficheiro de cada vez — ficou o primeiro.', 'contabilidade-pro' ),
 		'nenhum'   => __( 'Escolha ou arraste o ficheiro primeiro.', 'contabilidade-pro' ),
 	];
@@ -1024,6 +1027,7 @@ function cp_ac_render_anexo_pendente_script() {
 	<script>
 	(function () {
 		var TXT = <?php echo wp_json_encode( $txt ); ?>;
+		var MAX_FICHEIRO = <?php echo (int) cp_ac_envio_limites()['ficheiro']; ?>;
 		function aceite(input, f) {
 			var lista = (input.getAttribute('accept') || '').toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean);
 			if (!lista.length) return true;
@@ -1048,6 +1052,7 @@ function cp_ac_render_anexo_pendente_script() {
 			}
 			input.addEventListener('change', function () {
 				if (input.files[0] && !aceite(input, input.files[0])) { input.value = ''; mostrar(TXT.formato); return; }
+				if (input.files[0] && input.files[0].size > MAX_FICHEIRO) { input.value = ''; mostrar(TXT.grande); return; }
 				mostrar();
 			});
 			['dragenter', 'dragover'].forEach(function (ev) {
@@ -1060,6 +1065,7 @@ function cp_ac_render_anexo_pendente_script() {
 				var fs = e.dataTransfer && e.dataTransfer.files;
 				if (!fs || !fs.length) return;
 				if (!aceite(input, fs[0])) { mostrar(TXT.formato); return; }
+				if (fs[0].size > MAX_FICHEIRO) { mostrar(TXT.grande); return; }
 				var dt = new DataTransfer();
 				dt.items.add(fs[0]);
 				input.files = dt.files;

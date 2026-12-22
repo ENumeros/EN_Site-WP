@@ -40,10 +40,86 @@ function cp_ac_documento_mimes_permitidos() {
 }
 
 // Tamanho máximo por ficheiro, em MB. Ainda por avaliar: 10 MB é um ponto
-// de partida, ajustável pelo filtro sem mexer no código. O limite real
-// também depende do upload_max_filesize do PHP no alojamento.
+// de partida, ajustável pelo filtro sem mexer no código. Nunca promete mais
+// do que o alojamento aceita (cp_ac_envio_limites()).
 function cp_ac_documento_max_bytes() {
-	return (int) apply_filters( 'cp_ac_documento_max_mb', 10 ) * MB_IN_BYTES;
+	return min( (int) apply_filters( 'cp_ac_documento_max_mb', 10 ) * MB_IN_BYTES, cp_ac_envio_limites()['ficheiro'] );
+}
+
+// ─── Limites de envio do alojamento (v2.8.6) ────────────────────────────────
+// Partilhados por Documentos, pelas respostas a pendentes (Documentos em
+// Falta, Movimentos, Extratos, SAF-T) e pelos PDFs que a Work envia.
+
+// Pura (testada): bytes por ficheiro e por pedido, a partir de
+// upload_max_filesize e post_max_size (0 = sem limite). Os 64 KB são folga
+// para os outros campos do formulário.
+function cp_ac_calc_envio_limites( $upload_max, $post_max ) {
+	$pedido = $post_max > 0 ? max( 1, (int) $post_max - 65536 ) : PHP_INT_MAX;
+	return [
+		'ficheiro' => min( $upload_max > 0 ? (int) $upload_max : PHP_INT_MAX, $pedido ),
+		'pedido'   => $pedido,
+	];
+}
+
+function cp_ac_envio_limites() {
+	return cp_ac_calc_envio_limites(
+		wp_convert_hr_to_bytes( ini_get( 'upload_max_filesize' ) ),
+		wp_convert_hr_to_bytes( ini_get( 'post_max_size' ) )
+	);
+}
+
+// Pura (testada): acima do post_max_size o PHP deita fora o pedido inteiro
+// ($_POST e $_FILES vazios), incluindo a ação e o nonce.
+function cp_ac_calc_envio_excedido( $tamanho, $post_max, $vazio ) {
+	return $vazio && $post_max > 0 && (int) $tamanho > $post_max;
+}
+
+function cp_ac_envio_excedido() {
+	return cp_ac_calc_envio_excedido(
+		isset( $_SERVER['CONTENT_LENGTH'] ) ? absint( $_SERVER['CONTENT_LENGTH'] ) : 0,
+		wp_convert_hr_to_bytes( ini_get( 'post_max_size' ) ),
+		empty( $_POST ) && empty( $_FILES )
+	);
+}
+
+// Página de onde veio o formulário, sem o resultado do envio anterior: com o
+// cp_sucesso antigo no endereço, um erro aparecia como "Resposta enviada".
+function cp_ac_envio_voltar() {
+	$voltar = wp_get_referer() ? wp_get_referer() : home_url( '/' );
+	return remove_query_arg( [ 'cp_sucesso', 'cp_erro', 'cp_n', 'cp_recusados' ], $voltar );
+}
+
+// Sem ação no pedido, o admin-post.php devolvia uma página em branco. Não
+// grava nada: só volta ao formulário com a explicação.
+function cp_ac_handle_envio_excedido() {
+	if ( ! cp_ac_envio_excedido() ) return;
+	$voltar = cp_ac_envio_voltar();
+	wp_parse_str( (string) wp_parse_url( $voltar, PHP_URL_QUERY ), $args );
+	// As outras vistas (o "+" abre em todas) não mostram avisos de envio.
+	$com_aviso = [ '', 'documentos', 'documentos_em_falta', 'movimentos_a_esclarecer', 'extratos', 'saft' ];
+	if ( ! in_array( $args['vista'] ?? '', $com_aviso, true ) ) $voltar = add_query_arg( 'vista', 'documentos', $voltar );
+	wp_safe_redirect( add_query_arg( 'cp_erro', 'envio_excedido', $voltar ) );
+	exit;
+}
+add_action( 'admin_post', 'cp_ac_handle_envio_excedido' );
+add_action( 'admin_post_nopriv', 'cp_ac_handle_envio_excedido' );
+
+// O mesmo para a Work: sem isto recebia "Parâmetros em falta: work_id". Só
+// multipart — um corpo JSON não é cortado pelo post_max_size.
+function cp_ac_rest_envio_excedido( $resultado, $servidor, $request ) {
+	if ( null !== $resultado || 0 !== strpos( $request->get_route(), '/cp/v1/' ) ) return $resultado;
+	$tipo = $request->get_content_type();
+	if ( ! $tipo || 'multipart/form-data' !== $tipo['value'] || ! cp_ac_envio_excedido() ) return $resultado;
+	return cp_ac_rest_erro_ficheiro_grande();
+}
+add_filter( 'rest_pre_dispatch', 'cp_ac_rest_envio_excedido', 10, 3 );
+
+function cp_ac_rest_erro_ficheiro_grande() {
+	return new WP_Error(
+		'cp_ficheiro_grande',
+		sprintf( /* translators: %s: tamanho máximo, ex. "16 MB" */ __( 'Ficheiro demasiado grande para o site. O máximo é %s.', 'contabilidade-pro' ), size_format( cp_ac_envio_limites()['ficheiro'] ) ),
+		[ 'status' => 413 ]
+	);
 }
 
 // Quantos ficheiros de uma vez. O PHP também limita (max_file_uploads, 20
@@ -84,6 +160,18 @@ function cp_ac_documento_erro_texto( $erro ) {
 			/* translators: %s: tamanho máximo, ex. "10 MB" */
 			__( 'O ficheiro é demasiado grande. O máximo é %s.', 'contabilidade-pro' ),
 			size_format( cp_ac_documento_max_bytes() )
+		),
+		// Respostas a pendentes: sem limite próprio, só o do alojamento.
+		'anexo_grande'          => sprintf(
+			/* translators: %s: tamanho máximo, ex. "16 MB" */
+			__( 'O ficheiro é demasiado grande e a resposta não foi enviada. O máximo é %s.', 'contabilidade-pro' ),
+			size_format( cp_ac_envio_limites()['ficheiro'] )
+		),
+		'anexo_falhou'          => __( 'O ficheiro não chegou bem e a resposta não foi enviada. Tente novamente.', 'contabilidade-pro' ),
+		'envio_excedido'        => sprintf(
+			/* translators: %s: tamanho máximo do envio, ex. "64 MB" */
+			__( 'O envio é demasiado grande e nada foi enviado. O máximo por envio é %s, com todos os ficheiros juntos.', 'contabilidade-pro' ),
+			size_format( cp_ac_envio_limites()['pedido'] )
 		),
 		'documento_ja_recebido' => __( 'Este documento já foi lançado na contabilidade e não pode ser apagado.', 'contabilidade-pro' ),
 		'documento_destino'     => __( 'Escolha a pasta, o ano e o mês do documento.', 'contabilidade-pro' ),
@@ -191,7 +279,7 @@ function cp_ac_handle_documento_upload() {
 	}
 
 	$empresa_id = cp_ac_empresa_ativa();
-	$voltar     = wp_get_referer() ? wp_get_referer() : home_url( '/' );
+	$voltar     = cp_ac_envio_voltar();
 
 	if ( ! $empresa_id ) {
 		wp_safe_redirect( add_query_arg( 'cp_erro', 'documento_sem_empresa', $voltar ) );
@@ -649,10 +737,23 @@ function cp_ac_render_documento_form_script( $ano_atual, $mes_atual ) {
 			'varios'     => __( '%d ficheiros prontos a enviar', 'contabilidade-pro' ),
 			'demasiados' => cp_ac_documento_erro_texto( 'documento_demasiados' ),
 			'nenhum'     => __( 'Escolha ou arraste pelo menos um documento.', 'contabilidade-pro' ),
+			'grande'     => sprintf( /* translators: 1: nome do ficheiro (preenchido no browser), 2: tamanho máximo */ __( '"%1$s" é demasiado grande. O máximo é %2$s por ficheiro.', 'contabilidade-pro' ), '%s', size_format( cp_ac_documento_max_bytes() ) ),
+			'total'      => sprintf( /* translators: %s: tamanho máximo do envio */ __( 'Os ficheiros juntos passam o máximo de %s por envio. Envie-os em partes.', 'contabilidade-pro' ), size_format( cp_ac_envio_limites()['pedido'] ) ),
 			'fora_um'    => __( '1 ficheiro ficou de fora — só PDF ou imagem (JPG, PNG).', 'contabilidade-pro' ),
 			'fora'       => __( '%d ficheiros ficaram de fora — só PDF ou imagem (JPG, PNG).', 'contabilidade-pro' ),
 		] ); ?>;
 		var ACEITES = /\.(pdf|jpe?g|png)$/i;
+		var MAX_FICHEIRO = <?php echo (int) cp_ac_documento_max_bytes(); ?>, MAX_ENVIO = <?php echo (int) cp_ac_envio_limites()['pedido']; ?>;
+		function grande(nome) { return TXT.grande.replace('%s', function () { return nome; }); }
+		// '' se o servidor aceita estes ficheiros, senão o aviso a mostrar.
+		function excesso(ficheiros) {
+			var total = 0;
+			for (var i = 0; i < ficheiros.length; i++) {
+				if (ficheiros[i].size > MAX_FICHEIRO) return grande(ficheiros[i].name);
+				total += ficheiros[i].size;
+			}
+			return total > MAX_ENVIO ? TXT.total : '';
+		}
 		function ligarZona(form) {
 			var zona = form.querySelector('[data-cp-doc-drop]');
 			if (!zona) return;
@@ -683,20 +784,24 @@ function cp_ac_render_documento_form_script( $ano_atual, $mes_atual ) {
 				lista.hidden = !campo.files.length;
 				var n = campo.files.length;
 				if (n > max) avisar(TXT.demasiados, true);
+				else if (excesso(campo.files)) avisar(excesso(campo.files), true);
 				else if (n) avisar(n === 1 ? TXT.um : TXT.varios.replace('%d', n));
 				else avisar('');
 			}
-			// Largar soma aos já escolhidos, sem repetir; o que não é PDF/imagem fica de fora.
+			// Largar soma aos já escolhidos, sem repetir; o que não é PDF/imagem ou
+			// é demasiado grande fica de fora.
 			function juntar(novos) {
-				var dt = new DataTransfer(), vistos = {}, fora = 0;
+				var dt = new DataTransfer(), vistos = {}, fora = 0, maior = '';
 				Array.prototype.forEach.call(campo.files, function (f) { dt.items.add(f); vistos[f.name + f.size] = true; });
 				Array.prototype.forEach.call(novos, function (f) {
 					if (!ACEITES.test(f.name)) { fora++; return; }
+					if (f.size > MAX_FICHEIRO) { maior = maior || f.name; return; }
 					if (!vistos[f.name + f.size]) { dt.items.add(f); vistos[f.name + f.size] = true; }
 				});
 				campo.files = dt.files;
 				mostrar();
-				if (fora) avisar(fora === 1 ? TXT.fora_um : TXT.fora.replace('%d', fora), true);
+				if (maior) avisar(grande(maior), true);
+				else if (fora) avisar(fora === 1 ? TXT.fora_um : TXT.fora.replace('%d', fora), true);
 			}
 			campo.addEventListener('change', mostrar);
 			['dragenter', 'dragover'].forEach(function (ev) {
@@ -711,6 +816,7 @@ function cp_ac_render_documento_form_script( $ano_atual, $mes_atual ) {
 			form.addEventListener('submit', function (e) {
 				if (!campo.files.length) { e.preventDefault(); avisar(TXT.nenhum, true); }
 				else if (campo.files.length > max) { e.preventDefault(); avisar(TXT.demasiados, true); }
+				else if (excesso(campo.files)) { e.preventDefault(); avisar(excesso(campo.files), true); }
 			});
 		}
 

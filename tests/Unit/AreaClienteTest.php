@@ -311,7 +311,8 @@ final class AreaClienteTest extends TestCase {
 				[ 'id' => '3', 'titulo' => 'Tratada agosto', 'pedido_em' => '', 'mes' => '2026-08', 'estado' => 'tratado' ],
 			],
 		][ $chave ] ?? [] );
-		foreach ( [ 'esc_url', 'esc_attr', 'esc_html', 'admin_url' ] as $fn ) Functions\when( $fn )->returnArg( 1 );
+		foreach ( [ 'esc_url', 'esc_attr', 'esc_html', 'admin_url', 'size_format' ] as $fn ) Functions\when( $fn )->returnArg( 1 );
+		Functions\when( 'wp_convert_hr_to_bytes' )->justReturn( 8388608 );
 		Functions\when( 'cp_ac_vista_url' )->justReturn( '/area/?vista=documentos_em_falta' );
 		Functions\when( 'add_query_arg' )->alias( fn( $k, $v, $u ) => "$u&$k=$v" );
 		Functions\when( 'wp_nonce_field' )->justReturn( '' );

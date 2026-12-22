@@ -1043,6 +1043,9 @@ function cp_ac_rest_erro_empresa_nao_encontrada() {
 // [ 'id' => attachment_id, 'url' => attachment_url ] ou um WP_Error.
 function cp_ac_rest_guardar_ficheiro( $request, $campo ) {
     $ficheiros = $request->get_file_params();
+    if ( in_array( (int) ( $ficheiros[ $campo ]['error'] ?? 0 ), [ UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ], true ) ) {
+        return cp_ac_rest_erro_ficheiro_grande();
+    }
     if ( empty( $ficheiros[ $campo ] ) || UPLOAD_ERR_OK !== $ficheiros[ $campo ]['error'] ) {
         return new WP_Error(
             'cp_ficheiro_em_falta',
@@ -1510,7 +1513,7 @@ function cp_ac_handle_pendente_resposta() {
     // movimento bancário ou sem SAF-T é uma situação real, não um
     // esquecimento (ver inc/area-cliente-vistas.php, vistas Extratos/SAF-T).
     $sem_dados  = in_array( $tipo, [ 'extrato', 'saft' ], true ) && ! empty( $_POST['sem_dados'] );
-    $voltar     = wp_get_referer() ? wp_get_referer() : home_url( '/' );
+    $voltar     = cp_ac_envio_voltar();
 
     // O item tem mesmo de pertencer à empresa ativa do utilizador.
     $listas_por_tipo = [
@@ -1533,6 +1536,14 @@ function cp_ac_handle_pendente_resposta() {
     $anexo_url = '';
     $anexo_nome = '';
     if ( ! $sem_dados && ! empty( $_FILES['anexo'] ) && UPLOAD_ERR_NO_FILE !== $_FILES['anexo']['error'] ) {
+        // Com o anexo recusado não se grava a resposta: o cliente ficava a
+        // pensar que o ficheiro tinha seguido (v2.8.6).
+        $erro_anexo = (int) $_FILES['anexo']['error'];
+        if ( UPLOAD_ERR_OK !== $erro_anexo ) {
+            $grande = in_array( $erro_anexo, [ UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ], true );
+            wp_safe_redirect( add_query_arg( 'cp_erro', $grande ? 'anexo_grande' : 'anexo_falhou', $voltar ) );
+            exit;
+        }
         if ( ! function_exists( 'wp_handle_upload' ) ) {
             require_once ABSPATH . 'wp-admin/includes/file.php';
             require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -1553,13 +1564,15 @@ function cp_ac_handle_pendente_resposta() {
         // (essa lista só tem os anexos com '_cp_doc_cliente').
         $resultado = media_handle_upload( 'anexo', $empresa_id, [], [ 'test_form' => false, 'mimes' => $mimes ] );
         cp_ac_pendente_permitir_tipos( $tipo, false );
-        if ( ! is_wp_error( $resultado ) ) {
-            update_post_meta( $resultado, '_cp_resposta_tipo', $tipo );
-            update_post_meta( $resultado, '_cp_resposta_item', $item_id );
-            $anexo_id   = $resultado;
-            $anexo_url  = wp_get_attachment_url( $resultado );
-            $anexo_nome = $anexo_nome_original;
+        if ( is_wp_error( $resultado ) ) {
+            wp_safe_redirect( add_query_arg( 'cp_erro', 'anexo_falhou', $voltar ) );
+            exit;
         }
+        update_post_meta( $resultado, '_cp_resposta_tipo', $tipo );
+        update_post_meta( $resultado, '_cp_resposta_item', $item_id );
+        $anexo_id   = $resultado;
+        $anexo_url  = wp_get_attachment_url( $resultado );
+        $anexo_nome = $anexo_nome_original;
     }
 
     if ( ! $sem_dados && '' === $texto && ! $anexo_id ) {

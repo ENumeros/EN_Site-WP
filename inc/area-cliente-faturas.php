@@ -565,7 +565,10 @@ function cp_ac_vista_pedir_faturas() {
 		<div class="ac-card" style="padding:14px 18px;color:var(--ac-badge-red-fg)"><?php esc_html_e( 'Não tem acesso a pedir faturas nesta empresa.', 'contabilidade-pro' ); ?></div>
 	<?php endif; ?>
 
-	<div class="ac-card" style="padding:22px" id="cp-fat-form">
+	<?php cp_ac_movel_botao_novo( 'pedir_faturas', '#cp-fat-form', __( 'Novo pedido de fatura', 'contabilidade-pro' ) ); ?>
+
+	<div class="ac-card<?php echo $erros ? ' acm-aberto' : ''; ?>" style="padding:22px" id="cp-fat-form">
+		<?php if ( cp_ac_layout_novo() ) cp_ac_movel_voltar( cp_ac_vista_url( 'pedir_faturas' ), __( 'Pedir faturas', 'contabilidade-pro' ) ); ?>
 		<h3 style="font-size:16px;margin-bottom:16px"><?php esc_html_e( 'Novo pedido', 'contabilidade-pro' ); ?></h3>
 
 		<?php if ( $erros ) : ?>
@@ -684,7 +687,7 @@ function cp_ac_vista_pedir_faturas() {
 			<div style="color:var(--ac-muted);font-size:14px"><?php esc_html_e( 'Ainda não pediu nenhuma fatura.', 'contabilidade-pro' ); ?></div>
 		<?php else : ?>
 			<div class="ac-table-wrap">
-				<table class="ac-table">
+				<table class="ac-table<?php echo cp_ac_layout_novo() ? ' ac-table-cartoes' : ''; ?>">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Pedido em', 'contabilidade-pro' ); ?></th>
@@ -701,11 +704,11 @@ function cp_ac_vista_pedir_faturas() {
 						$o_que = implode( ', ', array_map( function ( $l ) { return $l['descricao']; }, (array) $p['linhas'] ) );
 						?>
 						<tr>
-							<td style="white-space:nowrap"><?php echo esc_html( mysql2date( 'd/m/Y', $p['criado_em'] ) ); ?></td>
-							<td><?php echo esc_html( $p['destinatario']['nome'] ); ?></td>
-							<td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="<?php echo esc_attr( $o_que ); ?>"><?php echo esc_html( $o_que ); ?></td>
-							<td style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap"><?php echo esc_html( cp_ac_fat_euros( $p['totais']['total'] ) ); ?></td>
-							<td>
+							<td class="ac-c-meta" style="white-space:nowrap"><?php echo esc_html( mysql2date( 'd/m/Y', $p['criado_em'] ) ); ?></td>
+							<td class="ac-c-titulo"><?php echo esc_html( $p['destinatario']['nome'] ); ?></td>
+							<td class="ac-c-meta" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="<?php echo esc_attr( $o_que ); ?>"><?php echo esc_html( $o_que ); ?></td>
+							<td class="ac-c-valor" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap"><?php echo esc_html( cp_ac_fat_euros( $p['totais']['total'] ) ); ?></td>
+							<td class="ac-c-meta">
 								<span class="ac-badge ac-badge-<?php echo esc_attr( $cor ); ?>"><?php echo esc_html( $rotulo ); ?></span>
 								<?php if ( 'emitida' === $p['estado'] && ! empty( $p['fatura']['numero'] ) ) : ?>
 									<div class="ac-sec-sub"><?php echo esc_html( $p['fatura']['numero'] ); ?></div>
@@ -713,7 +716,7 @@ function cp_ac_vista_pedir_faturas() {
 									<div class="ac-sec-sub"><?php echo esc_html( $p['motivo'] ); ?></div>
 								<?php endif; ?>
 							</td>
-							<td style="white-space:nowrap">
+							<td class="<?php echo empty( $p['fatura']['anexo_url'] ) && 'enviado' !== $p['estado'] ? 'ac-c-vazio' : 'ac-c-acao'; ?>" style="white-space:nowrap">
 								<?php if ( ! empty( $p['fatura']['anexo_url'] ) ) : ?>
 									<a class="ac-btn ac-btn-ghost" style="padding:7px 12px;font-size:12.5px;text-decoration:none" href="<?php echo esc_url( $p['fatura']['anexo_url'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Ver fatura', 'contabilidade-pro' ); ?></a>
 								<?php elseif ( 'enviado' === $p['estado'] ) : ?>

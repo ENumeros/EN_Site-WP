@@ -613,6 +613,7 @@ function cp_ac_render_mensagens_dropdown_link( $empresa_id ) {
 function cp_ac_render_mensagens_pagina( $empresa_id ) {
 	$conversas = cp_ac_conversas( $empresa_id );
 	?>
+	<?php if ( cp_ac_layout_novo() ) : ?><button type="button" class="ac-btn acm-botao acm-novo acm-so-movel" data-cp-fab-target="cp-nova-conversa-modal"><?php esc_html_e( 'Nova conversa', 'contabilidade-pro' ); ?></button><?php endif; ?>
 	<div class="ac-mensagens-colunas">
 		<div class="ac-mensagens-col-lista">
 			<div class="ac-card" style="padding:22px">

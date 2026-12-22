@@ -28,32 +28,10 @@ function cp_ac_vazio( $titulo, $texto = '' ) {
 
 // ─── Dashboard ──────────────────────────────────────────────────────────────
 
-function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
-	$empresa_id = cp_ac_empresa_ativa();
-
-	$tem_visao_financeira  = cp_ac_tem_ferramenta( 'visao_financeira' );
-	$tem_conta_corrente    = cp_ac_tem_ferramenta( 'conta_corrente' );
-	$tem_calendario_fiscal = cp_ac_tem_ferramenta( 'calendario_fiscal' );
-	$tem_mapas_gestao      = cp_ac_tem_ferramenta( 'mapas_gestao' );
-	$tem_documentos        = cp_ac_tem_ferramenta( 'documentos' );
-	$tem_documentos_falta  = cp_ac_tem_ferramenta( 'documentos_em_falta' );
-	$tem_movimentos        = cp_ac_tem_ferramenta( 'movimentos_a_esclarecer' );
-	$tem_extratos          = cp_ac_tem_ferramenta( 'extratos' );
-	$tem_saft              = cp_ac_tem_ferramenta( 'saft' );
-	$tem_tarefas           = cp_ac_tem_ferramenta( 'tarefas' );
-	$tem_mensagens         = cp_ac_tem_ferramenta( 'mensagens' );
-
+// Avisos depois de um envio (lembretes e documentos): Dashboard, Lembretes e
+// início do telemóvel novo.
+function cp_ac_render_dashboard_avisos( $tem_tarefas, $tem_documentos ) {
 	?>
-	<div>
-		<h1 style="font-size:23px"><?php printf( /* translators: %s: nome do utilizador */ esc_html__( 'Olá, %s', 'contabilidade-pro' ), esc_html( $nome_utilizador ) ); ?></h1>
-		<div class="ac-dash-sub" style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php printf( /* translators: %s: nome da empresa */ esc_html__( 'Situação atual — %s', 'contabilidade-pro' ), esc_html( get_the_title( $empresa_id ) ) ); ?></div>
-	</div>
-
-	<?php if ( ! $tem_visao_financeira && ! $tem_conta_corrente && ! $tem_calendario_fiscal && ! $tem_mapas_gestao && ! $tem_documentos && ! $tem_documentos_falta && ! $tem_movimentos && ! $tem_extratos && ! $tem_saft && ! $tem_tarefas && ! $tem_mensagens ) : ?>
-		<?php cp_ac_vazio( __( 'Ainda não há ferramentas ativadas para esta empresa.', 'contabilidade-pro' ), __( 'Contacte a Entre Números se estiver à espera de acesso a alguma funcionalidade.', 'contabilidade-pro' ) ); ?>
-		<?php return; ?>
-	<?php endif; ?>
-
 	<?php
 	$lembretes_sucesso  = isset( $_GET['cp_sucesso'] ) ? sanitize_key( wp_unslash( $_GET['cp_sucesso'] ) ) : '';
 	$lembretes_erro     = isset( $_GET['cp_erro'] ) ? sanitize_key( wp_unslash( $_GET['cp_erro'] ) ) : '';
@@ -94,6 +72,36 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 			<div><div class="ac-status-title"><?php esc_html_e( 'Não foi possível concluir o pedido', 'contabilidade-pro' ); ?></div><div class="ac-status-sub amber"><?php echo esc_html( cp_ac_documento_erro_texto( $documentos_erro ) ); ?></div></div>
 		</div>
 	<?php endif; ?>
+	<?php
+}
+
+function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
+	$empresa_id = cp_ac_empresa_ativa();
+
+	$tem_visao_financeira  = cp_ac_tem_ferramenta( 'visao_financeira' );
+	$tem_conta_corrente    = cp_ac_tem_ferramenta( 'conta_corrente' );
+	$tem_calendario_fiscal = cp_ac_tem_ferramenta( 'calendario_fiscal' );
+	$tem_mapas_gestao      = cp_ac_tem_ferramenta( 'mapas_gestao' );
+	$tem_documentos        = cp_ac_tem_ferramenta( 'documentos' );
+	$tem_documentos_falta  = cp_ac_tem_ferramenta( 'documentos_em_falta' );
+	$tem_movimentos        = cp_ac_tem_ferramenta( 'movimentos_a_esclarecer' );
+	$tem_extratos          = cp_ac_tem_ferramenta( 'extratos' );
+	$tem_saft              = cp_ac_tem_ferramenta( 'saft' );
+	$tem_tarefas           = cp_ac_tem_ferramenta( 'tarefas' );
+	$tem_mensagens         = cp_ac_tem_ferramenta( 'mensagens' );
+
+	?>
+	<div>
+		<h1 style="font-size:23px"><?php printf( /* translators: %s: nome do utilizador */ esc_html__( 'Olá, %s', 'contabilidade-pro' ), esc_html( $nome_utilizador ) ); ?></h1>
+		<div class="ac-dash-sub" style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php printf( /* translators: %s: nome da empresa */ esc_html__( 'Situação atual — %s', 'contabilidade-pro' ), esc_html( get_the_title( $empresa_id ) ) ); ?></div>
+	</div>
+
+	<?php if ( ! $tem_visao_financeira && ! $tem_conta_corrente && ! $tem_calendario_fiscal && ! $tem_mapas_gestao && ! $tem_documentos && ! $tem_documentos_falta && ! $tem_movimentos && ! $tem_extratos && ! $tem_saft && ! $tem_tarefas && ! $tem_mensagens ) : ?>
+		<?php cp_ac_vazio( __( 'Ainda não há ferramentas ativadas para esta empresa.', 'contabilidade-pro' ), __( 'Contacte a Entre Números se estiver à espera de acesso a alguma funcionalidade.', 'contabilidade-pro' ) ); ?>
+		<?php return; ?>
+	<?php endif; ?>
+
+	<?php cp_ac_render_dashboard_avisos( $tem_tarefas, $tem_documentos ); ?>
 
 	<?php
 	// Próximo prazo em destaque (cartão próprio, por cima das colunas). Sem
@@ -254,9 +262,6 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 		</div>
 	</div>
 
-	<?php if ( $tem_documentos ) : ?>
-		<?php cp_ac_render_documento_modal(); ?>
-	<?php endif; ?>
 	<?php
 	// Mensagens não tem painel no Dashboard — vive no dropdown do
 	// utilizador (topbar) e no atalho do "+", ambos renderizados a nível
@@ -411,6 +416,8 @@ function cp_ac_vista_recibos_vencimento() {
 	<?php if ( empty( $grupos ) ) : ?>
 		<?php cp_ac_vazio( __( 'Sem recibos disponíveis', 'contabilidade-pro' ), __( 'Os recibos de vencimento processados aparecem aqui, mês a mês.', 'contabilidade-pro' ) ); ?>
 	<?php else : ?>
+		<?php if ( cp_ac_layout_novo() ) cp_ac_movel_recibos( $grupos ); ?>
+		<?php if ( cp_ac_layout_novo() ) echo '<div class="acm-so-computador">'; ?>
 		<?php foreach ( $grupos as $grupo ) : ?>
 		<div class="ac-card" style="padding:22px">
 			<div class="ac-sec-head">
@@ -451,6 +458,7 @@ function cp_ac_vista_recibos_vencimento() {
 			</div>
 		</div>
 		<?php endforeach; ?>
+		<?php if ( cp_ac_layout_novo() ) echo '</div>'; ?>
 	<?php endif; ?>
 	<?php
 }
@@ -999,11 +1007,12 @@ function cp_ac_vista_saft() {
 // aviso. Usado nos Documentos em falta, nos Movimentos a esclarecer e na
 // grelha de Extratos/SAF-T. O script imprime-se uma vez por página.
 
-function cp_ac_render_anexo_pendente( $tipo, $obrigatorio = false ) {
+function cp_ac_render_anexo_pendente( $tipo, $obrigatorio = false, $rotulo = '' ) {
+	$rotulo = '' !== $rotulo ? $rotulo : __( 'Escolher ou arrastar', 'contabilidade-pro' );
 	?>
 	<label class="ac-btn ac-btn-ghost ac-anexo-btn" title="<?php esc_attr_e( 'Também pode arrastar o ficheiro para aqui', 'contabilidade-pro' ); ?>">
 		<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5 15 6a3 3 0 0 1 4.2 4.2L11 18.5a4.2 4.2 0 0 1-6-6L13 5"></path></svg>
-		<span data-cp-drop-rotulo><?php esc_html_e( 'Escolher ou arrastar', 'contabilidade-pro' ); ?></span>
+		<span data-cp-drop-rotulo><?php echo esc_html( $rotulo ); ?></span>
 		<input type="file" name="anexo" class="ac-anexo-input" accept="<?php echo esc_attr( cp_ac_pendente_accept( $tipo ) ); ?>" <?php echo $obrigatorio ? 'data-cp-drop-obrigatorio' : ''; ?>>
 	</label>
 	<span class="ac-anexo-nome" data-cp-drop-nome hidden></span>
@@ -1016,7 +1025,6 @@ function cp_ac_render_anexo_pendente_script() {
 	if ( $impresso ) return;
 	$impresso = true;
 	$txt = [
-		'rotulo'   => __( 'Escolher ou arrastar', 'contabilidade-pro' ),
 		'trocar'   => __( 'Trocar', 'contabilidade-pro' ),
 		'formato'  => __( 'Este tipo de ficheiro não é aceite aqui.', 'contabilidade-pro' ),
 		'grande'   => sprintf( /* translators: %s: tamanho máximo, ex. "16 MB" */ __( 'O ficheiro é demasiado grande. O máximo é %s.', 'contabilidade-pro' ), size_format( cp_ac_envio_limites()['ficheiro'] ) ),
@@ -1042,12 +1050,13 @@ function cp_ac_render_anexo_pendente_script() {
 			var nome = form.querySelector('[data-cp-drop-nome]');
 			var rotulo = form.querySelector('[data-cp-drop-rotulo]');
 			if (!input || !nome) return;
+			var ROTULO = rotulo.textContent;
 			function mostrar(aviso) {
 				var f = input.files[0];
 				nome.hidden = !f && !aviso;
 				nome.classList.toggle('is-aviso', !!aviso);
 				nome.textContent = aviso || (f ? f.name : '');
-				rotulo.textContent = f ? TXT.trocar : TXT.rotulo;
+				rotulo.textContent = f ? TXT.trocar : ROTULO;
 				nome.title = nome.textContent;
 			}
 			input.addEventListener('change', function () {
@@ -1257,12 +1266,18 @@ function cp_ac_icone( $nome ) {
 
 /**
  * Barra de separadores (telemóvel), partilhada pela Área de Cliente e pelo
- * Backoffice. $itens: [ chave, rótulo, ícone (interior do svg), url ].
+ * Backoffice. $itens: [ chave, rótulo, ícone (interior do svg), url ]; null
+ * deixa um lugar vazio.
  */
 function cp_ac_render_tabbar_itens( array $itens, $ativa, $badges = [] ) {
 	?>
 	<nav class="ac-tabbar" aria-label="<?php esc_attr_e( 'Navegação principal', 'contabilidade-pro' ); ?>">
 		<?php foreach ( $itens as $item ) :
+			if ( null === $item ) : // lugar do "+" (telemóvel novo, area-cliente-movel.php) ?>
+				<span class="ac-tabbar-vaga" aria-hidden="true"></span>
+				<?php
+				continue;
+			endif;
 			list( $chave, $rotulo, $icone, $url ) = $item;
 			$n = isset( $badges[ $chave ] ) ? (int) $badges[ $chave ] : 0;
 			?>

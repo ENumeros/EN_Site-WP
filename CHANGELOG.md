@@ -3,6 +3,17 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.9.0 · Área de Cliente no telemóvel: nova disposição (desligada)
+
+- v2.9.0 · Nova disposição da Área de Cliente até 860px, atrás de um interruptor (wp-admin → Área de Cliente → Novo telemóvel: Desligado, Equipa, Pilotos, Todos). Vem **desligada**: publicar não muda nada para os clientes. No computador fica tudo igual.
+- Barra de baixo por assunto (Pagar, Documentos, Empresa), que se adapta às ferramentas de cada cliente; Mensagens e conta no topo; o "Mais" passa a ser só a conta. Separadores no topo de cada assunto. Os endereços `?vista=` são os mesmos.
+- Botão "+" com as ações do cliente; se só houver uma, abre-a logo.
+- Novo início: o que há a pagar ao Estado (só guias ainda dentro do prazo), o que falta tratar, conta corrente, vendas dos últimos 6 meses, novidades e lembretes. Cada parte só aparece a quem a tem.
+- "Pedidos": Documentos em Falta, Extratos e SAF-T numa lista só, com filtro (por enviar, entregues, todos) e mês; o envio faz-se na própria linha.
+- Recibos por colaborador e equipa em lista que abre, em vez de tabela larga; pedidos de fatura e de colaborador em ecrã inteiro; Visão financeira por secções que abrem e fecham; botão "Nova conversa" nas Mensagens.
+- Vista cliente: botão "Só o que o cliente vê", para a equipa ver a área com as ferramentas desse cliente.
+- Correções: `?vista=tarefas` abria em branco; a janela de enviar documento estava repetida no dashboard.
+
 ## 2026-12-22 — v2.8.6 · Envio de ficheiros: limites e avisos certos
 
 - v2.8.6 · Respostas a pendentes (Documentos em Falta, Movimentos, Extratos, SAF-T): se o anexo for recusado, a resposta já não é gravada nem aparece "Resposta enviada" sem o ficheiro; o aviso diz o motivo e o tamanho máximo.

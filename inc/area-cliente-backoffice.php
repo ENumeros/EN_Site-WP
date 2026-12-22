@@ -134,6 +134,21 @@ function cp_bo_ferramentas_ativas_clientes( $empresa_id ) {
 	return $cache[ $empresa_id ] = cp_bo_calc_ferramentas_ativas_clientes( cp_ac_empresa_ferramentas_ativas( $empresa_id ), $acessos );
 }
 
+// "Só o que o cliente vê" (v2.9.0): escolha na faixa da pré-visualização,
+// num cookie de sessão. Sem ela a equipa continua a ver todas as ferramentas.
+const CP_BO_COOKIE_VER_SO = 'cp_bo_ver_so';
+
+function cp_bo_ver_so_cliente() {
+	return cp_bo_pre_visualizacao() && ! empty( $_COOKIE[ CP_BO_COOKIE_VER_SO ] );
+}
+
+// O que o cliente vê na empresa. Sem nenhum utilizador-cliente a ver
+// ferramentas (ex.: ainda sem conta criada), vale a matriz da empresa.
+function cp_bo_ferramentas_do_cliente( $empresa_id ) {
+	$ativas = cp_bo_ferramentas_ativas_clientes( $empresa_id );
+	return $ativas ? $ativas : cp_ac_empresa_ferramentas_ativas( $empresa_id );
+}
+
 // Marca no menu da Área de Cliente (só em pré-visualização).
 function cp_bo_marca_ferramenta( $chave ) {
 	$empresa = cp_bo_pre_visualizacao();
@@ -149,8 +164,8 @@ function cp_bo_url_sair_pre_visualizacao( $para = 'cliente' ) {
 	return add_query_arg( 'cp_sair_ver', 'resumo' === $para ? 'resumo' : '1', home_url( '/area-de-cliente/' ) );
 }
 
-function cp_bo_gravar_cookie_ver_empresa( $valor, $expira ) {
-	setcookie( CP_BO_COOKIE_VER_EMPRESA, (string) $valor, [
+function cp_bo_gravar_cookie_ver_empresa( $valor, $expira, $cookie = CP_BO_COOKIE_VER_EMPRESA ) {
+	setcookie( $cookie, (string) $valor, [
 		'expires'  => $expira,
 		'path'     => COOKIEPATH ? COOKIEPATH : '/',
 		'domain'   => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
@@ -171,6 +186,13 @@ function cp_bo_tratar_pre_visualizacao() {
 		cp_bo_gravar_cookie_ver_empresa( '', time() - HOUR_IN_SECONDS );
 		$destino = 'resumo' === $_GET['cp_sair_ver'] ? cp_backoffice_url() : cp_bo_url_vista_cliente();
 		wp_safe_redirect( $e_equipa ? $destino : home_url( '/area-de-cliente/' ) );
+		exit;
+	}
+
+	if ( isset( $_GET['cp_ver_so'] ) && $e_equipa ) {
+		$so = '1' === $_GET['cp_ver_so'];
+		cp_bo_gravar_cookie_ver_empresa( $so ? '1' : '', $so ? 0 : time() - HOUR_IN_SECONDS, CP_BO_COOKIE_VER_SO );
+		wp_safe_redirect( remove_query_arg( 'cp_ver_so' ) );
 		exit;
 	}
 
@@ -227,6 +249,7 @@ function cp_bo_render_faixa_pre_visualizacao() {
 			</span>
 		</span>
 		<span style="display:flex;gap:8px;flex-wrap:wrap">
+			<a class="ac-btn ac-btn-ghost" href="<?php echo esc_url( add_query_arg( 'cp_ver_so', cp_bo_ver_so_cliente() ? '0' : '1' ) ); ?>"><?php echo cp_bo_ver_so_cliente() ? esc_html__( 'Ver todas as ferramentas', 'contabilidade-pro' ) : esc_html__( 'Só o que o cliente vê', 'contabilidade-pro' ); ?></a>
 			<a class="ac-btn ac-btn-ghost" href="<?php echo esc_url( cp_bo_url_sair_pre_visualizacao() ); ?>"><?php esc_html_e( 'Trocar de cliente', 'contabilidade-pro' ); ?></a>
 			<a class="ac-btn ac-btn-ghost" href="<?php echo esc_url( cp_bo_url_sair_pre_visualizacao( 'resumo' ) ); ?>"><?php esc_html_e( 'Voltar ao Backoffice', 'contabilidade-pro' ); ?></a>
 		</span>

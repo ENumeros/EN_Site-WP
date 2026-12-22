@@ -250,6 +250,24 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   opcional, `ac-c-acao`, `ac-c-fim`) para ficar em cartões no telemóvel.
   Janelas novas: `.ac-modal` (+ `id-backdrop`) já ficam folha com arrastar
   e "voltar" sem código extra.
+  **Disposição nova (v2.9.0, só cliente):** `inc/area-cliente-movel.php`,
+  `area-cliente-movel.css` e `ac-movel.js` (classes `acm-*`), só até 860px e
+  só se `cp_ac_layout_novo()` (opção `cp_layout_movel`: desligado, equipa,
+  pilotos, todos; wp-admin → Área de Cliente → Novo telemóvel). A página
+  leva `ac-movel-novo` no body; `.acm-so-movel`/`.acm-so-computador`
+  separam o que cada largura mostra. O computador não pode mudar. Enquanto o
+  interruptor existir, as duas disposições têm de funcionar.
+  Ferramenta nova: além do que está acima, entra em `cp_ac_hubs_mapa()`
+  (Pagar, Documentos ou Empresa), senão o cliente não a encontra na nova.
+  Ecrãs próprios em `inc/area-cliente-movel-ecras.php`: "Pedidos" junta
+  `documentos_em_falta`, `extratos` e `saft` (cada `?vista=` abre a mesma
+  lista, com a sua ferramenta primeiro; `?pedidos=` e `?pmes=` filtram), com
+  a vista de sempre ao lado em `.acm-so-computador`. Mudar um formulário de
+  resposta implica mudar os dois sítios. `#cp-fat-form` e `#cp-colab-novo`
+  abrem em ecrã inteiro por `:target`. Secção nova na Visão financeira:
+  `<h2 data-acm-nota="…">` para abrir e fechar no telemóvel.
+  Início e contagens: só guias dentro do prazo (o site não sabe se as
+  antigas foram pagas; nunca diz "em atraso"). Funções puras em `MovelTest`.
   Capturas da PWA: `assets/img/pwa/` (cliente) e `assets/img/pwa/equipa/`
   (Backoffice), sempre com dados de demonstração.
 
@@ -479,7 +497,9 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   prioridade 1, `cp_bo_tratar_pre_visualizacao()`), `cp_ac_user_empresas()`
   e `cp_ac_empresa_ativa()` do próprio utilizador devolvem essa empresa e
   `cp_ac_tem_ferramenta()` devolve true para **todas** as ferramentas que
-  existem (a equipa vê tudo, mesmo o que o cliente não vê). No menu, as que
+  existem (a equipa vê tudo, mesmo o que o cliente não vê), exceto com "Só
+  o que o cliente vê" ligado na faixa (`?cp_ver_so=1|0`, cookie
+  `cp_bo_ver_so`, `cp_bo_ferramentas_do_cliente()`). No menu, as que
   estão ativas para pelo menos um utilizador-cliente ativo da empresa
   (empresa ∩ acessos, sem equipa nem contas `_cp_inativo`) levam um ✓
   (`cp_bo_marca_ferramenta()`); Lembretes e Mensagens, sem entrada no menu,

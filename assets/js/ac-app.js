@@ -16,6 +16,9 @@
 		var meta = document.getElementById( 'ac-theme-color' );
 		if ( ! meta ) return;
 		var cor = getComputedStyle( document.documentElement ).getPropertyValue( '--ac-surface' ).trim();
+		// Telemóvel novo: o topo é escuro também no modo claro.
+		var topo = document.querySelector( '.ac-movel-novo .ac-topbar' );
+		if ( topo ) cor = getComputedStyle( topo ).backgroundColor;
 		if ( cor ) meta.setAttribute( 'content', cor );
 	}
 

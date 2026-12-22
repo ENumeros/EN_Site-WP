@@ -372,8 +372,12 @@ add_action( 'template_redirect', 'cp_ac_handle_pedidos_url' );
 
 function cp_ac_tem_ferramenta( $chave ) {
 	// Equipa em "Vista cliente": vê todas as ferramentas que existem, mesmo
-	// as que o cliente não vê (a marca no menu diz quais estão ativas).
+	// as que o cliente não vê (a marca no menu diz quais estão ativas) —
+	// ou, se o escolheu na faixa do topo, só as que o cliente vê.
 	if ( function_exists( 'cp_bo_pre_visualizacao' ) && cp_bo_pre_visualizacao() ) {
+		if ( cp_bo_ver_so_cliente() ) {
+			return in_array( $chave, cp_bo_ferramentas_do_cliente( cp_bo_pre_visualizacao() ), true );
+		}
 		return array_key_exists( $chave, cp_ac_ferramentas() );
 	}
 	$empresa = cp_ac_empresa_ativa();

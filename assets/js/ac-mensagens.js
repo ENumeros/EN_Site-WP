@@ -155,6 +155,11 @@
 				}
 				var temPorLer = dados.por_ler_total > 0;
 				if ( avatarBadge ) avatarBadge.hidden = ! temPorLer;
+				// Ícone de mensagens no topo (telemóvel novo).
+				document.querySelectorAll( '[data-acm-mensagens]' ).forEach( function ( el ) {
+					el.hidden = ! temPorLer;
+					el.textContent = dados.por_ler_total > 9 ? '9+' : dados.por_ler_total;
+				} );
 				if ( dropdownBadge ) {
 					dropdownBadge.hidden = ! temPorLer;
 					dropdownBadge.textContent = dados.por_ler_total;

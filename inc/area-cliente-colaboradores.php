@@ -331,7 +331,7 @@ function cp_ac_vista_colaboradores() {
 			<h1 style="font-size:23px"><?php esc_html_e( 'Colaboradores', 'contabilidade-pro' ); ?></h1>
 			<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Os colaboradores da empresa, tal como estão registados na contabilidade.', 'contabilidade-pro' ); ?></div>
 		</div>
-		<button type="button" class="ac-btn ac-btn-primary" onclick="var f=document.getElementById('cp-colab-novo');f.hidden=false;f.scrollIntoView({behavior:'smooth'});document.getElementById('cp-colab-nome').focus()">+ <?php esc_html_e( 'Novo colaborador', 'contabilidade-pro' ); ?></button>
+		<button type="button" class="ac-btn ac-btn-primary<?php echo cp_ac_layout_novo() ? ' acm-nao-movel' : ''; ?>" onclick="var f=document.getElementById('cp-colab-novo');f.hidden=false;f.scrollIntoView({behavior:'smooth'});document.getElementById('cp-colab-nome').focus()">+ <?php esc_html_e( 'Novo colaborador', 'contabilidade-pro' ); ?></button>
 	</div>
 
 	<?php if ( 'colab_pedido' === $ok ) : ?>
@@ -344,7 +344,10 @@ function cp_ac_vista_colaboradores() {
 		<div class="ac-card" style="padding:14px 18px;color:var(--ac-badge-red-fg)"><?php esc_html_e( 'Não tem acesso aos colaboradores desta empresa.', 'contabilidade-pro' ); ?></div>
 	<?php endif; ?>
 
-	<div class="ac-card" style="padding:22px" id="cp-colab-novo"<?php echo $erros ? '' : ' hidden'; ?>>
+	<?php cp_ac_movel_botao_novo( 'colaboradores', '#cp-colab-novo', __( 'Registar novo colaborador', 'contabilidade-pro' ) ); ?>
+
+	<div class="ac-card<?php echo $erros ? ' acm-aberto' : ''; ?>" style="padding:22px" id="cp-colab-novo"<?php echo $erros ? '' : ' hidden'; ?>>
+		<?php if ( cp_ac_layout_novo() ) cp_ac_movel_voltar( cp_ac_vista_url( 'colaboradores' ), __( 'Colaboradores', 'contabilidade-pro' ) ); ?>
 		<h3 style="font-size:16px;margin-bottom:6px"><?php esc_html_e( 'Novo colaborador', 'contabilidade-pro' ); ?></h3>
 		<div style="color:var(--ac-muted);font-size:13px;margin-bottom:16px"><?php esc_html_e( 'Envie-nos os dados e tratamos do registo. Se faltar alguma coisa, contactamos.', 'contabilidade-pro' ); ?></div>
 		<?php if ( $erros ) : ?>
@@ -370,7 +373,7 @@ function cp_ac_vista_colaboradores() {
 				<textarea id="cp-colab-obs" name="observacoes" rows="3" maxlength="1000" placeholder="<?php esc_attr_e( 'Data de início, horário, vencimento…', 'contabilidade-pro' ); ?>"><?php echo esc_textarea( $ant['observacoes'] ?? '' ); ?></textarea></div>
 			<div class="ac-colab-largo" style="display:flex;gap:8px">
 				<button type="submit" class="ac-btn ac-btn-primary"><?php esc_html_e( 'Enviar pedido', 'contabilidade-pro' ); ?></button>
-				<button type="button" class="ac-btn ac-btn-ghost" onclick="document.getElementById('cp-colab-novo').hidden=true"><?php esc_html_e( 'Cancelar', 'contabilidade-pro' ); ?></button>
+				<button type="button" class="ac-btn ac-btn-ghost acm-nao-movel" onclick="document.getElementById('cp-colab-novo').hidden=true"><?php esc_html_e( 'Cancelar', 'contabilidade-pro' ); ?></button>
 			</div>
 		</form>
 	</div>
@@ -379,7 +382,7 @@ function cp_ac_vista_colaboradores() {
 	<div class="ac-card" style="padding:22px">
 		<div class="ac-sec-head"><h3 style="font-size:16px"><?php esc_html_e( 'Os seus pedidos', 'contabilidade-pro' ); ?></h3></div>
 		<div class="ac-table-wrap">
-			<table class="ac-table">
+			<table class="ac-table<?php echo cp_ac_layout_novo() ? ' ac-table-cartoes' : ''; ?>">
 				<thead>
 					<tr>
 						<th><?php esc_html_e( 'Pedido em', 'contabilidade-pro' ); ?></th>
@@ -394,16 +397,16 @@ function cp_ac_vista_colaboradores() {
 					list( $rotulo, $cor ) = cp_ac_colab_estado_info( $p['estado'] );
 					?>
 					<tr>
-						<td style="white-space:nowrap"><?php echo esc_html( mysql2date( 'd/m/Y', $p['criado_em'] ) ); ?></td>
-						<td><?php echo esc_html( $p['dados']['nome'] ); ?></td>
-						<td><?php echo esc_html( $p['dados']['categoria'] ?: '—' ); ?></td>
-						<td>
+						<td class="ac-c-meta" style="white-space:nowrap"><?php echo esc_html( mysql2date( 'd/m/Y', $p['criado_em'] ) ); ?></td>
+						<td class="ac-c-titulo"><?php echo esc_html( $p['dados']['nome'] ); ?></td>
+						<td class="ac-c-meta"><?php echo esc_html( $p['dados']['categoria'] ?: '—' ); ?></td>
+						<td class="ac-c-meta">
 							<span class="ac-badge ac-badge-<?php echo esc_attr( $cor ); ?>"><?php echo esc_html( $rotulo ); ?></span>
 							<?php if ( 'recusado' === $p['estado'] && '' !== $p['motivo'] ) : ?>
 								<div class="ac-sec-sub"><?php echo esc_html( $p['motivo'] ); ?></div>
 							<?php endif; ?>
 						</td>
-						<td style="white-space:nowrap">
+						<td class="<?php echo 'enviado' === $p['estado'] ? 'ac-c-acao' : 'ac-c-vazio'; ?>" style="white-space:nowrap">
 							<?php if ( 'enviado' === $p['estado'] ) : ?>
 								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Cancelar este pedido?', 'contabilidade-pro' ) ); ?>')">
 									<?php wp_nonce_field( 'cp_colaborador_cancelar', 'cp_colab_nonce' ); ?>
@@ -425,7 +428,8 @@ function cp_ac_vista_colaboradores() {
 	<?php if ( ! $lista ) : ?>
 		<?php cp_ac_vazio( __( 'Ainda sem colaboradores', 'contabilidade-pro' ), __( 'Os colaboradores registados na contabilidade aparecem aqui.', 'contabilidade-pro' ) ); ?>
 	<?php else : ?>
-	<div class="ac-card" style="padding:22px">
+	<?php if ( cp_ac_layout_novo() ) cp_ac_movel_equipa( $lista ); ?>
+	<div class="ac-card<?php echo cp_ac_layout_novo() ? ' acm-nao-movel' : ''; ?>" style="padding:22px">
 		<div class="ac-sec-head">
 			<div>
 				<h3 style="font-size:16px"><?php esc_html_e( 'Equipa', 'contabilidade-pro' ); ?></h3>

@@ -13,6 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 /** Pura (testada): "agora", "há 12 min", "há 2 h" ou "ontem"; '' se for mais antigo. Datas Y-m-d H:i:s no fuso do site. */
 function cp_ac_calc_quando( $data, $agora ) {
+	if ( ! $data ) return ''; // strtotime( ' UTC' ) seria a hora atual
 	$t = strtotime( $data . ' UTC' );
 	$a = strtotime( $agora . ' UTC' );
 	if ( ! $t || ! $a ) return '';

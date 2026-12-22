@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.8.4 · Política de Privacidade: aviso de instalação da app
+
+- v2.8.4 · A tabela de cookies passa a incluir `cp-pwa-aviso-fechado` (armazenamento local: lembra que o cliente fechou o aviso para instalar a app).
+
 ## 2026-12-22 — v2.8.3 · Política de Privacidade e banner de cookies
 
 - v2.8.3 · Política de Privacidade (`page-politica-de-privacidade.php` e a cópia `page-politica-privacidade.php`): textos de "Que dados recolhemos" e "Estatísticas de utilização do site" revistos (Google Analytics só com consentimento, dados da Área de Cliente) e secção nova "Cookies e tecnologias semelhantes" (`#cookies`), com tabela de nome, finalidade e duração. Data: dezembro de 2026.

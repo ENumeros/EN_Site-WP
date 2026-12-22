@@ -70,6 +70,11 @@
                             <td data-label="<?php esc_attr_e( 'Duração', 'contabilidade-pro' ); ?>"><?php esc_html_e( 'Até limpar os dados do navegador', 'contabilidade-pro' ); ?></td>
                         </tr>
                         <tr>
+                            <td data-label="<?php esc_attr_e( 'Nome', 'contabilidade-pro' ); ?>"><?php esc_html_e( 'cp-pwa-aviso-fechado', 'contabilidade-pro' ); ?></td>
+                            <td data-label="<?php esc_attr_e( 'Finalidade', 'contabilidade-pro' ); ?>"><?php esc_html_e( 'Na Área de Cliente, lembrar que fechou o aviso para instalar a app (armazenamento local)', 'contabilidade-pro' ); ?></td>
+                            <td data-label="<?php esc_attr_e( 'Duração', 'contabilidade-pro' ); ?>"><?php esc_html_e( 'Até limpar os dados do navegador', 'contabilidade-pro' ); ?></td>
+                        </tr>
+                        <tr>
                             <td data-label="<?php esc_attr_e( 'Nome', 'contabilidade-pro' ); ?>"><?php esc_html_e( '_ga, _ga_*', 'contabilidade-pro' ); ?></td>
                             <td data-label="<?php esc_attr_e( 'Finalidade', 'contabilidade-pro' ); ?>"><?php esc_html_e( 'Estatísticas do Google Analytics', 'contabilidade-pro' ); ?></td>
                             <td data-label="<?php esc_attr_e( 'Duração', 'contabilidade-pro' ); ?>"><?php esc_html_e( 'Até 2 anos', 'contabilidade-pro' ); ?></td>

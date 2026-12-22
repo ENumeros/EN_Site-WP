@@ -3,6 +3,14 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.12.0 · Telemóvel: todos os ecrãs redesenhados, cliente e equipa
+
+- v2.12.0 · Todos os ecrãs do cliente e da equipa até 860px com o mesmo desenho: valor principal em destaque, listas em vez de tabelas, datas curtas, estados em pastilha. O computador não muda.
+- Cliente: Pagamentos por data limite, com os anteriores recolhidos; Conta corrente por mês; Calendário em lista; Visão financeira com barras dos últimos 6 meses, escolha direta do mês e "Ver valores" por baixo dos gráficos; Movimentos, Documentos, Mapas, Faturas, Lembretes, Conta e troca de empresa.
+- Mensagens (cliente e equipa) em ecrã inteiro, com dias e horas; quem subiu para reler já não é puxado para o fim. Arquivar e apagar passam para os três pontos da conversa.
+- Equipa: Resumo por cliente, com o que falta em palavras; Recebimentos separados em "Para rever" e "Prontos a emitir"; Contas correntes e Vista cliente com procura; Mensagens com as que esperam resposta primeiro; Lembretes de todas as empresas numa só lista. O formulário de emitir recibos é o mesmo.
+- Correções: "+" para uma ação da página em que já se está não abria o formulário no telemóvel; a janela de enviar documento do "+" não verificava os campos na página Documentos (também no computador).
+
 ## 2026-12-22 — v2.11.0 · Telemóvel: base gráfica comum e página de iniciar sessão
 
 - v2.11.0 · Área de Cliente e Backoffice passam a partilhar as mesmas regras até 860px: seis tamanhos de letra, três cantos, botões com 44px, estados em pastilha com fundo, valores na cor do texto em vez de dourado. O computador não muda.

@@ -267,7 +267,19 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   a vista de sempre ao lado em `.acm-so-computador`. Mudar um formulário de
   resposta implica mudar os dois sítios. `#cp-fat-form` e `#cp-colab-novo`
   abrem em ecrã inteiro por `:target`. Secção nova na Visão financeira:
-  `<h2 data-acm-nota="…">` para abrir e fechar no telemóvel.
+  bloco `.acm-sec` com `<h2 data-acm-icone="…" data-acm-nota="…">` para abrir
+  e fechar no telemóvel.
+  **Vistas com versão própria no telemóvel (v2.12.0)**, chamadas pela vista
+  de sempre, que fica só para o computador: `area-cliente-movel-pagar.php`
+  (Pagamentos, Conta corrente, Calendário), `-docs.php` (Movimentos,
+  Documentos, Mapas, Faturas, Lembretes, Conta), `-conversas.php` (Mensagens
+  de cliente e equipa, página da empresa, Lembretes da equipa) e
+  `-equipa.php` (Resumo, Recebimentos, Contas correntes, Envios, Vista
+  cliente). Um campo, ação ou estado novo nestas vistas entra nos dois
+  sítios. O detalhe de recebimentos e de contas é o painel do computador,
+  aberto por `data-acm-abrir` (`ac-app.js`); o formulário de emitir recibos é
+  só um. Na lista de conversas do cliente, `cp_ac_movel_linha_conversa()`
+  (PHP) e `linhaConversaMovel()` (JS) têm de ficar iguais.
   Início e contagens: só guias dentro do prazo (o site não sabe se as
   antigas foram pagas; nunca diz "em atraso"). Funções puras em `MovelTest`.
   Capturas da PWA: `assets/img/pwa/` (cliente) e `assets/img/pwa/equipa/`
@@ -581,7 +593,8 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   Cliente (`cp_ac_render_tarefas()`/`cp_ac_render_mensagens()`, ver
   secção "Área de Cliente" acima), não um ecrã novo construído do zero.
   Partilham o mesmo seletor de empresa (`$bo_empresa_id`) — uma escolha
-  só, não uma por secção. Não tratar isto como precedente para
+  só, não uma por secção (no telemóvel são dois separadores da página da
+  empresa, e sem empresa escolhida vêem-se os lembretes de todas). Não tratar isto como precedente para
   adicionar outra gestão aqui sem decisão igualmente explícita.
 - **Recebimentos (segunda exceção deliberada, decidida a 2026-11-19 — WORK-175
   fase 2)**: `inc/area-cliente-recebimentos.php`, vista `?vista=recebimentos`.

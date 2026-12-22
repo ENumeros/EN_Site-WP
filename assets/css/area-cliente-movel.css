@@ -61,7 +61,7 @@
 	.acm-blocos section{min-width:0}
 	.acm-titulo{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin:0 2px 9px;color:var(--ac-text)}
 	.acm-titulo-linha{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-	.acm-titulo-linha a{font-size:14px;font-weight:600;color:var(--ac-badge-amber-fg);padding:10px 2px;margin:-10px 0}
+	.acm-titulo-linha a{font-size:14px;font-weight:600;color:var(--ac-badge-amber-fg);padding:14px 2px;margin:-14px 0}
 
 	.acm-cartao{overflow:hidden}
 	.acm-linha{display:flex;align-items:center;gap:12px;min-height:44px;padding:12px 14px;color:var(--ac-text)}
@@ -258,7 +258,7 @@
 	.ac-movel-novo .ac-empresa-row{min-height:56px;box-sizing:border-box;font-size:15px}
 }
 
-/* ─── Pacote A: separador "Pagar" (area-cliente-movel-pagar.php) ───────── */
+/* ─── Separador "Pagar" (area-cliente-movel-pagar.php) ───────── */
 @media (max-width:860px){
 	.acm-destaque .acm-atraso{margin-top:6px;color:var(--ac-badge-amber-fg);font-weight:600}
 	.acm-destaque .acm-par.is-so{margin-top:-16px;border-top:none}
@@ -281,7 +281,7 @@
 	.acm-passado .acm-icone{background:var(--ac-bg);color:var(--ac-muted)}
 }
 
-/* ─── Pacote B: ecrãs do cliente ─────────────────────────────────────────── */
+/* ─── Ecrãs do cliente ─────────────────────────────────────────── */
 @media (max-width:860px){
 	.ac-movel-novo .ac-content h1[style*="font-size:23px"]{font-size:24px!important}
 	.ac-movel-novo .acm-ecra .acm-botao{margin-top:0}
@@ -354,7 +354,7 @@
 	.ac-movel-novo .acm-empresa-nome{flex:1;min-width:0;overflow-wrap:anywhere}
 }
 
-/* ─── Pacote C: Visão financeira ────────────────────────────────────────── */
+/* ─── Visão financeira ────────────────────────────────────────── */
 @media (max-width:860px){
 	.ac-movel-novo #cp-vf-root{gap:16px}
 
@@ -460,7 +460,7 @@
 	.ac-movel-novo .acm-vf-valores small{display:block;font-size:12px;font-weight:400;color:var(--ac-muted)}
 }
 
-/* ─── Pacote D: mensagens, conversa aberta e página da empresa (equipa) ─── */
+/* ─── Mensagens, conversa aberta e página da empresa (equipa) ─── */
 @media (max-width:860px){
 	/* Lista de conversas. */
 	.ac-movel-novo .acm-linha.ac-conversa-row-click{flex:none;flex-direction:row;gap:12px;padding:12px 14px;border-radius:0}
@@ -540,7 +540,7 @@
 	.ac-movel-novo :is(.acm-apagar,.acm-menu summary,.acm-conversa-cab>a):focus-visible{outline:2px solid var(--ac-gold);outline-offset:-2px}
 }
 
-/* ─── Pacote E: Backoffice da equipa ───────────────────────────────────────── */
+/* ─── Backoffice da equipa ───────────────────────────────────────── */
 @media (max-width:860px){
 	.acm-erro,.acm-destaque p.acm-erro{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--ac-badge-red-fg)}
 	.acm-rodape{margin:10px 2px 0;font-size:14px;color:var(--ac-muted)}

@@ -137,7 +137,7 @@ else :
 					<button type="button" class="ac-sidebar-toggle" id="ac-sidebar-toggle" aria-expanded="false" aria-controls="ac-sidebar" aria-label="<?php esc_attr_e( 'Abrir menu', 'contabilidade-pro' ); ?>">
 						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
 					</button>
-					<span class="ac-empresa-chip"><?php esc_html_e( 'Equipa', 'contabilidade-pro' ); ?></span>
+					<span class="ac-empresa-chip"><span class="acm-so-computador"><?php esc_html_e( 'Equipa', 'contabilidade-pro' ); ?></span><span class="acm-so-movel"><?php esc_html_e( 'Backoffice', 'contabilidade-pro' ); ?></span></span>
 					<?php if ( $bo_resumo['work_recolha'] ) : ?>
 						<span class="ac-badge ac-badge-green ac-topbar-sinc"><?php echo esc_html( sprintf( __( 'A Work recolheu documentos %s', 'contabilidade-pro' ), cp_bo_ha( $bo_resumo['work_recolha'] ) ) ); ?></span>
 					<?php endif; ?>

@@ -140,14 +140,23 @@ function cp_enqueue_assets() {
             true
         );
 
+        // Procura nas listas de telemóvel (cp_ac_movel_procura()).
+        wp_enqueue_script(
+            'cp-ac-movel-lista',
+            get_template_directory_uri() . '/assets/js/ac-movel-lista.js',
+            [],
+            '1.0.0-' . filemtime( get_template_directory() . '/assets/js/ac-movel-lista.js' ),
+            true
+        );
+
         // Telemóvel (inc/area-cliente-movel.php).
+        wp_enqueue_style(
+            'cp-area-cliente-movel',
+            get_template_directory_uri() . '/assets/css/area-cliente-movel.css',
+            [ 'cp-area-cliente' ],
+            '1.0.0-' . filemtime( get_template_directory() . '/assets/css/area-cliente-movel.css' )
+        );
         if ( is_page( 'area-de-cliente' ) && is_user_logged_in() ) {
-            wp_enqueue_style(
-                'cp-area-cliente-movel',
-                get_template_directory_uri() . '/assets/css/area-cliente-movel.css',
-                [ 'cp-area-cliente' ],
-                '1.0.0-' . filemtime( get_template_directory() . '/assets/css/area-cliente-movel.css' )
-            );
             wp_enqueue_script(
                 'cp-ac-movel',
                 get_template_directory_uri() . '/assets/js/ac-movel.js',
@@ -423,99 +432,48 @@ function cp_bloquear_registo_publico() {
 add_action( 'login_init', 'cp_bloquear_registo_publico' );
 
 // ─── Página de início de sessão personalizada ──────────────────────────────
-// Dá à página de login (wp-login.php) a imagem da marca em vez do ecrã
-// genérico do WordPress: mesma paleta escura e tipografia da página
-// "Em construção" que existia antes do lançamento.
+// Dá à página de login (wp-login.php: iniciar sessão, recuperar e definir a
+// senha) a imagem da Área de Cliente: fundo azul-marinho e cartão branco. As
+// cores estão aqui porque a página não carrega o CSS do tema; são as --ac-*
+// de area-cliente.css.
 
 function cp_login_estilos() {
+    $logo = get_template_directory_uri() . '/assets/img/monogram.png';
+    wp_enqueue_style( 'cp-fonts', get_template_directory_uri() . '/assets/css/fonts.css', [], '1.0.0' );
     ?>
+    <meta name="theme-color" content="#1F3752">
     <style>
-        body.login {
-            background: #0f1115;
-            font-family: 'Public Sans', Arial, sans-serif;
-        }
-        body.login #login h1 a {
-            background-image: none;
-            width: auto;
-            height: auto;
-            text-indent: 0;
-            overflow: visible;
-            font-family: Georgia, 'Fraunces', serif;
-            font-weight: 500;
-            font-size: 1.8rem;
-            color: #f5f5f0;
-            text-align: center;
-            display: block;
-            pointer-events: none;
-        }
-        body.login #login {
-            width: 25rem;
-        }
-        body.login #login form,
-        body.login #login .message,
-        body.login #login #backtoblog,
-        body.login #login #nav {
-            background: #181b21;
-            border: 1px solid #2a2e37;
-            border-radius: 12px;
-        }
-        body.login #login #backtoblog,
-        body.login #login #nav {
-            background: transparent;
-            border: none;
-            text-align: center;
-        }
-        body.login #login form {
-            box-shadow: 0 8px 28px rgba(0,0,0,.35);
-            padding: 2rem;
-        }
-        body.login #login label,
-        body.login #login #backtoblog a,
-        body.login #login #nav a {
-            color: #cfd1d6;
-        }
-        body.login .input,
-        body.login input[type="text"],
-        body.login input[type="password"] {
-            background: #0f1115;
-            border: 1px solid #2a2e37;
-            color: #f5f5f0;
-            box-shadow: none;
-            font-size: 16px;
-            padding: 10px 14px;
-        }
-        body.login .input:focus,
-        body.login input[type="text"]:focus,
-        body.login input[type="password"]:focus {
-            border-color: #8b8fff;
-            box-shadow: 0 0 0 1px #8b8fff;
-        }
-        body.login .wp-core-ui .button-primary {
-            background: #6c63ff;
-            border-color: #6c63ff;
-            box-shadow: none;
-            text-shadow: none;
-            border-radius: 8px;
-        }
-        body.login .wp-core-ui .button-primary:hover,
-        body.login .wp-core-ui .button-primary:focus {
-            background: #574fe0;
-            border-color: #574fe0;
-        }
-        body.login #login_error,
-        body.login .message {
-            border-left-color: #6c63ff;
-            background: #181b21;
-            color: #f5f5f0;
-        }
-        body.login #nav a,
-        body.login #backtoblog a {
-            text-decoration: none;
-        }
-        body.login #nav a:hover,
-        body.login #backtoblog a:hover {
-            color: #f5f5f0;
-        }
+        body.login{background:#1F3752;color:#1F3752;font-family:'Public Sans',system-ui,sans-serif;min-height:100vh;height:auto}
+        body.login *{box-sizing:border-box}
+        body.login #login{width:100%;max-width:420px;padding:clamp(32px,8vh,88px) 16px 24px}
+        body.login #login h1 a{width:auto;height:auto;margin:0 0 24px;padding:72px 0 0;background:url(<?php echo esc_url( $logo ); ?>) center top/auto 60px no-repeat;color:#fff;font:600 24px/1.2 'Fraunces',Georgia,serif;text-indent:0;overflow:visible}
+        body.login #login form{margin:0;padding:24px 20px;border:none;border-radius:20px;background:#fff;box-shadow:0 10px 26px -10px rgba(0,0,0,.4);overflow:visible}
+        body.login #login label{color:#1F3752;font-size:14px;font-weight:600}
+        body.login #login .forgetmenot{float:none;display:flex;align-items:center;min-height:44px;margin:0}
+        body.login #login .forgetmenot label{font-weight:400}
+        body.login #login form .input,body.login #login input[type=text],body.login #login input[type=password]{width:100%;min-height:48px;margin:6px 0 16px;padding:10px 14px;border:1px solid #C4CCD7;border-radius:12px;background:#fff;color:#1F3752;font:400 16px 'Public Sans',system-ui,sans-serif;box-shadow:none}
+        body.login #login .wp-pwd input[type=password],body.login #login .wp-pwd input[type=text]{padding-right:52px}
+        body.login #login input:focus{border-color:#1F3752;box-shadow:0 0 0 2px rgba(126,144,181,.45);outline:none}
+        body.login #login input[type=checkbox]{width:20px;height:20px;min-width:20px;margin:0 8px 0 0;border:1px solid #7E90B5;border-radius:5px}
+        body.login #login input[type=checkbox]:checked::before{width:20px;height:20px;margin:-1px;filter:brightness(.5)}
+        body.login #login .wp-hide-pw{top:6px;width:48px;height:48px;min-height:0;color:#45597A;border-radius:12px}
+        body.login #login .wp-hide-pw:focus{border-color:#7E90B5;box-shadow:none}
+        body.login #login .submit{margin:8px 0 0;padding:0}
+        body.login #login .button-primary{float:none;width:100%;min-height:48px;border:none;border-radius:12px;background:#1F3752;color:#fff;font:600 15px 'Public Sans',system-ui,sans-serif;text-shadow:none;box-shadow:none}
+        body.login #login .button-primary:hover,body.login #login .button-primary:focus{background:#16293B}
+        body.login #login .button-primary:focus{outline:2px solid #C9A227;outline-offset:2px}
+        body.login #login .reset-pass-submit{display:grid;gap:10px}
+        body.login #login .reset-pass-submit .button{width:100%;min-height:48px;margin:0;border-radius:12px;font-size:15px}
+        body.login #login .reset-pass-submit .button:not(.button-primary){border-color:#C4CCD7;background:#fff;color:#1F3752}
+        body.login #login .description,body.login #login .indicator-hint{color:#5B6B7D;font-size:14px}
+        body.login #login #pass-strength-result{border-radius:12px;color:#1F3752}
+        body.login #login #login_error,body.login #login .message,body.login #login .notice{margin:0 0 16px;padding:14px 16px;border:none;border-radius:12px;background:#fff;color:#1F3752;font-size:14px;line-height:1.5;box-shadow:none}
+        body.login #login #login_error,body.login #login .notice-error{background:#F6E2E2;color:#92372E}
+        body.login #login #login_error a,body.login #login .message a{color:inherit;text-decoration:underline}
+        body.login #login #nav,body.login #login #backtoblog{margin:8px 0 0;padding:0;text-align:center;color:#D5DEEA}
+        body.login #login #nav a,body.login #login #backtoblog a,body.login .privacy-policy-page-link a{display:inline-flex;align-items:center;min-height:44px;color:#D5DEEA;font-size:14px;text-decoration:none}
+        body.login #login #nav a:hover,body.login #login #backtoblog a:hover,body.login .privacy-policy-page-link a:hover{color:#fff;text-decoration:underline}
+        body.login .privacy-policy-page-link{margin:0 0 24px}
     </style>
     <?php
 }
@@ -527,9 +485,12 @@ function cp_login_logo_url() {
 add_filter( 'login_headerurl', 'cp_login_logo_url' );
 
 function cp_login_logo_url_title() {
-    return get_bloginfo( 'name' );
+    return 'Entre Números';
 }
 add_filter( 'login_headertext', 'cp_login_logo_url_title' );
+
+// O site só existe em português: sem a escolha de idioma por baixo do login.
+add_filter( 'login_display_language_dropdown', '__return_false' );
 
 // ─── Formulário de contacto (sem plugin) ───────────────────────────────────
 

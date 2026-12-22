@@ -12,9 +12,9 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-/** Marca a página do cliente (o Backoffice partilha o resto do CSS). */
+/** Liga as regras de telemóvel na Área de Cliente e no Backoffice (este leva também ac-equipa). */
 function cp_ac_movel_body_class( $classes ) {
-	if ( is_page( 'area-de-cliente' ) && is_user_logged_in() ) $classes[] = 'ac-movel-novo';
+	if ( is_page( 'area-de-cliente' ) || is_page( 'backoffice' ) ) $classes[] = 'ac-movel-novo';
 	return $classes;
 }
 add_filter( 'body_class', 'cp_ac_movel_body_class' );
@@ -384,16 +384,23 @@ function cp_ac_movel_voltar( $url, $rotulo ) {
 
 // ─── Linhas e cartões ───────────────────────────────────────────────────────
 
-/** Linha de um cartão. $valor (opcional) à direita, em vez da seta. */
-function cp_ac_movel_linha( $url, $icone, $titulo, $detalhe = '', $cor = '', $valor = '' ) {
+/**
+ * Linha de um cartão (.acm-cartao). $cor: is-ambar, is-verde ou vazio;
+ * $valor e $estado ([texto, cor do .ac-badge]) ficam à direita. Sem $url é
+ * só informação, sem seta.
+ */
+function cp_ac_movel_linha( $url, $icone, $titulo, $detalhe = '', $cor = '', $valor = '', $estado = [] ) {
+	$tag = $url ? 'a' : 'div';
 	// phpcs:disable WordPress.Security.EscapeOutput -- ícones fixos do tema
 	?>
-	<a class="acm-linha" href="<?php echo esc_url( $url ); ?>">
+	<<?php echo $tag; ?> class="acm-linha"<?php if ( $url ) : ?> href="<?php echo esc_url( $url ); ?>"<?php endif; ?>>
 		<span class="acm-icone <?php echo esc_attr( $cor ); ?>"><?php echo cp_ac_svg( $icone, 21 ); ?></span>
 		<span class="acm-texto"><b><?php echo esc_html( $titulo ); ?></b><?php if ( '' !== (string) $detalhe ) : ?><span><?php echo esc_html( $detalhe ); ?></span><?php endif; ?></span>
-		<?php if ( '' !== (string) $valor ) : ?><span class="acm-valor"><?php echo esc_html( $valor ); ?></span><?php endif; ?>
-		<span class="acm-seta"><?php echo cp_ac_svg( '<path d="m9 6 6 6-6 6"></path>', 18 ); ?></span>
-	</a>
+		<?php if ( $estado ) : ?>
+			<span class="acm-fim"><?php if ( '' !== (string) $valor ) : ?><span class="acm-valor"><?php echo esc_html( $valor ); ?></span><?php endif; ?><span class="ac-badge ac-badge-<?php echo esc_attr( $estado[1] ); ?>"><?php echo esc_html( $estado[0] ); ?></span></span>
+		<?php elseif ( '' !== (string) $valor ) : ?><span class="acm-valor"><?php echo esc_html( $valor ); ?></span><?php endif; ?>
+		<?php if ( $url ) : ?><span class="acm-seta"><?php echo cp_ac_svg( '<path d="m9 6 6 6-6 6"></path>', 18 ); ?></span><?php endif; ?>
+	</<?php echo $tag; ?>>
 	<?php
 	// phpcs:enable
 }
@@ -442,8 +449,21 @@ function cp_ac_movel_euros( $valor, $casas = 0 ) {
 	return ( $valor < 0 ? '−' : '' ) . number_format( abs( (float) $valor ), $casas, ',', '.' ) . ' €';
 }
 
+/** Data nos ecrãs de telemóvel: "26 dez"; com o ano só quando não é o atual. Aceita Y-m-d com ou sem hora. */
 function cp_ac_movel_dia( $data ) {
-	return mb_strtolower( wp_date( 'j M', strtotime( $data . ' 12:00' ) ) );
+	$data = substr( (string) $data, 0, 10 );
+	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $data ) ) return '';
+	return mb_strtolower( wp_date( substr( $data, 0, 4 ) === current_time( 'Y' ) ? 'j M' : 'j M Y', strtotime( $data . ' 12:00' ) ) );
+}
+
+/** Caixa de procura de uma lista; ac-movel-lista.js filtra as [data-procura] de $alvo (seletor). */
+function cp_ac_movel_procura( $id, $rotulo, $alvo ) {
+	?>
+	<div class="acm-procura">
+		<?php echo cp_ac_svg( '<circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path>', 20 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+		<input type="search" id="<?php echo esc_attr( $id ); ?>" data-acm-procura="<?php echo esc_attr( $alvo ); ?>" placeholder="<?php echo esc_attr( $rotulo ); ?>" aria-label="<?php echo esc_attr( $rotulo ); ?>" autocomplete="off">
+	</div>
+	<?php
 }
 
 // ─── Vistas próprias do telemóvel ───────────────────────────────────────────

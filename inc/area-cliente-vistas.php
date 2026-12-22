@@ -12,7 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 // ─── Util: cartão de estado vazio ──────────────────────────────────────────
 
-function cp_ac_vazio( $titulo, $texto = '' ) {
+/** Ecrã vazio. $acao = [ url, rótulo ]: botão só no telemóvel. */
+function cp_ac_vazio( $titulo, $texto = '', $acao = [] ) {
 	?>
 	<div class="ac-card" style="padding:32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px">
 		<div style="width:40px;height:40px;border-radius:50%;background:var(--ac-bg);display:flex;align-items:center;justify-content:center;color:var(--ac-muted)">
@@ -21,6 +22,9 @@ function cp_ac_vazio( $titulo, $texto = '' ) {
 		<div style="font-size:14.5px;font-weight:600"><?php echo esc_html( $titulo ); ?></div>
 		<?php if ( $texto ) : ?>
 			<div style="font-size:13px;color:var(--ac-muted);max-width:380px"><?php echo esc_html( $texto ); ?></div>
+		<?php endif; ?>
+		<?php if ( $acao ) : ?>
+			<div class="acm-vazio-acao acm-so-movel"><a class="ac-btn acm-botao" href="<?php echo esc_url( $acao[0] ); ?>"><?php echo esc_html( $acao[1] ); ?></a></div>
 		<?php endif; ?>
 	</div>
 	<?php

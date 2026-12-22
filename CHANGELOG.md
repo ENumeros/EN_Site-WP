@@ -3,6 +3,13 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.11.0 · Telemóvel: base gráfica comum e página de iniciar sessão
+
+- v2.11.0 · Área de Cliente e Backoffice passam a partilhar as mesmas regras até 860px: seis tamanhos de letra, três cantos, botões com 44px, estados em pastilha com fundo, valores na cor do texto em vez de dourado. O computador não muda.
+- Backoffice no telemóvel com o topo azul-marinho do cliente (`ac-movel-novo` também no body da equipa).
+- Iniciar sessão, recuperar e definir a senha (`cp_login_estilos()`): fundo azul-marinho, monograma e cartão branco que cabe no ecrã; sai a escolha de idioma. Esta página muda também no computador.
+- Peças novas: `cp_ac_movel_dia()` com o ano quando não é o atual, `cp_ac_movel_linha()` com estado, `cp_ac_movel_procura()` + `ac-movel-lista.js`, botão em `cp_ac_vazio()`.
+
 ## 2026-12-22 — v2.10.0 · Área de Cliente no telemóvel: só a nova disposição
 
 - v2.10.0 · A disposição nova passa a ser a única no telemóvel, para todos. Saem a barra e o "Mais" antigos, o dashboard em mosaicos e o interruptor (wp-admin → Área de Cliente → Novo telemóvel; a opção `cp_layout_movel` deixa de ser lida). Para voltar atrás é preciso publicar a v2.9.0. Computador e Backoffice sem alterações.

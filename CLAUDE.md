@@ -249,9 +249,13 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   opcional, `ac-c-acao`, `ac-c-fim`) para ficar em cartões no telemóvel.
   Janelas novas: `.ac-modal` (+ `id-backdrop`) já ficam folha com arrastar
   e "voltar" sem código extra.
-  **Só cliente (v2.10.0):** `inc/area-cliente-movel.php`,
-  `area-cliente-movel.css` e `ac-movel.js` (classes `acm-*`), só até 860px.
-  A página leva `ac-movel-novo` no body (o Backoffice não);
+  **Peças do telemóvel (v2.11.0):** `inc/area-cliente-movel.php` e
+  `area-cliente-movel.css` (classes `acm-*`), só até 860px, no cliente e no
+  Backoffice (ambos com `ac-movel-novo` no body; a equipa também com
+  `ac-equipa`); `ac-movel.js` é só do cliente. A escala está no topo do CSS:
+  letra 12/14/15/18/24/34, cantos 12/20/999, alvos de 44px. Datas com
+  `cp_ac_movel_dia()`, linhas com `cp_ac_movel_linha()`, procura com
+  `cp_ac_movel_procura()`, vazio com `cp_ac_vazio()`. Não criar tamanhos novos.
   `.acm-so-movel`/`.acm-so-computador` separam o que cada largura mostra.
   Mudar o telemóvel não pode mudar o computador.
   Ferramenta nova: além do que está acima, entra em `cp_ac_hubs_mapa()`

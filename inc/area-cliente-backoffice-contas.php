@@ -47,8 +47,9 @@ function cp_bocc_render_vista() {
 	}
 	$com_divida = count( array_filter( $itens, function ( $i ) { return $i['em_divida'] > 0.004; } ) );
 	$total      = array_sum( array_column( $itens, 'em_divida' ) );
+	if ( $itens ) cp_bo_movel_contas( $itens, $com_divida, $total );
 	?>
-	<div>
+	<div<?php echo $itens ? ' class="acm-nao-movel"' : ''; ?>>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Contas correntes', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'A conta corrente de cada cliente na Entre Números, tal como o cliente a vê na Área de Cliente. Atualiza-se a partir da Work.', 'contabilidade-pro' ); ?></div>
 	</div>
@@ -58,14 +59,14 @@ function cp_bocc_render_vista() {
 		<?php return; ?>
 	<?php endif; ?>
 
-	<div class="cp-bocc-filtros">
+	<div class="cp-bocc-filtros acm-nao-movel">
 		<input type="search" id="cp-bocc-procura" placeholder="<?php esc_attr_e( 'Procurar por número ou nome…', 'contabilidade-pro' ); ?>" aria-label="<?php esc_attr_e( 'Procurar cliente', 'contabilidade-pro' ); ?>">
 		<label><input type="checkbox" id="cp-bocc-divida"> <?php esc_html_e( 'Só com faturas em dívida', 'contabilidade-pro' ); ?></label>
 		<span class="ac-sec-sub"><?php echo esc_html( sprintf( _n( '%1$d cliente com faturas em dívida · %2$s', '%1$d clientes com faturas em dívida · %2$s', $com_divida, 'contabilidade-pro' ), $com_divida, cp_bocc_euros( $total ) ) ); ?></span>
 	</div>
 
 	<div class="cp-bocc-trabalho">
-		<div class="cp-bocc-lista" aria-label="<?php esc_attr_e( 'Clientes', 'contabilidade-pro' ); ?>">
+		<div class="cp-bocc-lista acm-nao-movel" aria-label="<?php esc_attr_e( 'Clientes', 'contabilidade-pro' ); ?>">
 			<?php foreach ( $itens as $i ) : ?>
 				<button type="button" class="cp-bocc-item" data-cc="<?php echo esc_attr( $i['id'] ); ?>" data-divida="<?php echo $i['em_divida'] > 0.004 ? '1' : '0'; ?>" data-procura="<?php echo esc_attr( strtolower( remove_accents( $i['rotulo'] ) ) ); ?>">
 					<span class="cp-bocc-item-nome"><?php echo esc_html( $i['rotulo'] ); ?></span>
@@ -87,6 +88,8 @@ function cp_bocc_render_vista() {
 		<div class="cp-bocc-lado" aria-live="polite">
 			<?php foreach ( $itens as $i ) : ?>
 				<div class="ac-card cp-bocc-cc" id="cc-<?php echo esc_attr( $i['id'] ); ?>" data-cc="<?php echo esc_attr( $i['id'] ); ?>" hidden>
+					<?php cp_bo_movel_conta( $i ); ?>
+					<div class="acm-so-computador">
 					<div class="cp-bocc-etq"><?php esc_html_e( 'Conta corrente', 'contabilidade-pro' ); ?><?php if ( $i['em'] ) : ?> · <?php echo esc_html( sprintf( __( 'atualizada %s', 'contabilidade-pro' ), mysql2date( 'd/m/Y H:i', $i['em'] ) ) ); ?><?php endif; ?></div>
 					<h2 style="font-size:18px;margin:4px 0 0"><?php echo esc_html( $i['rotulo'] ); ?></h2>
 
@@ -125,6 +128,7 @@ function cp_bocc_render_vista() {
 							</table>
 						</div>
 					<?php endif; ?>
+					</div>
 				</div>
 			<?php endforeach; ?>
 		</div>

@@ -463,23 +463,25 @@ function cp_rec_render_vista() {
 
 	// Empresas e faturas em aberto de cada uma (da conta corrente sincronizada).
 	$empresas = [];
+	$ids      = [];
 	$abertas  = [];
 	foreach ( cp_ac_ordenar_empresas( get_posts( [ 'post_type' => 'cp_empresa', 'posts_per_page' => -1, 'orderby' => 'title', 'order' => 'ASC' ] ) ) as $e ) {
 		$wid = (string) get_post_meta( $e->ID, '_cp_work_id', true );
 		if ( '' === $wid ) continue;
 		$empresas[ $wid ] = cp_ac_empresa_label( $e->ID );
+		$ids[ $wid ]      = $e->ID;
 		$abertas[ $wid ]  = cp_ac_cc_faturas_em_aberto( cp_ac_conta_corrente( $e->ID )['linhas'] );
 	}
 	$json_abertas = [];
 	foreach ( $abertas as $wid => $lista ) {
 		$json_abertas[ $wid ] = array_map( function ( $l ) {
-			return [ 'ext' => $l['ext_poc_cab_id'], 'doc' => $l['documento'], 'data' => $l['data'], 'por_pagar' => cp_rec_calc_arred( $l['por_pagar'] ) ];
+			return [ 'ext' => $l['ext_poc_cab_id'], 'doc' => $l['documento'], 'data' => $l['data'], 'dia' => cp_ac_movel_dia( $l['data'] ) ?: $l['data'], 'por_pagar' => cp_rec_calc_arred( $l['por_pagar'] ) ];
 		}, $lista );
 	}
 	$cores  = [ 'verde' => 'ac-badge-green', 'amarelo' => 'ac-badge-amber', 'vermelho' => 'ac-badge-red' ];
 	$rotulo = [ 'verde' => __( 'Bate certo', 'contabilidade-pro' ), 'amarelo' => __( 'Rever', 'contabilidade-pro' ), 'vermelho' => __( 'Sem cliente', 'contabilidade-pro' ) ];
 	?>
-	<div>
+	<div class="acm-nao-movel">
 		<h1 style="font-size:23px"><?php esc_html_e( 'Recebimentos', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Entradas no banco da Entre Números ainda sem recibo. Confirme ou altere o cliente e as faturas e peça a emissão: a Work emite na CentralGest e atualiza a conta corrente do cliente.', 'contabilidade-pro' ); ?></div>
 	</div>
@@ -492,10 +494,18 @@ function cp_rec_render_vista() {
 	$pedidos    = array_filter( $itens, function ( $i ) { return 'pedido' === $i['estado']; } );
 	$emitidos   = array_filter( $itens, function ( $i ) { return 'emitido' === $i['estado']; } );
 	$ignorados  = array_filter( $itens, function ( $i ) { return 'ignorado' === $i['estado']; } );
+
+	// Telemóvel: "Para rever" ou "Prontos a emitir" (só arruma a lista).
+	$motivos = [];
+	foreach ( $por_tratar as $item ) {
+		$wid = $item['work_id'];
+		$motivos[ $item['id'] ] = cp_ac_calc_equipa_rever( $item, isset( $ids[ $wid ] ), isset( $ids[ $wid ] ) ? cp_rec_calc_abertas( $abertas[ $wid ], $item, $wid ) : [] );
+	}
+	cp_bo_movel_recebimentos( $itens, $ids, $motivos );
 	?>
 
 	<?php if ( ! $itens ) : ?>
-		<?php cp_ac_vazio( __( 'Sem recebimentos', 'contabilidade-pro' ), __( 'A Work envia as entradas no banco uma vez por dia (ou pelo botão "Sincronizar com o Backoffice" em Mais › Recibos).', 'contabilidade-pro' ) ); ?>
+		<div class="acm-so-computador"><?php cp_ac_vazio( __( 'Sem recebimentos', 'contabilidade-pro' ), __( 'A Work envia as entradas no banco uma vez por dia (ou pelo botão "Sincronizar com o Backoffice" em Mais › Recibos).', 'contabilidade-pro' ) ); ?></div>
 	<?php endif; ?>
 
 	<?php if ( $por_tratar ) : ?>
@@ -503,7 +513,7 @@ function cp_rec_render_vista() {
 	   mostra o recibo a pedir (como em Mais › Recibos na Work e na Validação
 	   do IVA). Os painéis vêm todos daqui; o JS só mostra o escolhido. */ ?>
 	<div class="cp-rec-trabalho">
-		<div class="cp-rec-lista" aria-label="<?php esc_attr_e( 'Recebimentos por tratar', 'contabilidade-pro' ); ?>">
+		<div class="cp-rec-lista acm-nao-movel" aria-label="<?php esc_attr_e( 'Recebimentos por tratar', 'contabilidade-pro' ); ?>">
 			<?php foreach ( $por_tratar as $item ) :
 				$wid_l = $item['work_id']; ?>
 				<button type="button" class="cp-rec-item" data-rec="<?php echo esc_attr( $item['id'] ); ?>">
@@ -528,8 +538,11 @@ function cp_rec_render_vista() {
 		foreach ( $item['alocacao'] as $a ) $aloc[ $a['ext_poc_cab_id'] ] = $a['valor'];
 		$linhas  = $wid && isset( $abertas[ $wid ] ) ? cp_rec_calc_abertas( cp_ac_conta_corrente( cp_ac_empresa_by_work_id( $wid ) )['linhas'], $item, $wid ) : [];
 		$erros   = ( $erro_form && $erro_form['id'] === $item['id'] ) ? $erro_form['erros'] : [];
+		$estado  = 'erro' === $item['estado'] ? [ __( 'Não emitido', 'contabilidade-pro' ), 'ac-badge-red' ] : ( isset( $cores[ $item['sugestao'] ] ) ? [ $rotulo[ $item['sugestao'] ], $cores[ $item['sugestao'] ] ] : [] );
 		?>
 		<div class="ac-card cp-rec" id="rec-<?php echo esc_attr( $item['id'] ); ?>" data-rec="<?php echo esc_attr( $item['id'] ); ?>" data-valor="<?php echo esc_attr( $item['valor'] ); ?>" data-sugerido="<?php echo esc_attr( $wid ); ?>" data-aloc="<?php echo esc_attr( wp_json_encode( $aloc ) ); ?>" hidden>
+				<?php cp_bo_movel_recebimento_topo( $item, $estado, $erros ); ?>
+				<div class="acm-so-computador">
 				<div class="cp-rec-etq"><?php echo esc_html( sprintf( __( 'Recibo a pedir · %1$s · conta %2$s', 'contabilidade-pro' ), $item['data'] ? date_i18n( 'd/m/Y', strtotime( $item['data'] ) ) : '', $item['conta'] ) ); ?></div>
 			<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:4px">
 				<span style="font-family:'Fraunces',serif;font-size:24px"><?php echo esc_html( cp_rec_euros( $item['valor'] ) ); ?></span>
@@ -546,6 +559,7 @@ function cp_rec_render_vista() {
 			<?php foreach ( $erros as $e ) : ?>
 				<div class="ac-sec-sub" style="color:var(--ac-badge-red-fg);margin-top:8px"><?php echo esc_html( $e ); ?></div>
 			<?php endforeach; ?>
+				</div>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="cp-rec-form" style="margin-top:12px">
 				<input type="hidden" name="action" value="cp_recebimento">
@@ -563,6 +577,7 @@ function cp_rec_render_vista() {
 					<?php if ( $item['como'] ) : ?><span class="ac-sec-sub" style="font-weight:400"><?php echo esc_html( sprintf( __( 'sugerido pelo %s', 'contabilidade-pro' ), $item['como'] ) ); ?></span><?php endif; ?>
 				</label>
 				<?php if ( $item['aviso'] ) : ?><div class="ac-sec-sub" style="margin-top:6px"><?php echo esc_html( $item['aviso'] ); ?></div><?php endif; ?>
+				<h2 class="acm-titulo acm-so-movel"><?php esc_html_e( 'Faturas', 'contabilidade-pro' ); ?></h2>
 				<div class="ac-table-wrap" style="margin-top:10px">
 					<table class="ac-table">
 						<thead><tr><th><?php esc_html_e( 'Fatura', 'contabilidade-pro' ); ?></th><th><?php esc_html_e( 'Data', 'contabilidade-pro' ); ?></th><th style="text-align:right"><?php esc_html_e( 'Em aberto', 'contabilidade-pro' ); ?></th><th style="text-align:right"><?php esc_html_e( 'A receber', 'contabilidade-pro' ); ?></th></tr></thead>
@@ -573,20 +588,22 @@ function cp_rec_render_vista() {
 							<?php foreach ( $linhas as $f ) : ?>
 								<tr>
 									<td><?php echo esc_html( $f['documento'] ); ?></td>
-									<td><?php echo esc_html( $f['data'] ); ?></td>
+									<td><span class="acm-nao-movel"><?php echo esc_html( $f['data'] ); ?></span><span class="acm-so-movel"><?php echo esc_html( cp_ac_movel_dia( $f['data'] ) ?: $f['data'] ); ?></span></td>
 									<td style="text-align:right"><?php echo esc_html( cp_rec_euros( $f['por_pagar'] ) ); ?></td>
-									<td style="text-align:right"><input type="number" step="0.01" min="0" max="<?php echo esc_attr( $f['por_pagar'] ); ?>" class="cp-rec-aloc" name="aloc[<?php echo esc_attr( $f['ext_poc_cab_id'] ); ?>]" value="<?php echo esc_attr( isset( $aloc[ $f['ext_poc_cab_id'] ] ) ? $aloc[ $f['ext_poc_cab_id'] ] : '' ); ?>" style="width:100px;text-align:right;padding:6px 8px;border-radius:6px;border:1px solid var(--ac-line);background:var(--ac-bg);color:var(--ac-text)"></td>
+									<td style="text-align:right"><input type="number" step="0.01" min="0" max="<?php echo esc_attr( $f['por_pagar'] ); ?>" class="cp-rec-aloc" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: fatura */ __( 'A receber de %s', 'contabilidade-pro' ), $f['documento'] ) ); ?>" name="aloc[<?php echo esc_attr( $f['ext_poc_cab_id'] ); ?>]" value="<?php echo esc_attr( isset( $aloc[ $f['ext_poc_cab_id'] ] ) ? $aloc[ $f['ext_poc_cab_id'] ] : '' ); ?>" style="width:100px;text-align:right;padding:6px 8px;border-radius:6px;border:1px solid var(--ac-line);background:var(--ac-bg);color:var(--ac-text)"></td>
 								</tr>
 							<?php endforeach; ?>
 						</tbody>
 					</table>
 				</div>
+				<div class="acm-soma acm-so-movel" aria-live="polite"><div><span><?php esc_html_e( 'Total escolhido', 'contabilidade-pro' ); ?></span><b></b></div><p></p></div>
 				<div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap">
-					<span class="ac-sec-sub cp-rec-soma"></span>
+					<span class="ac-sec-sub cp-rec-soma acm-nao-movel"></span>
 					<button type="submit" class="ac-btn ac-btn-primary cp-rec-emitir"><?php esc_html_e( 'Emitir recibo', 'contabilidade-pro' ); ?></button>
 				</div>
 			</form>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap">
+			<button type="button" class="ac-btn acm-botao2 acm-so-movel cp-rec-abrir-ignorar" aria-expanded="false"><?php esc_html_e( 'Ignorar este recebimento', 'contabilidade-pro' ); ?></button>
+			<form method="post" class="cp-rec-ignorar" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap">
 				<input type="hidden" name="action" value="cp_recebimento">
 				<input type="hidden" name="acao" value="ignorar">
 				<input type="hidden" name="rec_id" value="<?php echo esc_attr( $item['id'] ); ?>">
@@ -600,6 +617,7 @@ function cp_rec_render_vista() {
 	</div>
 	<?php endif; ?>
 
+	<div class="acm-so-computador">
 	<?php if ( $pedidos ) : ?>
 		<h2 style="font-size:17px;margin-top:30px"><?php esc_html_e( 'À espera da Work', 'contabilidade-pro' ); ?></h2>
 		<div class="ac-card" style="padding:18px;margin-top:10px">
@@ -654,6 +672,7 @@ function cp_rec_render_vista() {
 			<?php endforeach; ?>
 		</div>
 	<?php endif; ?>
+	</div>
 
 	<style>
 		.cp-rec-trabalho{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start;margin-top:16px}
@@ -689,7 +708,12 @@ function cp_rec_render_vista() {
 			var el = caixa.querySelector('.cp-rec-soma');
 			el.textContent = 'Selecionado ' + fmt(soma) + ' € de ' + fmt(valor) + ' €' + (ok ? '' : ' — tem de bater certo');
 			el.style.color = ok ? '' : 'var(--ac-badge-red-fg)';
-			caixa.querySelector('.cp-rec-emitir').disabled = !ok || !caixa.querySelector('.cp-rec-empresa').value;
+			var cliente = caixa.querySelector('.cp-rec-empresa').value;
+			caixa.querySelector('.cp-rec-emitir').disabled = !ok || !cliente;
+			// Telemóvel: o mesmo total, com o que falta para poder emitir.
+			var movel = caixa.querySelector('.acm-soma'), dif = Math.round((valor - soma) * 100) / 100;
+			movel.querySelector('b').textContent = fmt(soma) + ' € de ' + fmt(valor) + ' €';
+			movel.querySelector('p').textContent = !cliente ? 'Escolha o cliente para poder emitir.' : (ok ? '' : (dif > 0 ? 'Faltam ' + fmt(dif) + ' € para o valor recebido.' : 'Tem ' + fmt(-dif) + ' € a mais do que o valor recebido.'));
 		}
 		document.querySelectorAll('.cp-rec').forEach(function (caixa) {
 			var original = caixa.querySelector('.cp-rec-faturas').innerHTML;
@@ -707,11 +731,15 @@ function cp_rec_render_vista() {
 				lista.forEach(function (f) {
 					var tr = tbody.insertRow();
 					tr.insertCell().textContent = f.doc;
-					tr.insertCell().textContent = f.data;
+					var dia = tr.insertCell();
+					[['acm-nao-movel', f.data], ['acm-so-movel', f.dia]].forEach(function (d) {
+						var s = document.createElement('span'); s.className = d[0]; s.textContent = d[1]; dia.appendChild(s);
+					});
 					var c = tr.insertCell(); c.style.textAlign = 'right'; c.textContent = fmt(f.por_pagar) + ' €';
 					var c2 = tr.insertCell(); c2.style.textAlign = 'right';
 					var inp = document.createElement('input');
 					inp.type = 'number'; inp.step = '0.01'; inp.min = '0'; inp.max = f.por_pagar; inp.className = 'cp-rec-aloc';
+					inp.setAttribute('aria-label', 'A receber de ' + f.doc);
 					inp.name = 'aloc[' + f.ext + ']'; inp.style.cssText = 'width:100px;text-align:right;padding:6px 8px;border-radius:6px;border:1px solid var(--ac-line);background:var(--ac-bg);color:var(--ac-text)';
 					// Mais antigas primeiro, como na Work.
 					var parte = Math.min(resto, f.por_pagar);
@@ -721,6 +749,12 @@ function cp_rec_render_vista() {
 				recalcular(caixa);
 			});
 			recalcular(caixa);
+			var abrir = caixa.querySelector('.cp-rec-abrir-ignorar'), ignorar = caixa.querySelector('.cp-rec-ignorar');
+			abrir.addEventListener('click', function () {
+				var aberto = ignorar.classList.toggle('is-aberto');
+				abrir.setAttribute('aria-expanded', aberto);
+				if (aberto) ignorar.querySelector('[name=motivo]').focus();
+			});
 		});
 
 		// Lista à esquerda → painel à direita. O escolhido fica no endereço

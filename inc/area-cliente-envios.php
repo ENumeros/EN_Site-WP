@@ -312,13 +312,14 @@ function cp_bo_env_render_vista() {
 	}
 	$lista = cp_bo_env_calc_lista( $por_empresa );
 	$meses = [ '', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro' ];
+	cp_bo_movel_envios_topo();
 	?>
-	<div>
+	<div class="acm-nao-movel">
 		<h1 style="font-size:23px"><?php esc_html_e( 'Envios ao cliente', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Emails preparados na Work (Balancetes) e aprovados pela equipa, enviados pelo site a partir de geral@enumeros.pt — a cópia fica também nos Itens enviados do Outlook.', 'contabilidade-pro' ); ?></div>
 	</div>
 
-	<div class="ac-card" style="padding:16px 22px;margin-top:18px">
+	<div class="ac-card cp-bo-env-filtro" style="padding:16px 22px;margin-top:18px">
 		<form method="get" action="<?php echo esc_url( get_permalink() ); ?>" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
 			<input type="hidden" name="vista" value="envios">
 			<label for="cp-bo-env-empresa" style="font-size:12.5px;font-weight:600"><?php esc_html_e( 'Empresa', 'contabilidade-pro' ); ?></label>
@@ -336,7 +337,8 @@ function cp_bo_env_render_vista() {
 		<?php return; ?>
 	<?php endif; ?>
 
-	<div class="ac-card" style="padding:8px 0;margin-top:14px">
+	<?php cp_bo_movel_envios( $lista ); ?>
+	<div class="ac-card acm-nao-movel" style="padding:8px 0;margin-top:14px">
 		<div class="ac-table-wrap">
 			<table class="ac-table cp-bo-env">
 				<thead><tr>

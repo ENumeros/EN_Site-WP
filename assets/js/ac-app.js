@@ -355,11 +355,12 @@
 	// Backoffice (v2.6.1): listas com o detalhe ao lado (Contas correntes,
 	// Recebimentos). No telemóvel o detalhe abre em ecrã inteiro, com o nome
 	// em cima e "voltar"; os scripts das próprias vistas continuam a escolher
-	// qual painel se vê.
+	// qual painel se vê. As linhas do telemóvel (data-acm-abrir="rec-<id>")
+	// tocam no item da lista do computador, que lá está escondida.
 	function detalheEcraInteiro() {
 		[
-			{ item: '.cp-bocc-item', lado: '.cp-bocc-lado', nome: '.cp-bocc-item-nome' },
-			{ item: '.cp-rec-item', lado: '.cp-rec-lado', nome: '.cp-rec-item-quem' }
+			{ item: '.cp-bocc-item', lado: '.cp-bocc-lado', nome: '.cp-bocc-item-nome', chave: 'cc' },
+			{ item: '.cp-rec-item', lado: '.cp-rec-lado', titulo: 'Recibo por emitir', chave: 'rec' }
 		].forEach( function ( c ) {
 			var lado = document.querySelector( c.lado );
 			if ( ! lado ) return;
@@ -367,24 +368,72 @@
 			cab.className = 'ac-detalhe-cab';
 			cab.innerHTML = '<button type="button" class="ac-detalhe-voltar" aria-label="Voltar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button><span class="ac-detalhe-titulo"></span>';
 			lado.insertBefore( cab, lado.firstChild );
+			var origem = null;
 			var fechar = function () {
 				lado.classList.remove( 'is-ecra' );
 				document.body.classList.remove( 'ac-detalhe-aberto' );
+				if ( origem ) origem.focus( { preventScroll: true } );
+				origem = null;
 			};
+			function itemDe( id ) {
+				return Array.prototype.filter.call( document.querySelectorAll( c.item ), function ( i ) { return i.getAttribute( 'data-' + c.chave ) === id; } )[0];
+			}
 			cab.querySelector( 'button' ).addEventListener( 'click', function () {
 				fechar();
 				fecharCamada( fechar );
 			} );
 			document.addEventListener( 'click', function ( e ) {
+				var linha = e.target.closest( '[data-acm-abrir^="' + c.chave + '-"]' );
+				if ( linha ) {
+					var alvo = itemDe( linha.getAttribute( 'data-acm-abrir' ).slice( c.chave.length + 1 ) );
+					if ( alvo ) alvo.click();
+					origem = linha;
+					return;
+				}
 				var item = e.target.closest( c.item );
 				if ( ! item || ! telemovel.matches ) return;
-				var nome = item.querySelector( c.nome );
-				cab.querySelector( '.ac-detalhe-titulo' ).textContent = nome ? nome.textContent.trim() : '';
+				var nome = c.nome && item.querySelector( c.nome );
+				cab.querySelector( '.ac-detalhe-titulo' ).textContent = c.titulo || ( nome ? nome.textContent.trim() : '' );
 				lado.classList.add( 'is-ecra' );
 				lado.scrollTop = 0;
 				document.body.classList.add( 'ac-detalhe-aberto' );
 				if ( camadas.indexOf( fechar ) < 0 ) abrirCamada( fechar );
+				cab.querySelector( 'button' ).focus( { preventScroll: true } );
 			} );
+			// ?rec=<id>: aviso de um recebimento, ou pedido recusado com erros.
+			var pedido = 'rec' === c.chave && telemovel.matches && new URLSearchParams( location.search ).get( 'rec' );
+			var inicial = pedido && itemDe( pedido );
+			if ( inicial ) inicial.click();
+		} );
+	}
+
+	// Backoffice, listas do telemóvel: "Só com dívida" (com a procura de
+	// ac-movel-lista.js) e grupos recolhidos que se abrem enquanto se procura.
+	function listasEquipa() {
+		Array.prototype.forEach.call( document.querySelectorAll( '.ac-equipa [data-acm-procura]' ), function ( campo ) {
+			var lista = document.querySelector( campo.getAttribute( 'data-acm-procura' ) );
+			if ( ! lista ) return;
+			var chip = document.querySelector( '[data-acm-divida="' + campo.getAttribute( 'data-acm-procura' ) + '"]' );
+			var grupos = lista.querySelectorAll( 'details[data-acm-grupo]' );
+			function atualizar() {
+				Array.prototype.forEach.call( grupos, function ( g ) { g.open = !! campo.value.trim(); } );
+				if ( ! chip ) return;
+				var so = 'true' === chip.getAttribute( 'aria-pressed' );
+				var ha = !! lista.querySelector( '[data-procura]:not([hidden])' + ( so ? '[data-divida="1"]' : '' ) );
+				lista.classList.toggle( 'is-so-divida', so );
+				lista.querySelector( '[data-acm-grupo]' ).hidden = ! ha;
+				lista.querySelector( '[data-acm-nada]' ).hidden = ha;
+			}
+			campo.addEventListener( 'input', atualizar );
+			if ( chip ) {
+				chip.addEventListener( 'click', function () {
+					var so = 'true' !== chip.getAttribute( 'aria-pressed' );
+					chip.setAttribute( 'aria-pressed', so );
+					chip.classList.toggle( 'is-on', so );
+					atualizar();
+				} );
+			}
+			if ( campo.value ) atualizar();
 		} );
 	}
 
@@ -404,6 +453,7 @@
 
 	document.addEventListener( 'DOMContentLoaded', function () {
 		detalheEcraInteiro();
+		listasEquipa();
 		avatarEquipa();
 		corDoTopo();
 		new MutationObserver( corDoTopo ).observe( document.documentElement, { attributes: true, attributeFilter: [ 'data-theme' ] } );

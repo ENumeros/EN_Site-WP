@@ -402,7 +402,9 @@ function cp_backoffice_listar_eventos( $limite = 50 ) {
 // como ela (cada opção leva o link já assinado com o nonce dessa empresa).
 function cp_bo_render_vista_cliente() {
 	$empresas = cp_ac_ordenar_empresas( get_posts( [ 'post_type' => 'cp_empresa', 'posts_per_page' => -1, 'post_status' => 'publish' ] ) );
+	cp_bo_movel_vista_cliente( $empresas );
 	?>
+	<div class="acm-so-computador">
 	<div>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Vista cliente', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Abra a Área de Cliente de uma empresa, só para ver. Aparecem todas as ferramentas; as que estão ativas para o cliente têm um ✓ no menu.', 'contabilidade-pro' ); ?></div>
@@ -423,6 +425,7 @@ function cp_bo_render_vista_cliente() {
 			</form>
 		</div>
 	<?php endif; ?>
+	</div>
 	<?php
 }
 

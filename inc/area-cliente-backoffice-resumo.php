@@ -517,15 +517,13 @@ function cp_bo_render_recibos_linha( array $rec ) {
 function cp_bo_render_resumo( $r = null ) {
 	$r = $r ?: cp_bo_resumo();
 
+	cp_bo_movel_resumo( $r );
 	?>
+	<div class="acm-so-computador">
 	<div>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Resumo da Área de Cliente', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'O que os clientes fizeram no site e o que está à nossa espera.', 'contabilidade-pro' ); ?></div>
 	</div>
-
-	<?php if ( ! empty( $r['work_recolha'] ) ) : // No computador está no topo; no telemóvel o topo só tem "Equipa". ?>
-		<div class="ac-so-telemovel"><span class="ac-badge ac-badge-green"><?php echo esc_html( sprintf( __( 'A Work recolheu documentos %s', 'contabilidade-pro' ), cp_bo_ha( $r['work_recolha'] ) ) ); ?></span></div>
-	<?php endif; ?>
 
 	<?php cp_bo_render_recibos_linha( $r['recibos'] ); ?>
 
@@ -625,6 +623,7 @@ function cp_bo_render_resumo( $r = null ) {
 				<div class="ac-req-row"><span style="font-size:13.5px;font-weight:600"><?php echo esc_html( sprintf( __( 'Sem entrar há mais de %d dias', 'contabilidade-pro' ), CP_BO_DIAS_INATIVO ) ); ?></span><span class="ac-badge ac-badge-blue"><?php echo esc_html( ( $r['contas']['inativas'] ? number_format_i18n( $r['contas']['inativas'] ) : __( 'Nenhum', 'contabilidade-pro' ) ) ); ?></span></div>
 			</section>
 		</div>
+	</div>
 	</div>
 	<?php
 }

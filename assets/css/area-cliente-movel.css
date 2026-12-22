@@ -267,6 +267,89 @@
 	.ac-movel-novo .ac-empresa-row{min-height:56px;box-sizing:border-box;font-size:15px}
 }
 
+/* ─── Pacote E: Backoffice da equipa ───────────────────────────────────────── */
+@media (max-width:860px){
+	.acm-erro,.acm-destaque p.acm-erro{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--ac-badge-red-fg)}
+	.acm-rodape{margin:10px 2px 0;font-size:14px;color:var(--ac-muted)}
+	.acm-rodape[hidden]{display:none}
+	.acm-resto{border-top:1px solid var(--ac-hairline)}
+	.acm-abre[hidden],.acm-cliente[hidden],section[data-acm-grupo][hidden]{display:none}
+
+	/* Resumo: assuntos por cliente. */
+	.acm-cliente{padding:12px 14px 4px}
+	.acm-cliente+.acm-cliente,.acm-cliente+.acm-abre{border-top:1px solid var(--ac-hairline)}
+	.acm-cliente-nome{min-height:44px;margin-bottom:8px;color:var(--ac-text)}
+	.acm-assuntos{display:flex;flex-wrap:wrap;gap:8px}
+	.acm-assuntos form{display:flex;margin:0}
+	.acm-assunto{display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 13px;border:1px solid transparent;border-radius:12px;background:var(--ac-bg);color:var(--ac-text);font:600 14px 'Public Sans',system-ui,sans-serif}
+	.acm-assunto i{font-style:normal;color:var(--ac-badge-amber-fg)}
+	button.acm-assunto{border-color:var(--ac-line);background:none;cursor:pointer}
+	.acm-marcar summary{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;color:var(--ac-muted)}
+	.acm-marcar .acm-assuntos{padding-bottom:10px}
+
+	/* Resumo: 12 meses de documentos e extratos. */
+	.acm-quadro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+	.acm-quadro div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:8px;border-radius:12px;background:var(--ac-bg)}
+	.acm-quadro b{font-size:12px;font-weight:600}
+	.acm-quadro b::first-letter{text-transform:uppercase}
+	.acm-quadro span,.acm-legenda span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ac-text);white-space:nowrap;font-variant-numeric:tabular-nums}
+	.acm-legenda{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 0}
+	.acm-legenda span{color:var(--ac-muted)}
+	.ac-movel-novo.ac-equipa .acm-quadro .ac-pm-q,.ac-movel-novo.ac-equipa .acm-legenda .ac-pm-q{flex:none;width:18px;height:18px;margin:0;box-sizing:border-box;font-size:12px}
+	:root[data-theme=dark] .acm-inicio .ac-pm-vermelho{color:#101A27}
+	.acm-quadro-nota{margin:0;font-size:14px;color:var(--ac-muted)}
+
+	/* Detalhe em ecrã inteiro (Recebimentos e Contas correntes). */
+	.ac-movel-novo.ac-equipa .is-ecra .ac-detalhe-cab{background:var(--ac-sidebar-bg);border-bottom:none}
+	.ac-movel-novo .ac-detalhe-voltar{color:#fff}
+	.ac-movel-novo .ac-detalhe-voltar:focus-visible{outline:2px solid var(--ac-gold);outline-offset:-4px}
+	.ac-movel-novo .ac-detalhe-titulo{color:#fff;font-size:15px}
+	.cp-rec-trabalho,.cp-bocc-trabalho{display:contents}
+	.ac-movel-novo.ac-equipa .is-ecra>:is(.cp-rec,.cp-bocc-cc){margin:0;padding:16px!important;border:none;border-radius:0;background:none;box-shadow:none;overflow:visible}
+	.is-ecra .acm-titulo{margin-top:20px}
+	.is-ecra .ac-card>.acm-ficha{padding:9px 16px}
+	.is-ecra .acm-destaque .ac-badge{margin-top:4px}
+	.is-ecra .acm-ficha dt{flex:none}
+
+	.ac-movel-novo.ac-equipa .cp-rec-form{margin-top:20px!important}
+	.ac-movel-novo.ac-equipa .cp-rec-form>label{gap:9px!important;font:600 18px 'Fraunces',serif!important;color:var(--ac-text)}
+	.ac-movel-novo.ac-equipa .cp-rec-form>label .ac-sec-sub{font:400 14px 'Public Sans',system-ui,sans-serif}
+	.ac-movel-novo.ac-equipa .cp-rec-empresa{min-height:46px;box-sizing:border-box;border-radius:12px!important;background:var(--ac-surface)!important}
+	.ac-movel-novo.ac-equipa .cp-rec .ac-table-wrap{margin-top:0!important;border-radius:20px;background:var(--ac-surface)}
+	.ac-movel-novo.ac-equipa .cp-rec .ac-table tr{grid-template-columns:minmax(0,1fr) 132px;gap:2px 12px;padding:14px}
+	.ac-movel-novo.ac-equipa .cp-rec .ac-table td{font-size:14px}
+	.ac-movel-novo.ac-equipa .cp-rec .ac-table td:nth-child(1){align-self:end;font-size:15px;overflow-wrap:anywhere;white-space:normal}
+	.ac-movel-novo.ac-equipa .cp-rec .ac-table td:nth-child(3){grid-row:3;grid-column:1;text-align:left!important;color:var(--ac-muted)}
+	.ac-movel-novo.ac-equipa .cp-rec .ac-table td:nth-child(3)::before{content:"Em aberto: "}
+	.ac-movel-novo.ac-equipa .cp-rec .ac-table td:nth-child(4){grid-row:1/span 3;grid-column:2}
+	.ac-movel-novo.ac-equipa .cp-rec .ac-table td:nth-child(4)::before{content:"A receber (€)";display:block;margin-bottom:5px;color:var(--ac-muted)}
+	.ac-movel-novo.ac-equipa .cp-rec .ac-table td[colspan]{grid-column:1/-1;font-weight:400}
+	.ac-movel-novo.ac-equipa .cp-rec-aloc{box-sizing:border-box;width:100%!important;min-height:46px;border-radius:12px!important}
+	.acm-soma{margin:16px 2px 0}
+	.acm-soma div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;color:var(--ac-muted)}
+	.acm-soma b{font-size:15px;color:var(--ac-text);font-variant-numeric:tabular-nums}
+	.acm-soma p{margin:4px 0 0;font-size:14px;font-weight:600;color:var(--ac-badge-red-fg)}
+	.acm-soma p:empty{display:none}
+	.ac-movel-novo .cp-rec-emitir{min-height:48px;font-size:15px}
+	.ac-movel-novo .cp-rec-emitir:disabled{background:var(--ac-line);border-color:var(--ac-line);color:var(--ac-muted)}
+	.ac-btn.cp-rec-abrir-ignorar.acm-so-movel{display:flex!important;width:100%;margin-top:10px}
+	.cp-rec-ignorar:not(.is-aberto){display:none!important}
+	.ac-movel-novo.ac-equipa .cp-rec-ignorar input[name=motivo]{flex:1 1 100%!important;box-sizing:border-box;min-height:46px!important;border-radius:12px!important}
+	.ac-movel-novo.ac-equipa .cp-rec-ignorar .ac-btn{flex:1 1 100%;min-height:46px;justify-content:center;font-size:15px}
+
+	.acm-linha>form{flex:none}
+	.acm-linha>form .acm-botao2{padding:0 14px;min-height:44px;font-size:14px}
+	.is-so-divida [data-divida="0"]{display:none}
+	.ac-movel-novo .ac-bo-filtros button.ac-bo-chip{font-family:inherit;cursor:pointer}
+
+	/* Envios ao cliente. */
+	.ac-movel-novo .cp-bo-env-filtro{margin-top:0!important;padding:0!important;border:none;background:none;box-shadow:none}
+	.acm-abre-corpo .acm-ficha{padding:0}
+	.acm-abre-corpo .acm-botao2{overflow-wrap:anywhere;white-space:normal;text-align:center}
+	.acm-email{padding-top:6px;font-size:14px}
+	.acm-email pre{margin:6px 0 0;font:400 14px/1.5 'Public Sans',system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+}
+
 /* Ecrãs de 360px: "Documentos" tem de caber inteiro na barra. */
 @media (max-width:380px){
 	.ac-movel-novo .ac-tabbar{padding-left:0;padding-right:0}

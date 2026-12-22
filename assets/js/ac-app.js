@@ -227,8 +227,6 @@
 		fundo.addEventListener( 'click', function () { fecharModal( folha ); } );
 		ligarFolha( folha );
 
-		function texto( el ) { return el ? el.textContent.replace( /\s+/g, ' ' ).trim() : ''; }
-
 		function linhaCopiar( rotulo, valor ) {
 			var linha = document.createElement( 'div' );
 			linha.className = 'ac-pag-folha-dado';
@@ -247,13 +245,14 @@
 			return linha;
 		}
 
-		function abrir( tr ) {
-			var td = tr.children;
+		// As linhas (cp_ac_movel_pag_linha) trazem os dados em data-* e o
+		// formulário do "Já paguei" dentro de um <template>.
+		function abrir( item ) {
 			folha.innerHTML = '';
 			var cab = document.createElement( 'div' );
 			cab.className = 'ac-modal-head';
 			cab.innerHTML = '<h3></h3><button type="button" class="ac-modal-close" aria-label="Fechar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>';
-			cab.querySelector( 'h3' ).textContent = texto( td[0] );
+			cab.querySelector( 'h3' ).textContent = item.getAttribute( 'data-titulo' );
 			cab.querySelector( 'button' ).addEventListener( 'click', function () {
 				folha.hidden = true;
 				fundo.hidden = true;
@@ -262,36 +261,37 @@
 
 			var valor = document.createElement( 'div' );
 			valor.className = 'ac-pag-folha-montante';
-			valor.textContent = texto( td[3] );
+			valor.textContent = item.getAttribute( 'data-valor' );
 			folha.appendChild( valor );
-			var prazo = document.createElement( 'div' );
-			prazo.className = 'ac-pag-folha-prazo';
-			prazo.textContent = 'Prazo: ' + texto( td[2] );
-			folha.appendChild( prazo );
+			if ( item.getAttribute( 'data-prazo' ) ) {
+				var prazo = document.createElement( 'div' );
+				prazo.className = 'ac-pag-folha-prazo';
+				prazo.textContent = 'Prazo: ' + item.getAttribute( 'data-prazo' );
+				folha.appendChild( prazo );
+			}
 
 			var dados = document.createElement( 'div' );
 			dados.className = 'ac-pag-folha-dados';
-			Array.prototype.forEach.call( td[1].querySelectorAll( 'div' ), function ( d ) {
-				var t = texto( d );
-				var m = t.match( /^Entidade\s+(.+)$/ );
-				dados.appendChild( m ? linhaCopiar( 'Entidade', m[1] ) : linhaCopiar( 'Referência', t ) );
+			[ [ 'Entidade', 'data-entidade' ], [ 'Referência', 'data-referencia' ] ].forEach( function ( d ) {
+				var v = item.getAttribute( d[1] );
+				if ( v ) dados.appendChild( linhaCopiar( d[0], v ) );
 			} );
-			folha.appendChild( dados );
+			if ( dados.firstChild ) folha.appendChild( dados );
 
 			var acoes = document.createElement( 'div' );
 			acoes.className = 'ac-pag-folha-acoes';
-			var pdf = tr.getAttribute( 'data-pdf' );
+			var pdf = item.getAttribute( 'data-pdf' );
 			if ( pdf ) {
 				var ver = document.createElement( 'a' );
-				ver.className = 'ac-btn ac-btn-primary';
+				ver.className = 'ac-btn acm-botao2';
 				ver.href = pdf;
 				ver.target = '_blank';
 				ver.rel = 'noopener';
 				ver.textContent = 'Ver guia';
 				acoes.appendChild( ver );
 			}
-			var form = tr.querySelector( '.ac-pag-acao form' );
-			if ( form ) acoes.appendChild( form.cloneNode( true ) );
+			var modelo = item.querySelector( 'template' );
+			if ( modelo ) acoes.appendChild( modelo.content.cloneNode( true ) );
 			folha.appendChild( acoes );
 
 			fundo.hidden = false;
@@ -300,10 +300,10 @@
 
 		document.addEventListener( 'click', function ( e ) {
 			if ( ! telemovel.matches ) return;
-			var tr = e.target.closest( '.ac-pag-linha' );
-			if ( ! tr || e.target.closest( 'form' ) ) return;
+			var item = e.target.closest( 'button.ac-pag-linha' );
+			if ( ! item ) return;
 			e.stopPropagation();
-			abrir( tr );
+			abrir( item );
 		}, true );
 	}
 

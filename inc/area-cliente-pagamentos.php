@@ -444,7 +444,9 @@ function cp_ac_vista_pagamentos() {
 		list( $ano, $mes ) = array_map( 'intval', explode( '-', $chave ) );
 		return ( $g['nome'] ?: $g['imposto'] ) . ' — ' . cp_ac_pag_nome_mes( $mes ) . ' ' . $ano;
 	};
+	cp_ac_movel_pagamentos( $empresa_id, $dados['meses'], $pedida );
 	?>
+	<div class="acm-so-computador">
 	<div>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Pagamentos ao Estado', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Impostos e Segurança Social a pagar em cada mês. Toque num pagamento para ver a guia.', 'contabilidade-pro' ); ?></div>
@@ -456,6 +458,7 @@ function cp_ac_vista_pagamentos() {
 
 	<?php if ( empty( $dados['meses'] ) ) : ?>
 		<?php cp_ac_vazio( __( 'Sem pagamentos publicados', 'contabilidade-pro' ), __( 'Quando houver pagamentos ao Estado a fazer, aparecem aqui com a referência e a guia.', 'contabilidade-pro' ) ); ?>
+		</div>
 		<?php return; ?>
 	<?php endif; ?>
 
@@ -567,5 +570,6 @@ function cp_ac_vista_pagamentos() {
 		});
 	})();
 	</script>
+	</div>
 	<?php
 }

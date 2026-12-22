@@ -16,6 +16,9 @@ namespace ContabilidadePro\Tests\Unit;
  * @covers cp_ac_calc_frase_inicio
  * @covers cp_ac_calc_atalhos
  * @covers cp_ac_calc_recente
+ * @covers cp_ac_calc_pag_ecra
+ * @covers cp_ac_calc_cc_por_mes
+ * @covers cp_ac_calc_cc_titulo
  */
 final class MovelTest extends TestCase {
 
@@ -25,6 +28,7 @@ final class MovelTest extends TestCase {
 		self::loadThemeFile( 'inc/area-cliente-calendario.php' );
 		self::loadThemeFile( 'inc/area-cliente-movel.php' );
 		self::loadThemeFile( 'inc/area-cliente-movel-ecras.php' );
+		self::loadThemeFile( 'inc/area-cliente-movel-pagar.php' );
 	}
 
 	public function test_todas_as_ferramentas_se_alcancam(): void {
@@ -182,5 +186,34 @@ final class MovelTest extends TestCase {
 		self::assertSame( [ 'a' ], $ids( cp_ac_calc_pedidos( $itens, 'enviar', '2026-10' ) ) );
 		$p = cp_ac_calc_pedidos( $itens, 'enviar', '2026-09' );
 		self::assertSame( [ '', 3 ], [ $p['mes'], count( $p['itens'] ) ], 'mês sem nada no filtro conta como todos' );
+	}
+
+	public function test_pagamentos_separa_o_atual_dos_meses_anteriores(): void {
+		$g = function ( $id, $data, $extra = [] ) { return $extra + [ 'id' => $id, 'data_limite' => $data, 'montante' => 10 ]; };
+		$r = cp_ac_calc_pag_ecra( [
+			'2027-01' => [ 'guias' => [] ],
+			'2026-12' => [ 'guias' => [ $g( 'sem', '' ), $g( 'fim', '2026-12-31' ), $g( 'passou', '2026-12-15' ), $g( 'paga', '2026-12-15', [ 'cliente_pago_em' => '2026-12-14' ] ) ] ],
+			'2026-11' => [ 'guias' => [ $g( 'velha', '2026-11-20' ), $g( 'ainda', '2026-12-28' ) ] ],
+			'2026-10' => [ 'guias' => [] ],
+		], '2026-12-22' );
+		$this->assertSame( [ '2026-12-15', '2026-12-28', '2026-12-31', '9999' ], array_map( 'strval', array_keys( $r['datas'] ) ) );
+		$this->assertSame( [ '2026-11', '2026-10' ], array_keys( $r['anteriores'] ) );
+		$this->assertSame( [ 'velha' ], array_column( $r['anteriores']['2026-11'], 'id' ) );
+		$this->assertSame( [ 'passou' ], array_column( $r['atrasadas'], 'id' ) );
+		$this->assertSame( [ '2027-01' ], $r['vazios'] );
+		$this->assertEquals( [ '2026-12' => 40, '2026-11' => 20 ], $r['totais'] );
+	}
+
+	public function test_conta_corrente_por_mes_mais_recente_primeiro(): void {
+		$m = cp_ac_calc_cc_por_mes( [ [ 'data' => '2026-11-02', 'id' => 'a' ], [ 'data' => '', 'id' => 's' ], [ 'data' => '2026-12-01', 'id' => 'b' ], [ 'data' => '2026-11-30', 'id' => 'c' ] ] );
+		$this->assertSame( [ '2026-12', '2026-11', '' ], array_keys( $m ) );
+		$this->assertSame( [ 'c', 'a' ], array_column( $m['2026-11'], 'id' ) );
+	}
+
+	public function test_titulo_de_documento_da_conta_corrente(): void {
+		$this->assertSame( 'Fatura FT 1', cp_ac_calc_cc_titulo( [ 'tipo' => 'Fatura', 'documento' => 'FT 1' ] ) );
+		$this->assertSame( 'Nota credito NC 2', cp_ac_calc_cc_titulo( [ 'tipo' => 'nota_credito', 'documento' => 'NC 2' ] ) );
+		$this->assertSame( 'Fatura 3', cp_ac_calc_cc_titulo( [ 'tipo' => 'fatura', 'documento' => 'Fatura 3' ] ) );
+		$this->assertSame( 'Documento', cp_ac_calc_cc_titulo( [] ) );
 	}
 }

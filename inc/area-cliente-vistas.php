@@ -281,7 +281,9 @@ function cp_ac_vista_conta_corrente() {
 	$dados      = cp_ac_conta_corrente( $empresa_id );
 	$resumo     = $dados['resumo'];
 	$linhas     = $dados['linhas'];
+	cp_ac_movel_conta_corrente( $resumo, $linhas );
 	?>
+	<div class="acm-so-computador">
 	<div>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Conta Corrente', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Consulte as faturas e recibos emitidos pela Entre Números.', 'contabilidade-pro' ); ?></div>
@@ -354,6 +356,7 @@ function cp_ac_vista_conta_corrente() {
 		</table>
 	</div>
 	<?php endif; ?>
+	</div>
 	<?php
 }
 

@@ -149,7 +149,9 @@ function cp_ac_vista_calendario_fiscal() {
 	$prazos = array_values( array_filter( $prazos, function ( $p ) use ( $hoje ) {
 		return substr( $p['data'], 0, 7 ) >= substr( $hoje, 0, 7 );
 	} ) );
+	cp_ac_movel_calendario( $prazos, $hoje );
 	?>
+	<div class="acm-so-computador">
 	<div>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Calendário', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Os próximos prazos fiscais da sua empresa. Os valores a pagar e as guias estão em Pagamentos ao Estado.', 'contabilidade-pro' ); ?></div>
@@ -157,6 +159,7 @@ function cp_ac_vista_calendario_fiscal() {
 
 	<?php if ( ! $prazos ) : ?>
 		<?php cp_ac_vazio( __( 'Sem prazos registados', 'contabilidade-pro' ), __( 'Os próximos prazos e obrigações fiscais da sua empresa vão aparecer aqui.', 'contabilidade-pro' ) ); ?>
+		</div>
 		<?php return; ?>
 	<?php endif; ?>
 
@@ -202,5 +205,6 @@ function cp_ac_vista_calendario_fiscal() {
 			</div>
 		</div>
 	<?php endforeach; ?>
+	</div>
 	<?php
 }

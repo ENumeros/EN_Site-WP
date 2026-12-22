@@ -448,18 +448,12 @@ function cp_ac_vista_documentos() {
 	$empresa_id = cp_ac_empresa_ativa();
 	$sucesso    = isset( $_GET['cp_sucesso'] ) ? sanitize_key( wp_unslash( $_GET['cp_sucesso'] ) ) : '';
 	$erro       = isset( $_GET['cp_erro'] ) ? sanitize_key( wp_unslash( $_GET['cp_erro'] ) ) : '';
-	?>
-	<div>
-		<h1 style="font-size:23px"><?php esc_html_e( 'Documentos', 'contabilidade-pro' ); ?></h1>
-		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Envie e acompanhe os documentos correntes da sua contabilidade.', 'contabilidade-pro' ); ?></div>
-	</div>
-
-	<?php
 	$titulo_sucesso = cp_ac_documento_sucesso_titulo(
 		$sucesso,
 		isset( $_GET['cp_n'] ) ? absint( $_GET['cp_n'] ) : 1,
 		isset( $_GET['cp_recusados'] ) ? absint( $_GET['cp_recusados'] ) : 0
 	);
+	$aviso = function () use ( $titulo_sucesso, $erro ) {
 	if ( '' !== $titulo_sucesso ) :
 		?>
 		<div class="ac-status-banner green">
@@ -471,10 +465,26 @@ function cp_ac_vista_documentos() {
 			<div class="ac-status-icon amber"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg></div>
 			<div><div class="ac-status-title"><?php esc_html_e( 'Não foi possível concluir o pedido', 'contabilidade-pro' ); ?></div><div class="ac-status-sub amber"><?php echo esc_html( cp_ac_documento_erro_texto( $erro ) ); ?></div></div>
 		</div>
-	<?php endif; ?>
+	<?php endif;
+	};
+	$itens = array_map( function ( $doc ) {
+		return [ 'mes' => cp_ac_documento_mes( $doc->ID ), 'doc' => $doc ];
+	}, cp_ac_documentos( $empresa_id ) );
+	cp_ac_movel_documentos( $empresa_id, $itens, $aviso );
+	?>
+	<div class="acm-so-computador">
+	<div>
+		<h1 style="font-size:23px"><?php esc_html_e( 'Documentos', 'contabilidade-pro' ); ?></h1>
+		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Envie e acompanhe os documentos correntes da sua contabilidade.', 'contabilidade-pro' ); ?></div>
+	</div>
+
+	<?php $aviso(); ?>
 
 	<?php cp_ac_render_documentos( $empresa_id ); ?>
+	</div>
 	<?php
+	// Fora do que se esconde no telemóvel: os dois desenhos usam o mesmo.
+	if ( $itens ) cp_ac_render_documento_viewer();
 	// Extratos bancários e SAF-T têm vista própria — ver cp_ac_vista_extratos()
 	// e cp_ac_vista_saft() mais abaixo.
 }
@@ -731,8 +741,10 @@ function cp_ac_vista_movimentos_a_esclarecer() {
 		'respondidos' => __( 'Ainda não respondeu a nenhum movimento.', 'contabilidade-pro' ),
 		'todos'       => __( 'Sem movimentos a esclarecer de momento.', 'contabilidade-pro' ),
 	];
+	cp_ac_movel_movimentos( $empresa_id, [ 'pendentes' => $pendentes, 'respondidos' => $respondidos, 'todos' => $movimentos ], $filtro );
 	$movimentos   = 'pendentes' === $filtro ? $pendentes : ( 'respondidos' === $filtro ? $respondidos : $movimentos );
 	?>
+	<div class="acm-so-computador">
 	<div>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Movimentos a Esclarecer', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Linhas do extrato bancário — pode responder por texto, por anexo, ou ambos.', 'contabilidade-pro' ); ?></div>
@@ -843,6 +855,7 @@ function cp_ac_vista_movimentos_a_esclarecer() {
 			})();
 			</script>
 		<?php endif; ?>
+	</div>
 	</div>
 	<?php
 }
@@ -1115,7 +1128,9 @@ function cp_ac_render_celula_checklist( $item, $empresa_id, $tipo ) {
 function cp_ac_vista_mapas_gestao() {
 	$empresa_id = cp_ac_empresa_ativa();
 	$mapas      = cp_ac_mapas_gestao( $empresa_id );
+	cp_ac_movel_mapas( $mapas );
 	?>
+	<div class="acm-so-computador">
 	<div>
 		<h1 style="font-size:23px"><?php esc_html_e( 'Mapas de Gestão', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Acompanhamento financeiro construído à medida do seu negócio.', 'contabilidade-pro' ); ?></div>
@@ -1143,6 +1158,7 @@ function cp_ac_vista_mapas_gestao() {
 		<?php endforeach; ?>
 	</div>
 	<?php endif; ?>
+	</div>
 	<?php
 }
 

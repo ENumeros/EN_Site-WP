@@ -267,6 +267,79 @@
 	.ac-movel-novo .ac-empresa-row{min-height:56px;box-sizing:border-box;font-size:15px}
 }
 
+/* ─── Pacote B: ecrãs do cliente ─────────────────────────────────────────── */
+@media (max-width:860px){
+	.ac-movel-novo .ac-content h1[style*="font-size:23px"]{font-size:24px!important}
+	.ac-movel-novo .acm-ecra .acm-botao{margin-top:0}
+	.ac-movel-novo .acm-filtros{display:flex;flex-wrap:nowrap;gap:6px;margin:0;padding:0}
+	.ac-movel-novo .acm-filtros .ac-bo-chip{flex:1 1 auto;justify-content:center;padding:0 8px;white-space:nowrap}
+	.acm-resposta{overflow-wrap:anywhere}
+	.ac-movel-novo .acm-texto .acm-resposta{color:var(--ac-text)}
+	.acm-topo{align-items:flex-start}
+	.acm-anexo{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;text-decoration:underline}
+	.acm-pergunta,.acm-obs,.acm-motivo{margin:0;font-size:14px;overflow-wrap:anywhere}
+	.acm-obs{color:var(--ac-muted)}
+	.acm-motivo{color:var(--ac-badge-red-fg)}
+	.acm-abre-corpo textarea{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid var(--ac-line);border-radius:12px;background:var(--ac-surface);color:var(--ac-text);font-family:'Public Sans',system-ui,sans-serif;resize:vertical}
+	.acm-abre-corpo .ac-anexo-btn{box-sizing:border-box;width:100%}
+	.ac-movel-novo .acm-abre-corpo form{margin:0}
+	.ac-movel-novo .acm-abre-corpo .acm-botao2,.ac-movel-novo .acm-abre-corpo form .ac-btn{width:100%}
+	.ac-movel-novo .ac-btn.acm-perigo{color:var(--ac-badge-red-fg)}
+
+	/* Documentos enviados. */
+	.acm-doc-ver{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:44px;padding:0;border:none;background:none;color:inherit;font:inherit;text-align:left}
+	button.acm-doc-ver{cursor:pointer}
+	.acm-linha form{flex:none}
+	.ac-movel-novo .ac-modal-doc .ac-modal-close{width:44px;height:44px}
+	.acm-apagar{display:grid;place-items:center;width:44px;height:44px;margin-right:-8px;padding:0;border:none;border-radius:12px;background:none;color:var(--ac-muted);cursor:pointer}
+	.ac-movel-novo .acm-apagar:focus-visible,.ac-movel-novo .acm-doc-ver:focus-visible{outline:2px solid var(--ac-gold);outline-offset:-2px;border-radius:12px}
+
+	/* Faturas. */
+	.acm-fatura{margin:0;font-size:14px}
+	.acm-fatura div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--ac-hairline)}
+	.acm-fatura dt{min-width:0;overflow-wrap:anywhere}
+	.acm-fatura dt span{display:block;color:var(--ac-muted)}
+	.acm-fatura dd{flex:none;margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+	.ac-movel-novo .ac-fat-form .ac-field label,.ac-movel-novo .ac-colab-form .ac-field label{font-size:14px;font-weight:600;color:var(--ac-text)}
+	.ac-movel-novo :is(.ac-fat-form,.ac-colab-form) .ac-field :is(input,select,textarea){box-sizing:border-box;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--ac-line);border-radius:12px;background-color:var(--ac-surface);color:var(--ac-text)}
+	.ac-movel-novo .ac-fat-form .ac-field .ac-fat-cliente-escolha :is(input,select){border:0;border-radius:0}
+	.ac-movel-novo #cp-fat-adicionar{width:100%;justify-content:center;min-height:44px;font-size:14px!important}
+	.ac-movel-novo .ac-fat-linha .ac-field:nth-child(1){padding-right:0}
+	.ac-movel-novo .ac-fat-linha .ac-fat-total-linha{grid-column:1;text-align:left;font-size:15px}
+	.ac-movel-novo .ac-fat-linha .cp-fat-remover{position:static;grid-column:2;justify-self:end}
+	.ac-movel-novo .ac-fat-total{align-items:baseline;font-size:18px}
+	.ac-movel-novo .ac-fat-total strong{font:600 24px 'Fraunces',serif}
+	.ac-movel-novo .ac-table-cartoes .ac-pag-desfazer{min-height:44px}
+
+	/* Lembretes. */
+	.acm-novo-lembrete summary{list-style:none;cursor:pointer}
+	.acm-novo-lembrete summary::-webkit-details-marker{display:none}
+	.ac-movel-novo .acm-novo-lembrete form{display:flex;flex-direction:column;gap:10px;margin:10px 0 0;padding:14px}
+	.acm-novo-lembrete input[type=text]{box-sizing:border-box;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--ac-line);border-radius:12px;background:var(--ac-surface);color:var(--ac-text);font-family:'Public Sans',system-ui,sans-serif}
+	.acm-lembrete{display:flex;align-items:flex-start;padding-left:14px}
+	.acm-lembrete+.acm-lembrete{border-top:1px solid var(--ac-hairline)}
+	.acm-lembrete>form,.acm-lembrete>.acm-icone{flex:none;margin:12px 0 0}
+	.acm-lembrete>form .acm-concluir{margin:-2px}
+	.acm-lembrete>.acm-abre,.acm-lembrete>.acm-linha{flex:1;min-width:0}
+	.acm-lembrete .acm-linha{min-height:68px;padding-left:12px;border:none}
+	.acm-lembrete .acm-abre-corpo{padding-left:12px}
+	.acm-lembrete.is-feito .acm-texto b{color:var(--ac-muted);text-decoration:line-through}
+
+	/* Conta e definições (partilhadas com o Backoffice). */
+	.acm-conta.acm-so-movel{display:flex!important;align-items:center;gap:14px;padding:16px}
+	.ac-movel-novo .acm-conta .ac-avatar{flex:none;width:56px;height:56px;font-size:18px;background:var(--ac-navy);color:var(--ac-on-navy)}
+	.ac-movel-novo .acm-conta h1{margin:0;font-size:24px}
+	.ac-movel-novo .ac-mais-lista{padding:0;overflow:hidden}
+	.ac-movel-novo .ac-mais-item{gap:12px;min-height:64px;padding:12px 14px;border-radius:0}
+	.ac-movel-novo .ac-mais-item>svg:not(.ac-mais-chev){box-sizing:border-box;width:40px;height:40px;padding:10px;border-radius:12px;background:var(--ac-badge-blue-bg);color:var(--ac-badge-blue-fg)}
+	.ac-movel-novo .ac-mais-item.ac-mais-sair>svg:not(.ac-mais-chev){background:var(--ac-badge-red-bg);color:var(--ac-badge-red-fg)}
+
+	/* Trocar de empresa. */
+	.ac-movel-novo .ac-center p.acm-so-movel{margin:8px 0 18px;color:var(--ac-muted)}
+	.ac-movel-novo .ac-empresa-row{padding:10px 12px}
+	.ac-movel-novo .acm-empresa-nome{flex:1;min-width:0;overflow-wrap:anywhere}
+}
+
 /* Ecrãs de 360px: "Documentos" tem de caber inteiro na barra. */
 @media (max-width:380px){
 	.ac-movel-novo .ac-tabbar{padding-left:0;padding-right:0}

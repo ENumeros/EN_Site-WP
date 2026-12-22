@@ -483,8 +483,9 @@ function cp_ac_vista_hub_empresa() {
 /** Conta (avatar): ocupa o endereço do antigo "Mais" (?vista=mais). */
 function cp_ac_vista_conta( $nome, $empresas_user ) {
 	$antes = count( $empresas_user ) > 1 ? [ [ add_query_arg( 'cp_trocar', '1', get_permalink() ), __( 'Trocar de empresa', 'contabilidade-pro' ), 'empresa' ] ] : [];
+	cp_ac_movel_conta_cabecalho( $nome, wp_get_current_user()->user_email, get_the_title( cp_ac_empresa_ativa() ) );
 	?>
-	<div>
+	<div class="acm-nao-movel">
 		<h1 style="font-size:23px"><?php echo esc_html( $nome ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px;overflow-wrap:anywhere"><?php echo esc_html( wp_get_current_user()->user_email ); ?></div>
 	</div>
@@ -494,7 +495,9 @@ function cp_ac_vista_conta( $nome, $empresas_user ) {
 
 /** Todos os lembretes (?vista=tarefas). */
 function cp_ac_vista_tarefas() {
+	cp_ac_movel_tarefas( cp_ac_empresa_ativa() );
 	?>
+	<div class="acm-so-computador">
 	<div id="cp-lembrete-novo">
 		<h1 style="font-size:23px"><?php esc_html_e( 'Lembretes', 'contabilidade-pro' ); ?></h1>
 		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Notas suas e da nossa equipa sobre a empresa.', 'contabilidade-pro' ); ?></div>
@@ -502,6 +505,7 @@ function cp_ac_vista_tarefas() {
 	<?php
 	cp_ac_render_dashboard_avisos( true, false );
 	cp_ac_render_tarefas( cp_ac_empresa_ativa() );
+	echo '</div>';
 }
 
 // ─── Início ─────────────────────────────────────────────────────────────────

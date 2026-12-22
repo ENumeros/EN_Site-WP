@@ -16,6 +16,9 @@ namespace ContabilidadePro\Tests\Unit;
  * @covers cp_ac_calc_frase_inicio
  * @covers cp_ac_calc_atalhos
  * @covers cp_ac_calc_recente
+ * @covers cp_ac_calc_filtro_mes
+ * @covers cp_ac_calc_lembretes
+ * @covers cp_ac_calc_iniciais
  */
 final class MovelTest extends TestCase {
 
@@ -25,6 +28,27 @@ final class MovelTest extends TestCase {
 		self::loadThemeFile( 'inc/area-cliente-calendario.php' );
 		self::loadThemeFile( 'inc/area-cliente-movel.php' );
 		self::loadThemeFile( 'inc/area-cliente-movel-ecras.php' );
+		self::loadThemeFile( 'inc/area-cliente-movel-docs.php' );
+	}
+
+	public function test_filtro_de_mes(): void {
+		$itens = [ [ 'id' => 'a', 'mes' => '2026-10' ], [ 'id' => 'b', 'mes' => '' ], [ 'id' => 'c', 'mes' => '2026-11' ] ];
+		$r     = cp_ac_calc_filtro_mes( $itens, '2026-10' );
+		self::assertSame( [ [ '2026-11', '2026-10' ], '2026-10', [ 'a' ] ], [ $r['meses'], $r['mes'], array_column( $r['itens'], 'id' ) ] );
+		$r = cp_ac_calc_filtro_mes( $itens, '2025-01' );
+		self::assertSame( [ '', 3 ], [ $r['mes'], count( $r['itens'] ) ] );
+	}
+
+	public function test_lembretes_ativos_primeiro(): void {
+		$t     = function ( $id, $em, $feito ) { return [ 'id' => $id, 'criado_em' => $em, 'concluido' => $feito ]; };
+		$lista = [ $t( 'a', '2026-12-01', false ), $t( 'b', '2026-12-05', true ), $t( 'c', '2026-12-03', false ) ];
+		self::assertSame( [ 'c', 'a' ], array_column( cp_ac_calc_lembretes( $lista, false ), 'id' ) );
+		self::assertSame( [ 'c', 'a', 'b' ], array_column( cp_ac_calc_lembretes( $lista, true ), 'id' ) );
+	}
+
+	public function test_iniciais(): void {
+		self::assertSame( 'AS', cp_ac_calc_iniciais( '  ana  silva ' ) );
+		self::assertSame( 'AD', cp_ac_calc_iniciais( 'admin' ) );
 	}
 
 	public function test_todas_as_ferramentas_se_alcancam(): void {

@@ -681,7 +681,9 @@ function cp_ac_vista_pedir_faturas() {
 		</form>
 	</div>
 
-	<div class="ac-card" style="padding:22px">
+	<?php cp_ac_movel_faturas( $empresa_id, $pedidos ); ?>
+
+	<div class="ac-card acm-nao-movel" style="padding:22px">
 		<div class="ac-sec-head"><h3 style="font-size:16px"><?php esc_html_e( 'Os seus pedidos', 'contabilidade-pro' ); ?></h3></div>
 		<?php if ( ! $pedidos ) : ?>
 			<div style="color:var(--ac-muted);font-size:14px"><?php esc_html_e( 'Ainda não pediu nenhuma fatura.', 'contabilidade-pro' ); ?></div>

@@ -23,7 +23,10 @@
 	function destino() {
 		var lembrete = document.getElementById( 'cp-lembrete-novo' );
 		if ( '#cp-lembrete-novo' === location.hash && lembrete ) {
-			var campo = document.querySelector( '.ac-content input[name=titulo]' );
+			// No telemóvel o formulário está dentro do botão "Novo lembrete": abre-o.
+			var novo = telemovel.matches ? document.querySelector( '[data-acm-lembrete]' ) : null;
+			if ( novo ) novo.open = true;
+			var campo = ( novo || document.querySelector( '.ac-content' ) ).querySelector( 'input[name=titulo]' );
 			if ( campo ) campo.focus();
 		}
 	}
@@ -79,12 +82,23 @@
 		// Uma ação do "+" para esta mesma página não a recarrega: fecha a folha.
 		document.addEventListener( 'click', function ( e ) {
 			var a = e.target.closest ? e.target.closest( '#cp-fab-menu a' ) : null;
-			if ( a ) document.getElementById( 'cp-fab-menu' ).hidden = true;
+			if ( ! a ) return;
+			// Fechar a folha anda para trás no histórico (ac-app.js): na própria
+			// página isso anulava o salto, por isso só se salta depois.
+			if ( telemovel.matches && a.hash && a.pathname === location.pathname && a.search === location.search && history.state && history.state.acCamada ) {
+				e.preventDefault();
+				window.addEventListener( 'popstate', function () {
+					setTimeout( function () { location.hash = a.hash; destino(); }, 0 );
+				}, { once: true } );
+			}
+			document.getElementById( 'cp-fab-menu' ).hidden = true;
 		} );
 		Array.prototype.forEach.call( document.querySelectorAll( '[data-acm-numeros]' ), numeros );
 		var atual = document.querySelector( '.acm-vistas [aria-current]' );
 		if ( atual ) atual.parentNode.scrollLeft = atual.offsetLeft - ( atual.parentNode.clientWidth - atual.offsetWidth ) / 2;
 		destino();
+		// Depois de carregar, o salto para o #endereço tira o cursor do campo.
+		window.addEventListener( 'load', function () { setTimeout( destino, 0 ); } );
 		window.addEventListener( 'hashchange', function () {
 			// Já na mesma página: fecha a folha do "+" antes de ir ao formulário.
 			var menu = document.getElementById( 'cp-fab-menu' );

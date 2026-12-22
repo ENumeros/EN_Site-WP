@@ -78,7 +78,7 @@ function cp_ac_pedidos_itens( $empresa_id, array $ligadas ) {
 				'id'         => $doc['id'],
 				'mes'        => cp_ac_calc_mes_valido( $doc['mes'] ?? '' ),
 				'titulo'     => $nome,
-				'detalhe'    => implode( ' · ', array_filter( [ $documento, ! empty( $doc['data'] ) ? date_i18n( 'd/m/Y', strtotime( $doc['data'] ) ) : '', ! empty( $doc['nif'] ) ? 'NIF ' . $doc['nif'] : '' ] ) ),
+				'detalhe'    => implode( ' · ', array_filter( [ $documento, ! empty( $doc['data'] ) ? cp_ac_movel_dia( gmdate( 'Y-m-d', strtotime( $doc['data'] ) ) ) : '', ! empty( $doc['nif'] ) ? 'NIF ' . $doc['nif'] : '' ] ) ),
 				'valor'      => isset( $doc['valor'] ) ? cp_ac_movel_euros( $doc['valor'], 2 ) : '',
 				'estado'     => $doc['estado'],
 				'anexo_url'  => $doc['anexo_url'] ?? '',

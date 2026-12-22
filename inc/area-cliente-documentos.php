@@ -820,7 +820,10 @@ function cp_ac_render_documento_form_script( $ano_atual, $mes_atual ) {
 			});
 		}
 
-		document.querySelectorAll('form').forEach(ligar);
+		// A janela do "+" vem depois deste script quando há outro formulário antes.
+		function iniciar() { document.querySelectorAll('form').forEach(ligar); }
+		iniciar();
+		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
 		// Largar um ficheiro fora da zona não o abre no navegador.
 		window.addEventListener('dragover', function (e) { e.preventDefault(); });
 		window.addEventListener('drop', function (e) { if (!e.target.closest || !e.target.closest('[data-cp-doc-drop]')) e.preventDefault(); });
@@ -991,7 +994,6 @@ function cp_ac_render_documentos( $empresa_id ) {
 					<?php endforeach; ?>
 				</section>
 			<?php endforeach; ?>
-			<?php cp_ac_render_documento_viewer(); ?>
 		<?php endif; ?>
 	</div>
 	<?php

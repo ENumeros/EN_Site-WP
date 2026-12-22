@@ -140,8 +140,8 @@ function cp_enqueue_assets() {
             true
         );
 
-        // Telemóvel novo (inc/area-cliente-movel.php): só para quem o vê.
-        if ( is_page( 'area-de-cliente' ) && cp_ac_layout_novo() ) {
+        // Telemóvel (inc/area-cliente-movel.php).
+        if ( is_page( 'area-de-cliente' ) && is_user_logged_in() ) {
             wp_enqueue_style(
                 'cp-area-cliente-movel',
                 get_template_directory_uri() . '/assets/css/area-cliente-movel.css',

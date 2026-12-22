@@ -1,12 +1,10 @@
 <?php
 /**
- * Área de Cliente — telemóvel novo (v2.9.0).
+ * Área de Cliente — telemóvel (v2.9.0).
  *
  * Barra Início · Pagar · "+" · Documentos · Empresa, mensagens e conta no
- * topo, e um início que mostra o que há para tratar. Está atrás de um
- * interruptor (opção 'cp_layout_movel', wp-admin → Área de Cliente → Novo
- * telemóvel): desligado, só a equipa, empresas-piloto ou todos. Acima de
- * 860px nada muda, com ou sem o layout novo.
+ * topo, e um início que mostra o que há para tratar. Só até 860px: acima
+ * disso o menu lateral e o dashboard são outros (area-cliente-vistas.php).
  *
  * As vistas de cada ferramenta são as mesmas de sempre e os endereços
  * (?vista=…) também: aqui só muda como se chega a elas.
@@ -14,112 +12,12 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-// ─── Interruptor ────────────────────────────────────────────────────────────
-
-/** Pura (testada): este utilizador, nesta empresa, vê o telemóvel novo? */
-function cp_ac_calc_layout_novo( $modo, $e_equipa, $empresa_id, array $pilotos = [] ) {
-	if ( 'todos' === $modo ) return true;
-	if ( ! in_array( $modo, [ 'equipa', 'pilotos' ], true ) ) return false;
-	if ( $e_equipa ) return true;
-	return 'pilotos' === $modo && (int) $empresa_id > 0 && in_array( (int) $empresa_id, array_map( 'intval', $pilotos ), true );
-}
-
-function cp_ac_layout_movel_opcao() {
-	$o = get_option( 'cp_layout_movel', [] );
-	if ( ! is_array( $o ) ) $o = [];
-	return [
-		'modo'    => isset( $o['modo'] ) ? (string) $o['modo'] : 'desligado',
-		'pilotos' => isset( $o['pilotos'] ) && is_array( $o['pilotos'] ) ? array_map( 'intval', $o['pilotos'] ) : [],
-	];
-}
-
-function cp_ac_layout_novo() {
-	if ( ! is_user_logged_in() ) return false;
-	$o = cp_ac_layout_movel_opcao();
-	return cp_ac_calc_layout_novo( $o['modo'], cp_backoffice_utilizador_tem_acesso( get_current_user_id() ), cp_ac_empresa_ativa(), $o['pilotos'] );
-}
-
-function cp_ac_layout_novo_body_class( $classes ) {
-	if ( is_page( 'area-de-cliente' ) && cp_ac_layout_novo() ) $classes[] = 'ac-movel-novo';
+/** Marca a página do cliente (o Backoffice partilha o resto do CSS). */
+function cp_ac_movel_body_class( $classes ) {
+	if ( is_page( 'area-de-cliente' ) && is_user_logged_in() ) $classes[] = 'ac-movel-novo';
 	return $classes;
 }
-add_filter( 'body_class', 'cp_ac_layout_novo_body_class' );
-
-function cp_ac_layout_movel_menu() {
-	add_submenu_page(
-		'cp_area_cliente',
-		__( 'Novo telemóvel', 'contabilidade-pro' ),
-		__( 'Novo telemóvel', 'contabilidade-pro' ),
-		'manage_options',
-		'cp_layout_movel',
-		'cp_ac_render_layout_movel_page'
-	);
-}
-add_action( 'admin_menu', 'cp_ac_layout_movel_menu', 20 );
-
-function cp_ac_layout_movel_modos() {
-	return [
-		'desligado' => [ __( 'Desligado', 'contabilidade-pro' ), __( 'Todos veem a versão atual.', 'contabilidade-pro' ) ],
-		'equipa'    => [ __( 'Só a equipa', 'contabilidade-pro' ), __( 'A equipa vê a versão nova em Backoffice › Vista cliente. Os clientes continuam na atual.', 'contabilidade-pro' ) ],
-		'pilotos'   => [ __( 'Equipa e empresas-piloto', 'contabilidade-pro' ), __( 'Também os utilizadores das empresas assinaladas em baixo.', 'contabilidade-pro' ) ],
-		'todos'     => [ __( 'Todos', 'contabilidade-pro' ), __( 'Todos os clientes.', 'contabilidade-pro' ) ],
-	];
-}
-
-function cp_ac_render_layout_movel_page() {
-	if ( ! current_user_can( 'manage_options' ) ) return;
-	$opcao    = cp_ac_layout_movel_opcao();
-	$empresas = cp_ac_ordenar_empresas( get_posts( [ 'post_type' => 'cp_empresa', 'posts_per_page' => -1, 'post_status' => 'publish' ] ) );
-	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'Novo telemóvel', 'contabilidade-pro' ); ?></h1>
-		<p><?php esc_html_e( 'Quem vê a nova versão da Área de Cliente no telemóvel. No computador nada muda. Os dados são os mesmos nas duas versões, por isso pode voltar atrás a qualquer momento.', 'contabilidade-pro' ); ?></p>
-		<?php if ( isset( $_GET['gravado'] ) ) : ?><div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Guardado.', 'contabilidade-pro' ); ?></p></div><?php endif; ?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<?php wp_nonce_field( 'cp_layout_movel', 'cp_layout_movel_nonce' ); ?>
-			<input type="hidden" name="action" value="cp_layout_movel">
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Quem vê', 'contabilidade-pro' ); ?></th>
-					<td><fieldset>
-						<legend class="screen-reader-text"><?php esc_html_e( 'Quem vê', 'contabilidade-pro' ); ?></legend>
-						<?php foreach ( cp_ac_layout_movel_modos() as $modo => list( $rotulo, $nota ) ) : ?>
-							<p><label><input type="radio" name="modo" value="<?php echo esc_attr( $modo ); ?>" <?php checked( $opcao['modo'], $modo ); ?>> <strong><?php echo esc_html( $rotulo ); ?></strong> — <?php echo esc_html( $nota ); ?></label></p>
-						<?php endforeach; ?>
-					</fieldset></td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Empresas-piloto', 'contabilidade-pro' ); ?></th>
-					<td><fieldset>
-						<legend class="screen-reader-text"><?php esc_html_e( 'Empresas-piloto', 'contabilidade-pro' ); ?></legend>
-						<?php if ( ! $empresas ) : ?><em><?php esc_html_e( 'Ainda não existem empresas.', 'contabilidade-pro' ); ?></em><?php endif; ?>
-						<div style="max-height:320px;overflow:auto">
-							<?php foreach ( $empresas as $e ) : ?>
-								<label style="display:block;margin:4px 0"><input type="checkbox" name="pilotos[]" value="<?php echo (int) $e->ID; ?>" <?php checked( in_array( $e->ID, $opcao['pilotos'], true ) ); ?>> <?php echo esc_html( cp_ac_empresa_label( $e->ID ) ); ?></label>
-							<?php endforeach; ?>
-						</div>
-						<p class="description"><?php esc_html_e( 'Só contam com a opção "Equipa e empresas-piloto".', 'contabilidade-pro' ); ?></p>
-					</fieldset></td>
-				</tr>
-			</table>
-			<?php submit_button( __( 'Guardar', 'contabilidade-pro' ) ); ?>
-		</form>
-	</div>
-	<?php
-}
-
-function cp_ac_handle_layout_movel() {
-	if ( ! current_user_can( 'manage_options' ) ) wp_die( esc_html__( 'Sem permissão.', 'contabilidade-pro' ), '', [ 'response' => 403 ] );
-	check_admin_referer( 'cp_layout_movel', 'cp_layout_movel_nonce' );
-	$modo = isset( $_POST['modo'] ) ? sanitize_key( wp_unslash( $_POST['modo'] ) ) : '';
-	update_option( 'cp_layout_movel', [
-		'modo'    => array_key_exists( $modo, cp_ac_layout_movel_modos() ) ? $modo : 'desligado',
-		'pilotos' => array_values( array_filter( array_map( 'absint', isset( $_POST['pilotos'] ) ? (array) wp_unslash( $_POST['pilotos'] ) : [] ) ) ),
-	] );
-	wp_safe_redirect( add_query_arg( [ 'page' => 'cp_layout_movel', 'gravado' => 1 ], admin_url( 'admin.php' ) ) );
-	exit;
-}
-add_action( 'admin_post_cp_layout_movel', 'cp_ac_handle_layout_movel' );
+add_filter( 'body_class', 'cp_ac_movel_body_class' );
 
 // ─── Navegação: separadores ─────────────────────────────────────────────────
 
@@ -381,9 +279,9 @@ function cp_ac_movel_acoes() {
 }
 
 /**
- * Botão "+": no telemóvel fica ao centro da barra; no computador é o de
- * sempre, com as ações de sempre (documento e conversa). Mesmos ids do
- * cp_ac_render_fab_acoes_rapidas(), por isso ac-fab.js e ac-app.js não mudam.
+ * Botão "+": no telemóvel fica ao centro da barra, com todas as ações; no
+ * computador flutua no canto, com documento e conversa. Abre e fecha em
+ * ac-fab.js e ac-app.js.
  */
 function cp_ac_movel_render_mais() {
 	$acoes = cp_ac_movel_acoes();

@@ -88,12 +88,11 @@ else :
 		$houve_ferramenta  = false;
 		$vista_pedida      = isset( $_GET['vista'] ) ? sanitize_key( wp_unslash( $_GET['vista'] ) ) : '';
 		$vista             = ( '' !== $vista_pedida && isset( $ferramentas[ $vista_pedida ] ) && cp_ac_tem_ferramenta( $vista_pedida ) ) ? $vista_pedida : '';
-		// "Mais" não é uma ferramenta: é o menu do telemóvel (cp_ac_vista_mais()).
+		// "Mais" não é uma ferramenta: é a Conta, no telemóvel (cp_ac_vista_conta()).
 		if ( 'mais' === $vista_pedida ) $vista = 'mais';
-		// Telemóvel novo (inc/area-cliente-movel.php): "Empresa" junta várias
+		// Telemóvel (inc/area-cliente-movel.php): "Empresa" junta várias
 		// ferramentas; com uma só, abre-a logo.
-		$movel_novo = cp_ac_layout_novo();
-		if ( $movel_novo && 'empresa' === $vista_pedida ) {
+		if ( 'empresa' === $vista_pedida ) {
 			$ac_hub = cp_ac_calc_hub_da_vista( cp_ac_movel_dados()['hubs'], 'empresa' );
 			if ( $ac_hub ) $vista = $ac_hub['destino'];
 		}
@@ -104,21 +103,7 @@ else :
 		$tem_mensagens     = cp_ac_tem_ferramenta( 'mensagens' );
 		// Contagens para a barra de baixo e para o número no ícone da app
 		// (Badging API, assets/js/ac-app.js): o que espera pelo cliente.
-		$ac_badges = [];
-		if ( $tem_mensagens ) {
-			$ac_badges['mensagens'] = array_sum( wp_list_pluck( cp_ac_conversas( $empresa_ativa ), 'por_ler' ) );
-		}
-		if ( cp_ac_tem_ferramenta( 'documentos_em_falta' ) ) {
-			$ac_badges['documentos_em_falta'] = count( array_filter( cp_ac_pendentes_documentos( $empresa_ativa ), function ( $item ) use ( $empresa_ativa ) {
-				return ! cp_ac_pendente_resposta_do_item( $empresa_ativa, $item['id'] );
-			} ) );
-		}
-		if ( cp_ac_tem_ferramenta( 'movimentos_a_esclarecer' ) ) {
-			$ac_badges['movimentos_a_esclarecer'] = count( array_filter( cp_ac_pendentes_movimentos( $empresa_ativa ), function ( $item ) use ( $empresa_ativa ) {
-				return ! cp_ac_pendente_resposta_do_item( $empresa_ativa, $item['id'] );
-			} ) );
-		}
-		if ( $movel_novo ) $ac_badges = cp_ac_movel_dados()['contagens'];
+		$ac_badges = cp_ac_movel_dados()['contagens'];
 		?>
 		<div class="ac-shell" data-ac-badge="<?php echo (int) array_sum( $ac_badges ); ?>">
 			<div class="ac-sidebar-backdrop" id="ac-sidebar-backdrop"></div>
@@ -175,7 +160,7 @@ else :
 						</button>
 						<?php if ( count( $empresas_user ) > 1 ) : ?>
 							<a class="ac-empresa-chip" href="<?php echo esc_url( add_query_arg( 'cp_trocar', '1', get_permalink() ) ); ?>" title="<?php esc_attr_e( 'Trocar de empresa', 'contabilidade-pro' ); ?>">
-								<?php echo esc_html( get_the_title( $empresa_ativa ) ); ?> <?php echo $movel_novo ? cp_ac_svg( '<path d="m8 9 4-4 4 4M8 15l4 4 4-4"></path>', 16 ) : '↕'; // phpcs:ignore WordPress.Security.EscapeOutput ?>
+								<?php echo esc_html( get_the_title( $empresa_ativa ) ); ?> <?php echo cp_ac_svg( '<path d="m8 9 4-4 4 4M8 15l4 4 4-4"></path>', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							</a>
 						<?php else : ?>
 							<span class="ac-empresa-chip"><?php echo esc_html( get_the_title( $empresa_ativa ) ); ?></span>
@@ -213,7 +198,7 @@ else :
 								<button type="button" class="ac-dropdown-item" id="cp-pwa-install-btn" hidden><?php esc_html_e( 'Instalar app', 'contabilidade-pro' ); ?></button>
 							</div>
 						</div>
-						<?php if ( $movel_novo ) cp_ac_movel_render_topo( $ac_initials, $vista ); ?>
+						<?php cp_ac_movel_render_topo( $ac_initials, $vista ); ?>
 					</div>
 				</header>
 
@@ -242,25 +227,21 @@ else :
 
 				<div class="ac-content">
 					<?php
-					if ( $movel_novo && '' !== $vista ) cp_ac_movel_render_vistas_do_hub( $vista );
-					if ( '' === $vista && $movel_novo ) {
+					if ( '' !== $vista ) cp_ac_movel_render_vistas_do_hub( $vista );
+					if ( '' === $vista ) {
 						cp_ac_movel_inicio( $ac_user_name );
 						echo '<div class="acm-so-computador">';
 						cp_ac_vista_dashboard( $ac_user_name, $ferramentas );
 						echo '</div>';
-					} elseif ( '' === $vista ) {
-						cp_ac_vista_dashboard( $ac_user_name, $ferramentas );
-					} elseif ( $movel_novo && 'mais' === $vista ) {
+					} elseif ( 'mais' === $vista ) {
 						cp_ac_vista_conta( $ac_user_name, $empresas_user );
-					} elseif ( $movel_novo && 'empresa' === $vista ) {
+					} elseif ( 'empresa' === $vista ) {
 						cp_ac_vista_hub_empresa();
-					} elseif ( $movel_novo && in_array( $vista, cp_ac_pedidos_ferramentas(), true ) ) {
+					} elseif ( in_array( $vista, cp_ac_pedidos_ferramentas(), true ) ) {
 						cp_ac_movel_pedidos( $vista );
 						echo '<div class="acm-so-computador">';
 						call_user_func( 'cp_ac_vista_' . $vista );
 						echo '</div>';
-					} elseif ( 'mais' === $vista ) {
-						cp_ac_vista_mais( $ferramentas, $empresas_user );
 					} else {
 						$ac_fn = 'cp_ac_vista_' . $vista;
 						if ( function_exists( $ac_fn ) ) {
@@ -270,7 +251,7 @@ else :
 					?>
 				</div>
 
-				<?php if ( $movel_novo ) cp_ac_movel_render_mais(); else cp_ac_render_fab_acoes_rapidas( [ 'documento' => $tem_documentos && cp_ac_documento_upload_disponivel( $empresa_ativa ), 'mensagem' => $tem_mensagens ] ); ?>
+				<?php cp_ac_movel_render_mais(); ?>
 				<?php if ( $tem_documentos ) : ?>
 					<?php cp_ac_render_documento_modal(); ?>
 				<?php endif; ?>
@@ -278,19 +259,7 @@ else :
 					<?php cp_ac_render_mensagem_modal( $empresa_ativa ); ?>
 				<?php endif; ?>
 			</main>
-			<?php
-			if ( $movel_novo ) {
-				cp_ac_movel_render_barra( $vista );
-			} else {
-			// "Mais" acende quando a vista atual não tem separador próprio.
-			$ac_tab_badges = $ac_badges;
-			$ac_tab_badges['mais'] = 0;
-			foreach ( $ac_badges as $chave => $n ) {
-				if ( ! in_array( $chave, cp_ac_calc_tabs( cp_ac_ferramentas_visiveis( $ferramentas ) ), true ) ) $ac_tab_badges['mais'] += $n;
-			}
-			cp_ac_render_tabbar( $ferramentas, $vista, $ac_tab_badges );
-			}
-			?>
+			<?php cp_ac_movel_render_barra( $vista ); ?>
 		</div>
 		<?php
 	endif;

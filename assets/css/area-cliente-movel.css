@@ -143,3 +143,9 @@
 	.acm-concluir:active i{background:var(--ac-badge-green-fg);border-color:var(--ac-badge-green-fg)}
 	.ac-movel-novo .acm-barras button:focus-visible,.ac-movel-novo .acm-concluir:focus-visible,.ac-movel-novo .acm-linha:focus-visible{outline:2px solid var(--ac-gold);outline-offset:-2px;border-radius:8px}
 }
+
+/* Ecrãs de 360px: "Documentos" tem de caber inteiro na barra. */
+@media (max-width:380px){
+	.ac-movel-novo .ac-tabbar{padding-left:0;padding-right:0}
+	.ac-movel-novo .ac-tabbar-item{padding-left:0;padding-right:0;letter-spacing:-.01em}
+}

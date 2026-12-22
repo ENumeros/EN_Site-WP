@@ -241,24 +241,22 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   `nth-child`, detalhe de Contas/Recebimentos em ecrã inteiro); a barra da
   equipa é montada em `page-backoffice.php` com `cp_ac_render_tabbar_itens()`
   e os ícones vêm de `cp_ac_icone()`.
-  Barra de baixo = `cp_ac_render_tabbar()` (classes `.ac-tabbar-*`; `.ac-tab`
-  já é dos separadores por mês), ecrã "Mais" = `?vista=mais`, que não é
-  ferramenta. Ferramenta nova: entra em `cp_ac_calc_tabs()` (prioridade) e,
-  se tiver contagem, em `$ac_badges` da página.
+  Barra de baixo: classes `.ac-tabbar-*` (`.ac-tab` já é dos separadores por
+  mês). `?vista=mais` não é ferramenta: no cliente é a Conta, na equipa o
+  "Mais".
   Tabela nova na Área de Cliente: põe `ac-table-cartoes` e um papel em
   cada `<td>` (`ac-c-titulo`, `ac-c-valor`, `ac-c-meta` com `data-label`
   opcional, `ac-c-acao`, `ac-c-fim`) para ficar em cartões no telemóvel.
   Janelas novas: `.ac-modal` (+ `id-backdrop`) já ficam folha com arrastar
   e "voltar" sem código extra.
-  **Disposição nova (v2.9.0, só cliente):** `inc/area-cliente-movel.php`,
-  `area-cliente-movel.css` e `ac-movel.js` (classes `acm-*`), só até 860px e
-  só se `cp_ac_layout_novo()` (opção `cp_layout_movel`: desligado, equipa,
-  pilotos, todos; wp-admin → Área de Cliente → Novo telemóvel). A página
-  leva `ac-movel-novo` no body; `.acm-so-movel`/`.acm-so-computador`
-  separam o que cada largura mostra. O computador não pode mudar. Enquanto o
-  interruptor existir, as duas disposições têm de funcionar.
+  **Só cliente (v2.10.0):** `inc/area-cliente-movel.php`,
+  `area-cliente-movel.css` e `ac-movel.js` (classes `acm-*`), só até 860px.
+  A página leva `ac-movel-novo` no body (o Backoffice não);
+  `.acm-so-movel`/`.acm-so-computador` separam o que cada largura mostra.
+  Mudar o telemóvel não pode mudar o computador.
   Ferramenta nova: além do que está acima, entra em `cp_ac_hubs_mapa()`
-  (Pagar, Documentos ou Empresa), senão o cliente não a encontra na nova.
+  (Pagar, Documentos ou Empresa), senão o cliente não a encontra no
+  telemóvel; se tiver contagem, em `cp_ac_movel_dados()`.
   Ecrãs próprios em `inc/area-cliente-movel-ecras.php`: "Pedidos" junta
   `documentos_em_falta`, `extratos` e `saft` (cada `?vista=` abre a mesma
   lista, com a sua ferramenta primeiro; `?pedidos=` e `?pmes=` filtram), com

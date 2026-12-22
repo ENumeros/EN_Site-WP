@@ -613,7 +613,7 @@ function cp_ac_render_mensagens_dropdown_link( $empresa_id ) {
 function cp_ac_render_mensagens_pagina( $empresa_id ) {
 	$conversas = cp_ac_conversas( $empresa_id );
 	?>
-	<?php if ( cp_ac_layout_novo() ) : ?><button type="button" class="ac-btn acm-botao acm-novo acm-so-movel" data-cp-fab-target="cp-nova-conversa-modal"><?php esc_html_e( 'Nova conversa', 'contabilidade-pro' ); ?></button><?php endif; ?>
+	<button type="button" class="ac-btn acm-botao acm-novo acm-so-movel" data-cp-fab-target="cp-nova-conversa-modal"><?php esc_html_e( 'Nova conversa', 'contabilidade-pro' ); ?></button>
 	<div class="ac-mensagens-colunas">
 		<div class="ac-mensagens-col-lista">
 			<div class="ac-card" style="padding:22px">
@@ -671,18 +671,6 @@ function cp_ac_render_mensagens_pagina( $empresa_id ) {
 			</div>
 		</div>
 	</div>
-	<?php
-}
-
-// Entrada no menu de ações rápidas do Dashboard (botão "+" flutuante) —
-// mesmo padrão de cp_ac_render_documento_fab_item() em
-// inc/area-cliente-documentos.php: abre a modal de "Nova conversa".
-function cp_ac_render_mensagem_fab_item() {
-	?>
-	<button type="button" class="ac-fab-menu-item" data-cp-fab-target="cp-nova-conversa-modal" role="menuitem">
-		<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v11H8l-4 3.5z"></path></svg>
-		<span><?php esc_html_e( 'Nova conversa', 'contabilidade-pro' ); ?></span>
-	</button>
 	<?php
 }
 

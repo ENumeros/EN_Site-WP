@@ -3,6 +3,12 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.10.0 · Área de Cliente no telemóvel: só a nova disposição
+
+- v2.10.0 · A disposição nova passa a ser a única no telemóvel, para todos. Saem a barra e o "Mais" antigos, o dashboard em mosaicos e o interruptor (wp-admin → Área de Cliente → Novo telemóvel; a opção `cp_layout_movel` deixa de ser lida). Para voltar atrás é preciso publicar a v2.9.0. Computador e Backoffice sem alterações.
+- Barra de baixo: "Documentos" já não aparece cortado em ecrãs de 360px.
+- Imagens da janela de instalação da app (`assets/img/pwa/telemovel-*.png`) com a disposição nova.
+
 ## 2026-12-22 — v2.9.0 · Área de Cliente no telemóvel: nova disposição (desligada)
 
 - v2.9.0 · Nova disposição da Área de Cliente até 860px, atrás de um interruptor (wp-admin → Área de Cliente → Novo telemóvel: Desligado, Equipa, Pilotos, Todos). Vem **desligada**: publicar não muda nada para os clientes. No computador fica tudo igual.

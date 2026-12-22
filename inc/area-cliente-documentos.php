@@ -829,19 +829,7 @@ function cp_ac_render_documento_form_script( $ano_atual, $mes_atual ) {
 	<?php
 }
 
-// Entrada no menu de ações rápidas do Dashboard (botão "+" flutuante) —
-// ver cp_ac_render_fab_acoes_rapidas() em area-cliente-vistas.php. Por ora
-// é a única ação, mas o menu já suporta mais no futuro.
-function cp_ac_render_documento_fab_item() {
-	?>
-	<button type="button" class="ac-fab-menu-item" data-cp-fab-target="cp-doc-modal" role="menuitem">
-		<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v4h4"></path><path d="M12 11v6M9 14h6"></path></svg>
-		<span><?php esc_html_e( 'Adicionar documento', 'contabilidade-pro' ); ?></span>
-	</button>
-	<?php
-}
-
-// Modal aberta por essa ação — formulário de envio.
+// Modal aberta por "Enviar documentos" no "+" (cp_ac_movel_acoes()).
 function cp_ac_render_documento_modal() {
 	if ( ! cp_ac_documento_upload_disponivel( cp_ac_empresa_ativa() ) ) return;
 	?>

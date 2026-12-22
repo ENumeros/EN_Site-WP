@@ -782,10 +782,10 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-vf-leg-linha{display:inline-block;width:18px;border-top:2px dashed var(--ac-muted);margin-left:10px}
 
 /* ─── App no telemóvel (v2.4.1) ────────────────────────────────────────────
-   Só a Área de Cliente (body.ac-app); o Backoffice continua com o menu
-   lateral e o hambúrguer. Abaixo de 860px: barra de separadores em baixo
-   (cp_ac_render_tabbar), topo só com a empresa e o avatar, ecrã "Mais"
-   (cp_ac_vista_mais) e o dashboard em mosaicos. */
+   Sob body.ac-app: Área de Cliente e, desde a v2.6.1, Backoffice. Abaixo
+   de 860px: barra de separadores em baixo (cp_ac_render_tabbar_itens) e
+   topo só com a empresa e o avatar. O que é só do cliente está em
+   area-cliente-movel.css. */
 
 /* Transição suave entre páginas (Chrome/Edge 126+, Safari 18.2+; os
    outros mudam de página como antes). O topo e a barra ficam parados.
@@ -863,20 +863,7 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 	.ac-tabbar-badge{position:absolute;top:-5px;left:calc(50% + 7px);min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#C0392B;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;border:2px solid var(--ac-surface);box-sizing:content-box}
 	.ac-tabbar-rotulo{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-	/* Dashboard: o nome da empresa já está no topo; resumo em mosaicos. */
-	.ac-app .ac-dash-sub{display:none}
 	.ac-app .ac-dashboard-cols{gap:18px}
-	.ac-app .ac-prazo-destaque{padding:14px 16px;gap:14px}
-	.ac-app .ac-resumo-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0;background:none;box-shadow:none;border:none}
-	.ac-app .ac-resumo-card:hover{transform:none;box-shadow:none}
-	.ac-app .ac-resumo-head{grid-column:1/-1;padding:4px 2px 0}
-	.ac-app .ac-resumo-row{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:96px;padding:14px 16px;border:none;border-radius:16px;background:var(--ac-surface);box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 20px -10px rgba(16,24,40,.12)}
-	:root[data-theme="dark"] .ac-app .ac-resumo-row{box-shadow:0 1px 2px rgba(0,0,0,.2),0 8px 20px -10px rgba(0,0,0,.4)}
-	.ac-app .ac-resumo-row .ac-resumo-dot{display:none}
-	.ac-app .ac-resumo-label{font-size:13px;font-weight:600;color:var(--ac-muted)}
-	.ac-app .ac-resumo-value{text-align:left;font-size:14px;color:var(--ac-text)}
-	.ac-app .ac-resumo-value.is-ok{color:var(--ac-badge-green-fg)}
-	.ac-app .ac-resumo-value.is-num{font-family:'Fraunces',serif;font-size:30px;font-weight:600;line-height:1}
 
 	.ac-ptr{display:flex;position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;z-index:50;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:var(--ac-surface);color:var(--ac-muted);box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translate(-50%,0);pointer-events:none;transition:opacity .15s ease}
 	.ac-ptr.is-pronto{color:var(--ac-gold)}

@@ -2,7 +2,7 @@
 /**
  * Área de Cliente — ecrãs do telemóvel novo (v2.9.0).
  *
- * Só até 860px e só com cp_ac_layout_novo(): "Pedidos" (Documentos em Falta,
+ * Só até 860px: "Pedidos" (Documentos em Falta,
  * Extratos e SAF-T numa lista só), recibos por colaborador e equipa. No
  * computador continuam as vistas de sempre, dentro de .acm-so-computador.
  * Os envios usam os mesmos formulários e o mesmo admin-post.
@@ -284,6 +284,5 @@ function cp_ac_movel_chevron() {
 
 /** Botão (só telemóvel) que abre o formulário $alvo em ecrã inteiro (:target). */
 function cp_ac_movel_botao_novo( $vista, $alvo, $rotulo ) {
-	if ( ! cp_ac_layout_novo() ) return;
 	echo '<a class="ac-btn acm-botao acm-novo acm-so-movel" href="' . esc_url( cp_ac_vista_url( $vista ) . $alvo ) . '">' . esc_html( $rotulo ) . '</a>';
 }

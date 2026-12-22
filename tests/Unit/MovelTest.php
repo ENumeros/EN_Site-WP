@@ -3,7 +3,6 @@
 namespace ContabilidadePro\Tests\Unit;
 
 /**
- * @covers cp_ac_calc_layout_novo
  * @covers cp_ac_calc_hubs
  * @covers cp_ac_calc_hub_da_vista
  * @covers cp_ac_calc_lugar_mais
@@ -26,19 +25,6 @@ final class MovelTest extends TestCase {
 		self::loadThemeFile( 'inc/area-cliente-calendario.php' );
 		self::loadThemeFile( 'inc/area-cliente-movel.php' );
 		self::loadThemeFile( 'inc/area-cliente-movel-ecras.php' );
-	}
-
-	public function test_interruptor(): void {
-		self::assertFalse( cp_ac_calc_layout_novo( 'desligado', true, 7 ), 'desligado é para todos, equipa incluída' );
-		self::assertFalse( cp_ac_calc_layout_novo( '', true, 7 ), 'sem opção gravada fica desligado' );
-		self::assertFalse( cp_ac_calc_layout_novo( 'lixo', true, 7 ) );
-		self::assertTrue( cp_ac_calc_layout_novo( 'equipa', true, 7 ) );
-		self::assertFalse( cp_ac_calc_layout_novo( 'equipa', false, 7, [ 7 ] ), 'pilotos só contam no modo pilotos' );
-		self::assertTrue( cp_ac_calc_layout_novo( 'pilotos', true, 9, [ 7 ] ) );
-		self::assertTrue( cp_ac_calc_layout_novo( 'pilotos', false, '7', [ '7' ] ) );
-		self::assertFalse( cp_ac_calc_layout_novo( 'pilotos', false, 9, [ 7 ] ) );
-		self::assertFalse( cp_ac_calc_layout_novo( 'pilotos', false, 0, [ 0 ] ), 'sem empresa escolhida' );
-		self::assertTrue( cp_ac_calc_layout_novo( 'todos', false, 0 ) );
 	}
 
 	public function test_todas_as_ferramentas_se_alcancam(): void {

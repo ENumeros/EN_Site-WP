@@ -266,33 +266,8 @@ function cp_ac_vista_dashboard( $nome_utilizador, $ferramentas ) {
 	// Mensagens não tem painel no Dashboard — vive no dropdown do
 	// utilizador (topbar) e no atalho do "+", ambos renderizados a nível
 	// de página em page-area-de-cliente.php (válidos em qualquer vista,
-	// não só aqui). Ver cp_ac_render_mensagens_dropdown() e
-	// cp_ac_render_fab_acoes_rapidas().
-}
-
-// Botão "+" flutuante (visível em qualquer vista da Área de Cliente, não
-// só no Dashboard — chamado a partir de page-area-de-cliente.php): abre
-// uma lista de ações rápidas (enviar documento, enviar mensagem). Feito
-// para crescer — cada nova ação acrescenta uma chave a $ativas, o seu
-// próprio item (cp_ac_render_..._fab_item()) e a sua própria modal, sem
-// tocar neste botão.
-function cp_ac_render_fab_acoes_rapidas( $ativas ) {
-	if ( ! array_filter( $ativas ) ) return;
-	?>
-	<div class="ac-fab-wrap">
-		<div id="cp-fab-menu" class="ac-fab-menu" hidden role="menu">
-			<?php if ( ! empty( $ativas['documento'] ) ) : ?>
-				<?php cp_ac_render_documento_fab_item(); ?>
-			<?php endif; ?>
-			<?php if ( ! empty( $ativas['mensagem'] ) ) : ?>
-				<?php cp_ac_render_mensagem_fab_item(); ?>
-			<?php endif; ?>
-		</div>
-		<button type="button" id="cp-fab-btn" class="ac-fab" aria-haspopup="menu" aria-controls="cp-fab-menu" aria-expanded="false" aria-label="<?php esc_attr_e( 'Ações rápidas', 'contabilidade-pro' ); ?>">
-			<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
-		</button>
-	</div>
-	<?php
+	// não só aqui). Ver cp_ac_render_mensagens_dropdown_link() e
+	// cp_ac_movel_render_mais().
 }
 
 // ─── Conta Corrente ─────────────────────────────────────────────────────────
@@ -416,8 +391,8 @@ function cp_ac_vista_recibos_vencimento() {
 	<?php if ( empty( $grupos ) ) : ?>
 		<?php cp_ac_vazio( __( 'Sem recibos disponíveis', 'contabilidade-pro' ), __( 'Os recibos de vencimento processados aparecem aqui, mês a mês.', 'contabilidade-pro' ) ); ?>
 	<?php else : ?>
-		<?php if ( cp_ac_layout_novo() ) cp_ac_movel_recibos( $grupos ); ?>
-		<?php if ( cp_ac_layout_novo() ) echo '<div class="acm-so-computador">'; ?>
+		<?php cp_ac_movel_recibos( $grupos ); ?>
+		<div class="acm-so-computador">
 		<?php foreach ( $grupos as $grupo ) : ?>
 		<div class="ac-card" style="padding:22px">
 			<div class="ac-sec-head">
@@ -458,7 +433,7 @@ function cp_ac_vista_recibos_vencimento() {
 			</div>
 		</div>
 		<?php endforeach; ?>
-		<?php if ( cp_ac_layout_novo() ) echo '</div>'; ?>
+		</div>
 	<?php endif; ?>
 	<?php
 }
@@ -1194,32 +1169,9 @@ function cp_ac_vista_url( $chave ) {
 	return add_query_arg( 'vista', $chave, get_permalink() );
 }
 
-// ─── Telemóvel: barra de separadores e ecrã "Mais" (desde v2.4.1) ──────────
-// Abaixo de 860px o menu lateral dá lugar a uma barra fixa em baixo:
-// Início + até 3 ferramentas + Mais. As ferramentas saem da matriz da
-// empresa (só as ligadas), por esta ordem de prioridade; o resto vai para o
-// ecrã "Mais" (?vista=mais), que também tem notificações, tema e Sair.
-
-/** Pura (testada): as 3 ferramentas da barra, pela ordem de prioridade. */
-function cp_ac_calc_tabs( array $ativas ) {
-	$prioridade = [ 'pagamentos', 'documentos_em_falta', 'mensagens', 'documentos', 'conta_corrente', 'calendario_fiscal', 'movimentos_a_esclarecer', 'visao_financeira' ];
-	return array_slice( array_values( array_intersect( $prioridade, $ativas ) ), 0, 3 );
-}
-
-/** Rótulos curtos para a barra (cabem em ~70px). */
-function cp_ac_tab_rotulo( $chave, $info ) {
-	$curtos = [
-		'pagamentos'              => __( 'Pagar', 'contabilidade-pro' ),
-		'documentos'              => __( 'Docs', 'contabilidade-pro' ),
-		'documentos_em_falta'     => __( 'Em falta', 'contabilidade-pro' ),
-		'mensagens'               => __( 'Mensagens', 'contabilidade-pro' ),
-		'conta_corrente'          => __( 'Conta', 'contabilidade-pro' ),
-		'calendario_fiscal'       => __( 'Prazos', 'contabilidade-pro' ),
-		'movimentos_a_esclarecer' => __( 'Movimentos', 'contabilidade-pro' ),
-		'visao_financeira'        => __( 'Números', 'contabilidade-pro' ),
-	];
-	return isset( $curtos[ $chave ] ) ? $curtos[ $chave ] : $info['label'];
-}
+// ─── Telemóvel: peças partilhadas com o Backoffice ─────────────────────────
+// Barra de baixo, ícones e listas do ecrã "Mais" (equipa) / Conta (cliente).
+// A navegação do cliente está em inc/area-cliente-movel.php.
 
 /** Ferramentas ligadas para o utilizador atual (chaves, ordem da matriz). */
 function cp_ac_ferramentas_visiveis( $ferramentas ) {
@@ -1228,19 +1180,6 @@ function cp_ac_ferramentas_visiveis( $ferramentas ) {
 		if ( cp_ac_tem_ferramenta( $chave ) ) $ativas[] = $chave;
 	}
 	return $ativas;
-}
-
-function cp_ac_render_tabbar( $ferramentas, $vista, $badges = [] ) {
-	$tabs  = cp_ac_calc_tabs( cp_ac_ferramentas_visiveis( $ferramentas ) );
-	$itens = [ [ '', __( 'Início', 'contabilidade-pro' ), cp_ac_icone( 'casa' ), get_permalink() ] ];
-	foreach ( $tabs as $chave ) {
-		$itens[] = [ $chave, cp_ac_tab_rotulo( $chave, $ferramentas[ $chave ] ), $ferramentas[ $chave ]['icon'] ?? '', cp_ac_vista_url( $chave ) ];
-	}
-	$itens[] = [ 'mais', __( 'Mais', 'contabilidade-pro' ), cp_ac_icone( 'mais' ), cp_ac_vista_url( 'mais' ) ];
-	// Uma vista que não está na barra (ex. Calendário aberto a partir de
-	// "Mais") acende o "Mais", para o cliente saber onde está.
-	$ativa = ( '' === $vista || in_array( $vista, $tabs, true ) ) ? $vista : 'mais';
-	cp_ac_render_tabbar_itens( $itens, $ativa, $badges );
 }
 
 /** Ícones (interior do <svg> 24×24) partilhados pela barra e pelo "Mais". */
@@ -1351,22 +1290,4 @@ function cp_ac_render_mais_definicoes( array $antes = [], $rodape = '' ) {
 	<?php if ( '' !== $rodape ) : ?><div class="ac-mais-rodape"><?php echo esc_html( $rodape ); ?></div><?php endif; ?>
 	<?php
 	// phpcs:enable
-}
-
-/** Ecrã "Mais" da Área de Cliente (telemóvel). */
-function cp_ac_vista_mais( $ferramentas, $empresas_user ) {
-	$tabs   = cp_ac_calc_tabs( cp_ac_ferramentas_visiveis( $ferramentas ) );
-	$outras = [];
-	foreach ( $ferramentas as $chave => $info ) {
-		if ( ! cp_ac_tem_ferramenta( $chave ) || in_array( $chave, $tabs, true ) || 'tarefas' === $chave ) continue;
-		$outras[] = [ cp_ac_vista_url( $chave ), $info['label'], $info['icon'] ?? '' ];
-	}
-	$antes = count( $empresas_user ) > 1 ? [ [ add_query_arg( 'cp_trocar', '1', get_permalink() ), __( 'Trocar de empresa', 'contabilidade-pro' ), 'empresa' ] ] : [];
-	?>
-	<div>
-		<h1 style="font-size:23px"><?php esc_html_e( 'Mais', 'contabilidade-pro' ); ?></h1>
-	</div>
-	<?php
-	cp_ac_render_mais_lista( $outras );
-	cp_ac_render_mais_definicoes( $antes );
 }

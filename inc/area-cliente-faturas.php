@@ -568,7 +568,7 @@ function cp_ac_vista_pedir_faturas() {
 	<?php cp_ac_movel_botao_novo( 'pedir_faturas', '#cp-fat-form', __( 'Novo pedido de fatura', 'contabilidade-pro' ) ); ?>
 
 	<div class="ac-card<?php echo $erros ? ' acm-aberto' : ''; ?>" style="padding:22px" id="cp-fat-form">
-		<?php if ( cp_ac_layout_novo() ) cp_ac_movel_voltar( cp_ac_vista_url( 'pedir_faturas' ), __( 'Pedir faturas', 'contabilidade-pro' ) ); ?>
+		<?php cp_ac_movel_voltar( cp_ac_vista_url( 'pedir_faturas' ), __( 'Pedir faturas', 'contabilidade-pro' ) ); ?>
 		<h3 style="font-size:16px;margin-bottom:16px"><?php esc_html_e( 'Novo pedido', 'contabilidade-pro' ); ?></h3>
 
 		<?php if ( $erros ) : ?>
@@ -687,7 +687,7 @@ function cp_ac_vista_pedir_faturas() {
 			<div style="color:var(--ac-muted);font-size:14px"><?php esc_html_e( 'Ainda não pediu nenhuma fatura.', 'contabilidade-pro' ); ?></div>
 		<?php else : ?>
 			<div class="ac-table-wrap">
-				<table class="ac-table<?php echo cp_ac_layout_novo() ? ' ac-table-cartoes' : ''; ?>">
+				<table class="ac-table ac-table-cartoes">
 					<thead>
 						<tr>
 							<th><?php esc_html_e( 'Pedido em', 'contabilidade-pro' ); ?></th>

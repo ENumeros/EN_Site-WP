@@ -3,6 +3,13 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.8.3 · Política de Privacidade e banner de cookies
+
+- v2.8.3 · Política de Privacidade (`page-politica-de-privacidade.php` e a cópia `page-politica-privacidade.php`): textos de "Que dados recolhemos" e "Estatísticas de utilização do site" revistos (Google Analytics só com consentimento, dados da Área de Cliente) e secção nova "Cookies e tecnologias semelhantes" (`#cookies`), com tabela de nome, finalidade e duração. Data: dezembro de 2026.
+- Estilos de tabela em `.legal-content` (`main.css`), claro e escuro; até 760px cada linha vira um bloco com o nome da coluna por cima do valor.
+- Banner de cookies: "Negar" passa a ter o mesmo fundo, borda e texto que "Aceitar", nos dois modos (antes era só contorno). "Ver preferências" continua secundário.
+- Rodapé do site público: "Gerir o consentimento" (`footer.php`), que volta a abrir o banner. O botão do Complianz está escondido até 768px, por isso no telemóvel não havia como mudar a escolha. Só aparece com o plugin ativo.
+
 ## 2026-12-21 — v2.8.2 · Teste do email de pagamentos
 
 - v2.8.2 · `PagamentosTest::test_email_so_com_guias_por_pagar_por_prazo` esperava os valores com espaço nos milhares (`1 208,50 €`), o formato de antes da v2.2.5 ("Ponto nos milhares, como na Work"). O código estava certo; o teste passa a esperar `1.208,50 €`. A suite volta a passar toda.

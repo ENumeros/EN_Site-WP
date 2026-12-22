@@ -17,6 +17,11 @@
                 } else {
                     echo '<a href="' . esc_url( home_url( '/politica-de-privacidade' ) ) . '" class="footer-nav__link">' . esc_html__( 'Política de Privacidade', 'contabilidade-pro' ) . '</a>';
                 }
+                // O Complianz abre o banner em qualquer <button class="cmplz-manage-consent">.
+                // O botão flutuante do plugin está escondido até 768px; este aparece sempre.
+                if ( class_exists( 'COMPLIANZ' ) ) {
+                    echo '<button type="button" class="footer-nav__link footer-consent cmplz-manage-consent">' . esc_html__( 'Gerir o consentimento', 'contabilidade-pro' ) . '</button>';
+                }
                 ?>
             </div>
         </div>

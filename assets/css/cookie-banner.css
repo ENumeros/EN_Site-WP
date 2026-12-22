@@ -5,7 +5,9 @@
    Backoffice — por isso as cores estão aqui em literal (as variáveis --c-*
    de main.css não existem nas páginas da app). Mesma paleta de main.css:
    navy #1F3752, dourado #C9A227. O modo escuro segue a chave cp-theme
-   (atributo data-theme), comum às três superfícies. */
+   (atributo data-theme), comum às três superfícies.
+   "Aceitar" e "Negar" têm sempre as mesmas cores (fundo, borda e texto):
+   recusar tem de ter o mesmo destaque que aceitar. */
 
 .cmplz-cookiebanner,
 #cmplz-manage-consent .cmplz-manage-consent {
@@ -19,9 +21,9 @@
   --cmplz_button_accept_background_color: #1F3752;
   --cmplz_button_accept_border_color: #1F3752;
   --cmplz_button_accept_text_color: #FFFFFF;
-  --cmplz_button_deny_background_color: #FFFFFF;
+  --cmplz_button_deny_background_color: #1F3752;
   --cmplz_button_deny_border_color: #1F3752;
-  --cmplz_button_deny_text_color: #1F3752;
+  --cmplz_button_deny_text_color: #FFFFFF;
   --cmplz_button_settings_background_color: #FFFFFF;
   --cmplz_button_settings_border_color: #D8DEE8;
   --cmplz_button_settings_text_color: #3C4454;
@@ -50,9 +52,9 @@
   --cmplz_button_accept_background_color: #C9A227;
   --cmplz_button_accept_border_color: #C9A227;
   --cmplz_button_accept_text_color: #2A2210;
-  --cmplz_button_deny_background_color: transparent;
-  --cmplz_button_deny_border_color: #E7ECF4;
-  --cmplz_button_deny_text_color: #E7ECF4;
+  --cmplz_button_deny_background_color: #C9A227;
+  --cmplz_button_deny_border_color: #C9A227;
+  --cmplz_button_deny_text_color: #2A2210;
   --cmplz_button_settings_background_color: transparent;
   --cmplz_button_settings_border_color: rgba(255, 255, 255, 0.24);
   --cmplz_button_settings_text_color: #C3CBDA;

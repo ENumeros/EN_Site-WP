@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-22 — v2.8.5 · Banner de cookies: categorias no modo escuro
+
+- v2.8.5 · Em "Ver preferências", no modo escuro, as categorias passam a ter fundo escuro e setas claras (`cookie-banner.css`). O plugin fixa um fundo cinzento-claro, sobre o qual o "Sempre ativo" dourado mal se lia. Modo claro e botões sem alterações.
+
 ## 2026-12-22 — v2.8.4 · Política de Privacidade: aviso de instalação da app
 
 - v2.8.4 · A tabela de cookies passa a incluir `cp-pwa-aviso-fechado` (armazenamento local: lembra que o cliente fechou o aviso para instalar a app).

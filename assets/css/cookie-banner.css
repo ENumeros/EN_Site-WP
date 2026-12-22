@@ -62,3 +62,14 @@
   --cmplz_slider_inactive_color: #8D96AC;
   --cmplz_category_header_always_active_color: #C9A227;
 }
+
+/* Categorias de "Ver preferências": o plugin fixa um fundo cinzento-claro e
+   deixa as setas (SVG) a preto, sem variável --cmplz_* para nenhum dos dois.
+   Fundo = --c-bg escuro de main.css. */
+:root[data-theme="dark"] .cmplz-cookiebanner .cmplz-categories .cmplz-category {
+  background-color: #10151F;
+}
+
+:root[data-theme="dark"] .cmplz-cookiebanner .cmplz-category-toggle svg {
+  fill: #E7ECF4;
+}

@@ -289,6 +289,12 @@
 				ver.rel = 'noopener';
 				ver.textContent = 'Ver guia';
 				acoes.appendChild( ver );
+				var descarregar = document.createElement( 'a' );
+				descarregar.className = 'ac-btn acm-botao2';
+				descarregar.href = pdf;
+				descarregar.setAttribute( 'download', '' );
+				descarregar.textContent = 'Descarregar guia';
+				acoes.appendChild( descarregar );
 			}
 			var modelo = item.querySelector( 'template' );
 			if ( modelo ) acoes.appendChild( modelo.content.cloneNode( true ) );

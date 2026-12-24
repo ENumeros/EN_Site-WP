@@ -533,7 +533,10 @@ function cp_ac_vista_pagamentos() {
 		<div class="ac-card ac-pag-visor" id="cp-pag-visor">
 			<div class="ac-pag-visor-cab">
 				<h3 class="ac-pag-visor-titulo" style="font-size:15px"><?php echo $inicial ? esc_html( $titulo_guia( $inicial[0], $inicial[1] ) ) : esc_html__( 'Guia de pagamento', 'contabilidade-pro' ); ?></h3>
+				<div class="ac-doc-viewer-acoes">
+				<a class="ac-btn ac-btn-ghost ac-pag-visor-descarregar" href="<?php echo $inicial ? esc_url( $inicial[1]['anexo_url'] ) : '#'; ?>" download<?php echo $inicial ? '' : ' hidden'; ?>><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 20h16"></path></svg><?php esc_html_e( 'Descarregar', 'contabilidade-pro' ); ?></a>
 				<a class="ac-btn ac-btn-ghost ac-pag-visor-abrir" href="<?php echo $inicial ? esc_url( $inicial[1]['anexo_url'] ) : '#'; ?>" target="_blank" rel="noopener"<?php echo $inicial ? '' : ' hidden'; ?>><?php esc_html_e( 'Abrir noutro separador', 'contabilidade-pro' ); ?></a>
+				</div>
 			</div>
 			<div class="ac-pag-visor-corpo">
 				<?php if ( $inicial ) : ?>
@@ -548,7 +551,7 @@ function cp_ac_vista_pagamentos() {
 	(function () {
 		var visor = document.getElementById('cp-pag-visor');
 		if (!visor) return;
-		var corpo = visor.querySelector('.ac-pag-visor-corpo'), titulo = visor.querySelector('.ac-pag-visor-titulo'), abrir = visor.querySelector('.ac-pag-visor-abrir');
+		var corpo = visor.querySelector('.ac-pag-visor-corpo'), titulo = visor.querySelector('.ac-pag-visor-titulo'), abrir = visor.querySelector('.ac-pag-visor-abrir'), descarregar = visor.querySelector('.ac-pag-visor-descarregar');
 		var android = /Android/i.test(navigator.userAgent);
 		function mostrar(linha) {
 			var url = linha.getAttribute('data-pdf');
@@ -557,6 +560,7 @@ function cp_ac_vista_pagamentos() {
 			linha.classList.add('ativa');
 			titulo.textContent = linha.getAttribute('data-titulo');
 			abrir.href = url; abrir.hidden = false;
+			descarregar.href = url; descarregar.hidden = false;
 			corpo.innerHTML = '';
 			var el = document.createElement('iframe');
 			el.title = linha.getAttribute('data-titulo');

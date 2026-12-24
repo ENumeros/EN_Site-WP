@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-24 — v2.12.3 · Descarregar em todos os visualizadores de PDF
+
+- v2.12.3 · Botão "Descarregar" no visualizador dos Documentos (no telemóvel não havia nenhum) e na guia dos Pagamentos ao Estado; no telemóvel, "Descarregar guia" na folha do pagamento.
+
 ## 2026-12-22 — v2.12.2 · Navegação mais fluida
 
 - v2.12.2 · O browser passa a guardar os CSS, JS, letras e imagens do tema (`assets/.htaccess`), em vez de perguntar por cada um em cada página. Os endereços já mudam quando o ficheiro muda.

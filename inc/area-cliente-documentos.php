@@ -1011,6 +1011,7 @@ function cp_ac_render_documento_viewer() {
 		<div class="ac-modal-head">
 			<h3 id="cp-doc-viewer-title" class="ac-doc-viewer-titulo"></h3>
 			<div class="ac-doc-viewer-acoes">
+				<a class="ac-btn ac-btn-ghost ac-doc-viewer-descarregar" href="#" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 20h16"></path></svg><?php esc_html_e( 'Descarregar', 'contabilidade-pro' ); ?></a>
 				<a class="ac-btn ac-btn-ghost ac-doc-viewer-abrir" href="#" target="_blank" rel="noopener"><?php esc_html_e( 'Abrir noutro separador', 'contabilidade-pro' ); ?></a>
 				<button type="button" class="ac-modal-close" data-cp-fab-modal-close aria-label="<?php esc_attr_e( 'Fechar', 'contabilidade-pro' ); ?>">
 					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
@@ -1023,7 +1024,7 @@ function cp_ac_render_documento_viewer() {
 	(function () {
 		var modal = document.getElementById('cp-doc-viewer');
 		if (!modal) return;
-		var corpo = modal.querySelector('.ac-doc-viewer-corpo'), titulo = modal.querySelector('.ac-doc-viewer-titulo'), abrir = modal.querySelector('.ac-doc-viewer-abrir');
+		var corpo = modal.querySelector('.ac-doc-viewer-corpo'), titulo = modal.querySelector('.ac-doc-viewer-titulo'), abrir = modal.querySelector('.ac-doc-viewer-abrir'), descarregar = modal.querySelector('.ac-doc-viewer-descarregar');
 		var android = /Android/i.test(navigator.userAgent);
 		document.querySelectorAll('.ac-doc-ver').forEach(function (botao) {
 			botao.addEventListener('click', function (evento) {
@@ -1035,6 +1036,8 @@ function cp_ac_render_documento_viewer() {
 				}
 				titulo.textContent = botao.getAttribute('data-cp-doc-nome');
 				abrir.href = url;
+				descarregar.href = url;
+				descarregar.download = titulo.textContent;
 				corpo.innerHTML = '';
 				var el;
 				if (tipo === 'pdf') { el = document.createElement('iframe'); el.title = titulo.textContent; }

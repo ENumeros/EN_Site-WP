@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-28 — v2.12.4 · Contingência da ligação da Work (desligada)
+
+- v2.12.4 · Só com `define( 'CP_AUTH_CONTINGENCIA', true );` no `wp-config.php`, o site aceita a credencial da Work no cabeçalho `X-CP-Autorizacao`, porque o alojamento deixou de passar o `Authorization`. Vale só para `cp/v1` e `wp/v2`; quem valida continua a ser o WordPress. A retirar quando o alojamento resolver.
+
 ## 2026-12-24 — v2.12.3 · Descarregar em todos os visualizadores de PDF
 
 - v2.12.3 · Botão "Descarregar" no visualizador dos Documentos (no telemóvel não havia nenhum) e na guia dos Pagamentos ao Estado; no telemóvel, "Descarregar guia" na folha do pagamento.

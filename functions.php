@@ -6,6 +6,7 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 // ─── Área de Cliente: empresas, ferramentas e matriz de acesso ────────────
+require_once get_template_directory() . '/inc/area-cliente-contingencia.php';
 require_once get_template_directory() . '/inc/area-cliente.php';
 require_once get_template_directory() . '/inc/area-cliente-vistas.php';
 require_once get_template_directory() . '/inc/area-cliente-push.php';

@@ -2,18 +2,22 @@
 
 namespace ContabilidadePro\Tests\Unit;
 
+use Brain\Monkey\Functions;
+
 /**
  * Contingência da ligação Work → site: desligada por omissão, só nas APIs que
  * a Work usa, e nunca por cima do Authorization normal.
  *
  * @covers cp_ac_contingencia_credencial
  * @covers cp_ac_contingencia_aplicar
+ * @covers cp_ac_contingencia_ligada
  */
 final class ContingenciaTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		require_once dirname( __DIR__, 2 ) . '/inc/area-cliente-contingencia.php';
+		Functions\when( 'get_option' )->returnArg( 2 );
+		self::loadThemeFile( 'inc/area-cliente-contingencia.php' );
 	}
 
 	private function pedido( array $extra = [] ) {
@@ -44,12 +48,12 @@ final class ContingenciaTest extends TestCase {
 		}
 	}
 
-	public function test_so_se_aplica_com_a_constante() {
+	public function test_so_se_aplica_com_o_interruptor_ligado() {
 		$antes   = $_SERVER;
 		$_SERVER = $this->pedido();
 		cp_ac_contingencia_aplicar();
 		$desligada = isset( $_SERVER['PHP_AUTH_USER'] );
-		define( 'CP_AUTH_CONTINGENCIA', true );
+		Functions\when( 'get_option' )->justReturn( '1' );
 		cp_ac_contingencia_aplicar();
 		$ligada  = $_SERVER['PHP_AUTH_USER'] ?? null;
 		$_SERVER = $antes;

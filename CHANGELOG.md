@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-29 — v2.12.5 · Interruptor da contingência no wp-admin
+
+- v2.12.5 · wp-admin → Área de Cliente → Ligação à Work liga e desliga a contingência, só para administradores. Substitui a constante `CP_AUTH_CONTINGENCIA` do `wp-config.php`, que deixa de ser lida. Desligada por omissão.
+
 ## 2026-12-28 — v2.12.4 · Contingência da ligação da Work (desligada)
 
 - v2.12.4 · Só com `define( 'CP_AUTH_CONTINGENCIA', true );` no `wp-config.php`, o site aceita a credencial da Work no cabeçalho `X-CP-Autorizacao`, porque o alojamento deixou de passar o `Authorization`. Vale só para `cp/v1` e `wp/v2`; quem valida continua a ser o WordPress. A retirar quando o alojamento resolver.

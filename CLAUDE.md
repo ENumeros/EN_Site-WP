@@ -240,6 +240,23 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   Lidas/por ler são por conversa (usermeta `cp_mensagens_lidas`), não por
   empresa: abrir uma conversa marca só essa como lida; o badge do avatar
   soma as não lidas de todas as conversas da empresa ativa.
+- **Área de Cliente no computador (v2.14.0):** `inc/area-cliente-pc.php`,
+  `area-cliente-pc.css` (classes `acp-*`, tudo em `min-width:861px`) e
+  `ac-pc.js`, só carregados na Área de Cliente. Menu, topo, Início,
+  Documentos em falta, Movimentos, Extratos e SAF-T, Pagamentos e Recibos
+  desenham-se aqui, com os mesmos dados do telemóvel (`cp_ac_movel_dados()`).
+  Ferramenta nova: entra também em `cp_ac_calc_pc_menu()`, senão não aparece
+  no menu do computador.
+  Respostas a pendentes: `ac-pc.js` envia uma de cada vez para
+  `wp_ajax_cp_pendente_responder`, com progresso, e pede um só aviso à equipa
+  no fim; o telemóvel usa o formulário de sempre. Os dois gravam por
+  `cp_ac_pendente_gravar_resposta()` — não escrever `_cp_pendentes_respostas`
+  por outro lado. A correspondência ficheiro ↔ linha é por regras no
+  browser (nunca IA) e testa-se com `node tests/js/ac-pc.test.js`.
+  Motivos sem ficheiro (`cp_ac_pendente_motivos()`: `sem_fatura`,
+  `nao_reconhece`, `pessoal`) só se mostram com `_cp_pendentes_aceita_motivos`,
+  que a Work liga com `aceita_motivos` em `POST cp/v1/pendentes`. As chaves
+  têm de ser iguais às de `MOTIVOS_SEM_FATURA` na Work.
 - **Área de Cliente no telemóvel (v2.4.1):** abaixo de 860px tudo o que é
   "de app" vive sob `body.ac-app`. Desde a v2.6.1 o Backoffice também a
   tem, mais `ac-equipa` (bolhas invertidas, tabelas próprias em cartões por
@@ -688,10 +705,7 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   cartões usam sempre `repeat(auto-fit,minmax(...))`, nunca
   `repeat(<número fixo>,...)` — um número fixo de colunas não cabe num
   ecrã estreito e causa scroll horizontal (era o bug do Dashboard antes
-  desta correção). Tabelas largas que o cliente usa no telemóvel (ex.
-  Extratos, uma coluna por conta) viram lista abaixo de 640px: cada `<td>`
-  leva `data-conta` e o CSS mostra-o por cima (`.ac-extratos-tabela`),
-  em vez de scroll para o lado dentro do cartão. O botão "+" (`.ac-fab-wrap`,
+  desta correção). O botão "+" (`.ac-fab-wrap`, só no telemóvel e
   fixo) obriga a espaço no fundo: `body:has(.ac-fab-wrap) .ac-content`
   tem `padding-bottom` próprio — não o tirar ao mexer no padding do
   `.ac-content`. Alturas de ecrã inteiro usam `100dvh` (com `100vh` antes,

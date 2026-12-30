@@ -3,6 +3,20 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-30 — v2.14.0 · Área de Cliente mais simples no computador
+
+Só acima de 860px; o telemóvel e o Backoffice não mudam.
+
+- **Menu e topo:** o menu fica sempre à vista, começa pelo que pede uma ação e mostra quantos itens faltam. "Enviar documentos" e "Mensagens" passam para o topo, e trocar de empresa mantém a página aberta. O botão "+" fica só no telemóvel.
+- **Início:** à esquerda o que falta tratar e o que há a pagar ao Estado; à direita os números.
+- **Documentos em falta:** largam-se várias faturas de uma vez e a página procura a linha de cada uma pelo nome do ficheiro (número, NIF, valor e fornecedor; regras no browser, sem serviços externos). Nada segue antes de "Enviar". Há procura, lista por mês ou por fornecedor e um texto pronto para pedir a 2.ª via.
+- **"Não tenho esta fatura", "Não reconheço" e "É uma despesa pessoal":** respostas sem ficheiro. Só aparecem depois de a Work dizer que as aceita (v5.22.43).
+- **Movimentos:** respostas prontas, a mesma resposta para movimentos iguais e um só envio.
+- **Extratos e SAF-T** num só ecrã, com o que falta e a grelha do ano.
+- **Pagamentos:** por ordem de prazo, com os que já passaram à parte, e botões para copiar entidade, referência e valor.
+- **Recibos de vencimento** por mês ou por colaborador.
+- Um envio com várias respostas dá um só aviso à equipa.
+
 ## 2026-12-30 — v2.13.1 · Lembretes da equipa com data e hora
 
 - v2.13.1 · Lembretes só da equipa, com data e hora, que a Work cria (`POST /cp/v1/lembretes-equipa`). À hora marcada sai uma notificação própria no telemóvel, fora do aviso em bloco de hora a hora. Aparecem em Backoffice › Lembretes, em "Da equipa", com o botão "Feito"; o cliente nunca os vê. Primeiro uso: partilhar o post na story.

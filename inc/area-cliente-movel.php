@@ -4,7 +4,7 @@
  *
  * Barra Início · Pagar · "+" · Documentos · Empresa, mensagens e conta no
  * topo, e um início que mostra o que há para tratar. Só até 860px: acima
- * disso o menu lateral e o dashboard são outros (area-cliente-vistas.php).
+ * disso o menu e os ecrãs são os de area-cliente-pc.php.
  *
  * As vistas de cada ferramenta são as mesmas de sempre e os endereços
  * (?vista=…) também: aqui só muda como se chega a elas.
@@ -279,23 +279,21 @@ function cp_ac_movel_acoes() {
 }
 
 /**
- * Botão "+": no telemóvel fica ao centro da barra, com todas as ações; no
- * computador flutua no canto, com documento e conversa. Abre e fecha em
- * ac-fab.js e ac-app.js.
+ * Botão "+", ao centro da barra do telemóvel. No computador as ações estão no
+ * topo (cp_ac_pc_render_topo()). Abre e fecha em ac-fab.js e ac-app.js.
  */
 function cp_ac_movel_render_mais() {
 	$acoes = cp_ac_movel_acoes();
 	if ( ! $acoes ) return;
-	$no_computador = array_intersect_key( $acoes, [ 'documento' => 1, 'mensagem' => 1 ] );
 	list( , $centro ) = cp_ac_calc_lugar_mais( 1 + count( cp_ac_movel_dados()['hubs'] ) );
 	$primeira = reset( $acoes );
 	// phpcs:disable WordPress.Security.EscapeOutput -- ícones fixos do tema
 	?>
-	<div class="ac-fab-wrap<?php echo $no_computador ? '' : ' acm-so-movel'; ?>" style="--acm-mais:<?php echo esc_attr( $centro ); ?>%"<?php echo 1 === count( $acoes ) ? ' data-acm-direto' : ''; ?>>
+	<div class="ac-fab-wrap acm-so-movel" style="--acm-mais:<?php echo esc_attr( $centro ); ?>%"<?php echo 1 === count( $acoes ) ? ' data-acm-direto' : ''; ?>>
 		<div id="cp-fab-menu" class="ac-fab-menu" hidden role="menu">
 			<div class="acm-mais-titulo acm-so-movel"><?php esc_html_e( 'O que quer fazer?', 'contabilidade-pro' ); ?></div>
 			<?php foreach ( $acoes as $chave => list( $titulo, $nota, $icone, $janela, $url ) ) :
-				$classe = 'ac-fab-menu-item' . ( isset( $no_computador[ $chave ] ) ? '' : ' acm-so-movel' );
+				$classe = 'ac-fab-menu-item acm-so-movel';
 				$dentro = cp_ac_svg( $icone, 19 ) . '<span class="acm-mais-texto"><b>' . esc_html( $titulo ) . '</b><small>' . esc_html( $nota ) . '</small></span>';
 				if ( $janela ) : ?>
 					<button type="button" class="<?php echo esc_attr( $classe ); ?>" data-cp-fab-target="<?php echo esc_attr( $janela ); ?>" role="menuitem"><?php echo $dentro; ?></button>

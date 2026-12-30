@@ -1121,6 +1121,7 @@ function cp_ac_calc_documentos_tratados( $lista ) {
             'pedido_em' => isset( $doc['pedido_em'] ) ? sanitize_text_field( $doc['pedido_em'] ) : '',
             'mes'       => cp_ac_calc_mes_valido( isset( $doc['mes'] ) ? $doc['mes'] : '' ),
             'estado'    => in_array( $estado, [ 'enviado', 'recebido', 'tratado' ], true ) ? $estado : 'tratado',
+            'motivo'    => isset( $doc['motivo'], cp_ac_pendente_motivos()[ (string) $doc['motivo'] ] ) ? (string) $doc['motivo'] : '',
         ] + cp_ac_calc_campos_documento( $doc );
     }
     return $saida;
@@ -1266,6 +1267,7 @@ function cp_ac_rest_routes_pendentes() {
                 'movimentos' => [ 'required' => false, 'type' => 'array' ],
                 'documentos_tratados' => [ 'required' => false, 'type' => 'array' ],
                 'notificar'  => [ 'required' => false, 'type' => 'array' ],
+                'aceita_motivos' => [ 'required' => false, 'type' => 'boolean' ],
             ],
         ],
     ] );
@@ -1433,6 +1435,7 @@ function cp_ac_rest_sincronizar_pendentes( $request ) {
 
     update_post_meta( $empresa_id, '_cp_pendentes_documentos', $documentos );
     update_post_meta( $empresa_id, '_cp_pendentes_movimentos', $movimentos );
+    update_post_meta( $empresa_id, '_cp_pendentes_aceita_motivos', $request->get_param( 'aceita_motivos' ) ? 1 : 0 );
     // Só quando a Work manda (uma Work antiga não manda: fica o que estava).
     $tratados_in = $request->get_param( 'documentos_tratados' );
     if ( null !== $tratados_in ) {
@@ -1484,10 +1487,9 @@ function cp_ac_rest_confirmar_respostas_pendentes( $request ) {
 
     $ids = array_map( 'sanitize_text_field', (array) $request->get_param( 'ids' ) );
 
-    $restantes = array_values( array_filter( cp_ac_pendentes_respostas( $empresa_id ), function ( $resposta ) use ( $ids ) {
-        return ! in_array( $resposta['item_id'], $ids, true );
-    } ) );
-    update_post_meta( $empresa_id, '_cp_pendentes_respostas', $restantes );
+    $restantes = cp_ac_pendentes_mudar_respostas( $empresa_id, function ( $respostas ) use ( $ids ) {
+        return array_filter( $respostas, function ( $r ) use ( $ids ) { return ! in_array( $r['item_id'], $ids, true ); } );
+    } );
 
     return rest_ensure_response( [ 'ok' => true, 'restantes' => count( $restantes ) ] );
 }
@@ -1496,28 +1498,58 @@ function cp_ac_rest_confirmar_respostas_pendentes( $request ) {
 // Formulário simples no ecrã "Pendentes" — não é REST, é o próprio cliente
 // autenticado a submeter via admin-post.php, como o formulário de contacto.
 
-function cp_ac_handle_pendente_resposta() {
-    if ( ! is_user_logged_in() ) wp_die( esc_html__( 'Sessão inválida.', 'contabilidade-pro' ) );
-    if ( ! isset( $_POST['cp_pendente_nonce'] ) || ! wp_verify_nonce( $_POST['cp_pendente_nonce'], 'cp_pendente_resposta' ) ) {
-        wp_die( esc_html__( 'Pedido inválido. Volta à página e tenta novamente.', 'contabilidade-pro' ) );
-    }
+// Motivos por que um documento em falta não tem ficheiro (v2.14.0). Só se
+// oferecem se a Work disser que os conhece (`aceita_motivos` no
+// POST /pendentes): uma Work antiga dava o documento como enviado.
+function cp_ac_pendente_motivos() {
+    return [
+        'sem_fatura'    => __( 'Não tenho esta fatura', 'contabilidade-pro' ),
+        'nao_reconhece' => __( 'Não reconheço esta fatura', 'contabilidade-pro' ),
+        'pessoal'       => __( 'É uma despesa pessoal', 'contabilidade-pro' ),
+    ];
+}
 
-    $empresa_id = cp_ac_empresa_ativa();
-    $item_id    = isset( $_POST['item_id'] ) ? sanitize_text_field( wp_unslash( $_POST['item_id'] ) ) : '';
-    $tipo_in    = isset( $_POST['tipo'] ) ? sanitize_key( wp_unslash( $_POST['tipo'] ) ) : '';
-    $tipo       = in_array( $tipo_in, [ 'documento', 'extrato', 'saft' ], true ) ? $tipo_in : 'movimento';
+function cp_ac_pendentes_aceita_motivos( $empresa_id ) {
+    return (bool) get_post_meta( $empresa_id, '_cp_pendentes_aceita_motivos', true );
+}
+
+// Muda a lista de respostas sem perder nenhuma: ler e gravar ficam presos a um
+// cadeado da base de dados, porque a Work pode estar a confirmar ao mesmo
+// tempo que o cliente envia. $mudar recebe a lista e devolve a nova.
+function cp_ac_pendentes_mudar_respostas( $empresa_id, callable $mudar ) {
+    global $wpdb;
+    $cadeado = 'cp_pend_' . (int) $empresa_id;
+    $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $cadeado ) );
+    wp_cache_delete( $empresa_id, 'post_meta' );
+    $respostas = array_values( $mudar( cp_ac_pendentes_respostas( $empresa_id ) ) );
+    update_post_meta( $empresa_id, '_cp_pendentes_respostas', $respostas );
+    $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $cadeado ) );
+    return $respostas;
+}
+
+// Lê do $_POST/$_FILES a resposta a um pendente e grava-a. Devolve '' ou o
+// código do erro (cp_ac_pendente_erro_texto()). Usada pelo formulário
+// (admin-post, telemóvel) e pelo envio em conjunto do computador (ajax);
+// quem chama já confirmou a sessão e o nonce.
+function cp_ac_pendente_gravar_resposta( $empresa_id ) {
+    $item_id = isset( $_POST['item_id'] ) ? sanitize_text_field( wp_unslash( $_POST['item_id'] ) ) : '';
+    $tipo_in = isset( $_POST['tipo'] ) ? sanitize_key( wp_unslash( $_POST['tipo'] ) ) : '';
+    $tipo    = in_array( $tipo_in, [ 'documento', 'extrato', 'saft' ], true ) ? $tipo_in : 'movimento';
     cp_ac_exigir_ferramenta( $empresa_id, [
         'documento' => 'documentos_em_falta',
         'movimento' => 'movimentos_a_esclarecer',
         'extrato'   => 'extratos',
         'saft'      => 'saft',
     ][ $tipo ] );
-    $texto      = isset( $_POST['texto'] ) ? sanitize_textarea_field( wp_unslash( $_POST['texto'] ) ) : '';
+    $texto = isset( $_POST['texto'] ) ? sanitize_textarea_field( wp_unslash( $_POST['texto'] ) ) : '';
     // "Sem dados este mês" só faz sentido em Extratos e SAF-T — um mês sem
     // movimento bancário ou sem SAF-T é uma situação real, não um
-    // esquecimento (ver inc/area-cliente-vistas.php, vistas Extratos/SAF-T).
-    $sem_dados  = in_array( $tipo, [ 'extrato', 'saft' ], true ) && ! empty( $_POST['sem_dados'] );
-    $voltar     = cp_ac_envio_voltar();
+    // esquecimento (ver cp_ac_pc_extratos_saft()).
+    $sem_dados = in_array( $tipo, [ 'extrato', 'saft' ], true ) && ! empty( $_POST['sem_dados'] );
+    $motivo    = isset( $_POST['motivo'] ) ? sanitize_key( wp_unslash( $_POST['motivo'] ) ) : '';
+    if ( '' !== $motivo && ( 'documento' !== $tipo || ! isset( cp_ac_pendente_motivos()[ $motivo ] ) || ! cp_ac_pendentes_aceita_motivos( $empresa_id ) ) ) {
+        return 'pendente_invalido';
+    }
 
     // O item tem mesmo de pertencer à empresa ativa do utilizador.
     $listas_por_tipo = [
@@ -1530,94 +1562,132 @@ function cp_ac_handle_pendente_resposta() {
     $itens_tipo  = array_filter( call_user_func( $listas_por_tipo[ $tipo ], $empresa_id ), function ( $item ) {
         return ! isset( $item['estado'] ) || 'recebido' !== $item['estado'];
     } );
-    $ids_validos = wp_list_pluck( $itens_tipo, 'id' );
-    if ( ! $empresa_id || '' === $item_id || ! in_array( $item_id, $ids_validos, true ) ) {
-        wp_safe_redirect( add_query_arg( 'cp_erro', 'pendente_invalido', $voltar ) );
-        exit;
-    }
+    if ( ! $empresa_id || '' === $item_id || ! in_array( $item_id, wp_list_pluck( $itens_tipo, 'id' ), true ) ) return 'pendente_invalido';
 
-    $anexo_id  = 0;
-    $anexo_url = '';
-    $anexo_nome = '';
-    if ( ! $sem_dados && ! empty( $_FILES['anexo'] ) && UPLOAD_ERR_NO_FILE !== $_FILES['anexo']['error'] ) {
+    $anexo = [ 0, '', '' ];
+    if ( ! $sem_dados && '' === $motivo && ! empty( $_FILES['anexo'] ) && UPLOAD_ERR_NO_FILE !== $_FILES['anexo']['error'] ) {
         // Com o anexo recusado não se grava a resposta: o cliente ficava a
         // pensar que o ficheiro tinha seguido (v2.8.6).
-        $erro_anexo = (int) $_FILES['anexo']['error'];
-        if ( UPLOAD_ERR_OK !== $erro_anexo ) {
-            $grande = in_array( $erro_anexo, [ UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ], true );
-            wp_safe_redirect( add_query_arg( 'cp_erro', $grande ? 'anexo_grande' : 'anexo_falhou', $voltar ) );
-            exit;
-        }
-        if ( ! function_exists( 'wp_handle_upload' ) ) {
-            require_once ABSPATH . 'wp-admin/includes/file.php';
-            require_once ABSPATH . 'wp-admin/includes/image.php';
-            require_once ABSPATH . 'wp-admin/includes/media.php';
-        }
-        $anexo_nome_original = isset( $_FILES['anexo']['name'] ) ? sanitize_file_name( $_FILES['anexo']['name'] ) : '';
-        $mimes = cp_ac_pendente_mimes_permitidos( $tipo );
-        cp_ac_pendente_permitir_tipos( $tipo, true );
-        $tipo_ficheiro = wp_check_filetype_and_ext( $_FILES['anexo']['tmp_name'], $_FILES['anexo']['name'], $mimes );
-        if ( empty( $tipo_ficheiro['type'] ) ) {
-            cp_ac_pendente_permitir_tipos( $tipo, false );
-            wp_safe_redirect( add_query_arg( 'cp_erro', 'anexo_tipo_' . $tipo, $voltar ) );
-            exit;
-        }
-        // Anexo ligado à empresa e marcado com o item (2026-11-24): é assim
-        // que a limpeza por mês pedida pela Work (POST cp/v1/limpeza) o
-        // encontra depois de a Work o recolher. Não aparece em Documentos
-        // (essa lista só tem os anexos com '_cp_doc_cliente').
-        $resultado = media_handle_upload( 'anexo', $empresa_id, [], [ 'test_form' => false, 'mimes' => $mimes ] );
-        cp_ac_pendente_permitir_tipos( $tipo, false );
-        if ( is_wp_error( $resultado ) ) {
-            wp_safe_redirect( add_query_arg( 'cp_erro', 'anexo_falhou', $voltar ) );
-            exit;
-        }
-        update_post_meta( $resultado, '_cp_resposta_tipo', $tipo );
-        update_post_meta( $resultado, '_cp_resposta_item', $item_id );
-        $anexo_id   = $resultado;
-        $anexo_url  = wp_get_attachment_url( $resultado );
-        $anexo_nome = $anexo_nome_original;
+        $anexo = cp_ac_pendente_receber_anexo( $empresa_id, $tipo, $item_id );
+        if ( is_string( $anexo ) ) return $anexo;
     }
+    if ( ! $sem_dados && '' === $motivo && '' === $texto && ! $anexo[0] ) return 'resposta_vazia';
 
-    if ( ! $sem_dados && '' === $texto && ! $anexo_id ) {
-        wp_safe_redirect( add_query_arg( 'cp_erro', 'resposta_vazia', $voltar ) );
-        exit;
-    }
-
-    $respostas = cp_ac_pendentes_respostas( $empresa_id );
-    // Substitui uma resposta anterior ao mesmo item, se existir.
-    $respostas = array_values( array_filter( $respostas, function ( $r ) use ( $item_id ) {
-        return $r['item_id'] !== $item_id;
-    } ) );
-    $respostas[] = [
-        'item_id'       => $item_id,
-        'tipo'          => $tipo,
-        'texto'         => $texto,
-        'anexo_id'      => $anexo_id,
-        'anexo_url'     => $anexo_url,
-        'anexo_nome'    => $anexo_nome,
-        'estado'        => $sem_dados ? 'sem_dados' : 'enviado',
-        'respondido_em' => current_time( 'mysql' ),
+    $resposta = [
+        'item_id'        => $item_id,
+        'tipo'           => $tipo,
+        'texto'          => $texto,
+        'motivo'         => $motivo,
+        'anexo_id'       => $anexo[0],
+        'anexo_url'      => $anexo[1],
+        'anexo_nome'     => $anexo[2],
+        'estado'         => $sem_dados ? 'sem_dados' : 'enviado',
+        'respondido_em'  => current_time( 'mysql' ),
         'respondido_por' => 'cliente',
     ];
-    update_post_meta( $empresa_id, '_cp_pendentes_respostas', $respostas );
+    cp_ac_pendentes_mudar_respostas( $empresa_id, function ( $respostas ) use ( $item_id, $resposta ) {
+        // Substitui uma resposta anterior ao mesmo item, se existir.
+        $outras   = array_filter( $respostas, function ( $r ) use ( $item_id ) { return $r['item_id'] !== $item_id; } );
+        $outras[] = $resposta;
+        return $outras;
+    } );
+    return '';
+}
 
+// Guarda o ficheiro de $_FILES['anexo']. Devolve [ id, url, nome ] ou o código do erro.
+function cp_ac_pendente_receber_anexo( $empresa_id, $tipo, $item_id ) {
+    $erro = (int) $_FILES['anexo']['error'];
+    if ( UPLOAD_ERR_OK !== $erro ) {
+        return in_array( $erro, [ UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ], true ) ? 'anexo_grande' : 'anexo_falhou';
+    }
+    if ( ! function_exists( 'media_handle_upload' ) ) {
+        require_once ABSPATH . 'wp-admin/includes/file.php';
+        require_once ABSPATH . 'wp-admin/includes/image.php';
+        require_once ABSPATH . 'wp-admin/includes/media.php';
+    }
+    $nome  = isset( $_FILES['anexo']['name'] ) ? sanitize_file_name( $_FILES['anexo']['name'] ) : '';
+    $mimes = cp_ac_pendente_mimes_permitidos( $tipo );
+    cp_ac_pendente_permitir_tipos( $tipo, true );
+    $tipo_ficheiro = wp_check_filetype_and_ext( $_FILES['anexo']['tmp_name'], $_FILES['anexo']['name'], $mimes );
+    if ( empty( $tipo_ficheiro['type'] ) ) {
+        cp_ac_pendente_permitir_tipos( $tipo, false );
+        return 'anexo_tipo_' . $tipo;
+    }
+    // Anexo ligado à empresa e marcado com o item (2026-11-24): é assim
+    // que a limpeza por mês pedida pela Work (POST cp/v1/limpeza) o
+    // encontra depois de a Work o recolher. Não aparece em Documentos
+    // (essa lista só tem os anexos com '_cp_doc_cliente').
+    $id = media_handle_upload( 'anexo', $empresa_id, [], [ 'test_form' => false, 'mimes' => $mimes ] );
+    cp_ac_pendente_permitir_tipos( $tipo, false );
+    if ( is_wp_error( $id ) ) return 'anexo_falhou';
+    update_post_meta( $id, '_cp_resposta_tipo', $tipo );
+    update_post_meta( $id, '_cp_resposta_item', $item_id );
+    return [ $id, wp_get_attachment_url( $id ), $nome ];
+}
+
+// Texto para o cliente de um erro de cp_ac_pendente_gravar_resposta().
+function cp_ac_pendente_erro_texto( $erro ) {
+    if ( 0 === strpos( $erro, 'anexo_tipo_' ) ) {
+        /* translators: %s: tipos aceites, ex. "PDF ou Excel" */
+        return sprintf( __( 'Este tipo de ficheiro não é aceite aqui. Envie %s.', 'contabilidade-pro' ), cp_ac_pendente_tipos_texto( substr( $erro, strlen( 'anexo_tipo_' ) ) ) );
+    }
+    if ( 'pendente_invalido' === $erro ) return __( 'Este pedido já não está em aberto. Atualize a página para ver o que falta.', 'contabilidade-pro' );
+    $texto = cp_ac_documento_erro_texto( $erro );
+    return '' !== $texto ? $texto : __( 'Escreva uma resposta, anexe um ficheiro, ou marque "sem dados", e tente novamente.', 'contabilidade-pro' );
+}
+
+function cp_ac_pendente_avisar_equipa( $empresa_id, $varios = false ) {
     cp_push_notificar_equipa(
         __( 'Nova resposta de cliente', 'contabilidade-pro' ),
-        sprintf(
-            /* translators: %s: nome da empresa */
-            __( '%s respondeu a um pendente.', 'contabilidade-pro' ),
-            get_the_title( $empresa_id )
-        ),
+        /* translators: %s: nome da empresa */
+        sprintf( $varios ? __( '%s respondeu a pendentes.', 'contabilidade-pro' ) : __( '%s respondeu a um pendente.', 'contabilidade-pro' ), get_the_title( $empresa_id ) ),
         get_edit_post_link( $empresa_id ),
         $empresa_id,
         'pendentes'
     );
+}
 
-    wp_safe_redirect( add_query_arg( 'cp_sucesso', 'resposta_enviada', $voltar ) );
+function cp_ac_handle_pendente_resposta() {
+    if ( ! is_user_logged_in() ) wp_die( esc_html__( 'Sessão inválida.', 'contabilidade-pro' ) );
+    if ( ! isset( $_POST['cp_pendente_nonce'] ) || ! wp_verify_nonce( $_POST['cp_pendente_nonce'], 'cp_pendente_resposta' ) ) {
+        wp_die( esc_html__( 'Pedido inválido. Volta à página e tenta novamente.', 'contabilidade-pro' ) );
+    }
+    $empresa_id = cp_ac_empresa_ativa();
+    $voltar     = cp_ac_envio_voltar();
+    $erro       = cp_ac_pendente_gravar_resposta( $empresa_id );
+    if ( '' === $erro ) cp_ac_pendente_avisar_equipa( $empresa_id );
+    wp_safe_redirect( '' === $erro ? add_query_arg( 'cp_sucesso', 'resposta_enviada', $voltar ) : add_query_arg( 'cp_erro', $erro, $voltar ) );
     exit;
 }
 add_action( 'admin_post_cp_pendente_responder', 'cp_ac_handle_pendente_resposta' );
+
+// Envio em conjunto (computador, ac-pc.js): um pedido por resposta, para cada
+// ficheiro caber no limite do alojamento e haver uma barra de progresso. A
+// equipa recebe um só aviso por envio: `lote` é o número que o browser dá a
+// esse envio, e só a primeira resposta gravada avisa (parar a meio não o
+// perde). `empresa_id` é a que o cliente tinha aberta: se entretanto mudou de
+// empresa noutro separador, nada se grava na errada.
+function cp_ac_ajax_pendente_responder() {
+    if ( ! check_ajax_referer( 'cp_pendente_resposta', 'cp_pendente_nonce', false ) ) {
+        $erro = cp_ac_envio_excedido() ? cp_ac_documento_erro_texto( 'envio_excedido' ) : __( 'A sessão expirou. Atualize a página e tente novamente.', 'contabilidade-pro' );
+        wp_send_json_error( [ 'erro' => $erro ], 403 );
+    }
+    $empresa_id = cp_ac_empresa_ativa();
+    if ( ! $empresa_id || (int) ( $_POST['empresa_id'] ?? 0 ) !== (int) $empresa_id ) {
+        wp_send_json_error( [ 'erro' => __( 'Mudou de empresa noutro separador. Atualize a página antes de enviar.', 'contabilidade-pro' ) ], 409 );
+    }
+    $erro = cp_ac_pendente_gravar_resposta( $empresa_id );
+    if ( '' !== $erro ) wp_send_json_error( [ 'erro' => cp_ac_pendente_erro_texto( $erro ) ], 400 );
+
+    $lote  = isset( $_POST['lote'] ) ? sanitize_key( wp_unslash( $_POST['lote'] ) ) : '';
+    $chave = 'cp_lote_' . md5( $empresa_id . '|' . get_current_user_id() . '|' . $lote );
+    if ( '' === $lote || ! get_transient( $chave ) ) {
+        set_transient( $chave, 1, HOUR_IN_SECONDS );
+        cp_ac_pendente_avisar_equipa( $empresa_id, '' !== $lote );
+    }
+    wp_send_json_success();
+}
+add_action( 'wp_ajax_cp_pendente_responder', 'cp_ac_ajax_pendente_responder' );
 
 
 // ════════════════════════════════════════════════════════════════════════

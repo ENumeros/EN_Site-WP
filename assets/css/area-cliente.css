@@ -113,22 +113,6 @@ body:has(.ac-fab-wrap) .ac-content{padding-bottom:calc(104px + env(safe-area-ins
 .ac-dashboard-cols{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
 .ac-dashboard-main{flex:2 1 460px;min-width:min(320px,100%);display:flex;flex-direction:column;gap:22px}
 .ac-dashboard-side{flex:1 1 280px;min-width:min(260px,100%);display:flex;flex-direction:column;gap:14px}
-.ac-resumo-card{padding:6px 26px}
-.ac-resumo-head{font-size:12px;font-weight:600;color:var(--ac-muted);text-transform:uppercase;letter-spacing:.03em;padding:18px 0 6px}
-.ac-resumo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--ac-hairline);color:inherit}
-.ac-resumo-row:last-child{border-bottom:none}
-a.ac-resumo-row:hover .ac-resumo-label{color:var(--ac-blue)}
-.ac-resumo-row-left{display:flex;align-items:center;gap:10px;flex:none}
-.ac-resumo-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ac-muted)}
-.ac-resumo-dot.is-ok{background:var(--ac-badge-green-fg)}
-.ac-resumo-label{font-size:14px;font-weight:600;color:var(--ac-text)}
-.ac-resumo-value{font-size:13px;font-weight:600;color:var(--ac-muted);flex:0 1 auto;min-width:0;text-align:right}
-.ac-resumo-value.is-ok{color:var(--ac-badge-green-fg)}
-.ac-cc-card{padding:20px}
-.ac-cc-amount{font-family:'Fraunces',serif;font-size:23px;color:var(--ac-text);margin-top:8px}
-.ac-cc-sub{font-size:12px;color:var(--ac-muted);margin-top:4px}
-.ac-cc-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;font-weight:600;color:var(--ac-muted)}
-.ac-cc-link:hover{color:var(--ac-navy)}
 .ac-btn-ghost{background:var(--ac-surface);border-color:var(--ac-line);color:var(--ac-text)}
 .ac-btn-ghost:hover{background:var(--ac-bg)}
 .ac-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 2px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;background:none}
@@ -149,19 +133,6 @@ a.ac-resumo-row:hover .ac-resumo-label{color:var(--ac-blue)}
 .ac-table-wrap{overflow-x:auto;border-radius:16px;background:var(--ac-surface);box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 26px -10px rgba(16,24,40,.12)}
 :root[data-theme="dark"] .ac-table-wrap{box-shadow:0 1px 2px rgba(0,0,0,.2),0 10px 26px -10px rgba(0,0,0,.4)}
 .ac-table-wrap .ac-table{min-width:560px}
-/* Extratos no telemóvel: em vez de uma tabela larga (uma coluna por conta,
-   com scroll para o lado), cada mês é um bloco com o mês em título e uma
-   linha por conta, com o nome da conta por cima (td[data-conta]). */
-@media (max-width:640px){
-	.ac-extratos-wrap .ac-extratos-tabela{min-width:0}
-	.ac-extratos-tabela thead{display:none}
-	.ac-extratos-tabela,.ac-extratos-tabela tbody,.ac-extratos-tabela tr,.ac-extratos-tabela td{display:block;width:auto}
-	.ac-extratos-tabela tr{padding:14px 16px;border-bottom:1px solid var(--ac-hairline)}
-	.ac-extratos-tabela tr:last-child{border-bottom:none}
-	.ac-extratos-tabela td,.ac-extratos-tabela tr:last-child td{padding:8px 0 0;border-bottom:none}
-	.ac-extratos-tabela td.ac-extratos-mes{padding:0;font-size:15px}
-	.ac-extratos-tabela td[data-conta]::before{content:attr(data-conta);display:block;margin-bottom:6px;color:var(--ac-muted);font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-}
 .ac-icon-btn-sm{width:32px;height:32px;border-radius:8px;border:1px solid var(--ac-line);background:var(--ac-surface);display:inline-flex;align-items:center;justify-content:center;color:var(--ac-muted);cursor:pointer;flex:none}
 .ac-icon-btn-sm:hover{background:var(--ac-bg)}
 .ac-field label{font-size:11.5px;font-weight:600;color:var(--ac-muted);display:block;margin-bottom:4px}
@@ -181,8 +152,6 @@ a.ac-resumo-row:hover .ac-resumo-label{color:var(--ac-blue)}
 .ac-todo-meta{font-size:12px;color:var(--ac-muted);margin-top:4px}
 .ac-req-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--ac-hairline);flex-wrap:wrap}
 .ac-req-row:last-child{border-bottom:none;padding-bottom:0}
-.ac-req-form{display:flex;align-items:center;gap:10px}
-@media (max-width:560px){.ac-req-form{flex-wrap:wrap;width:100%}.ac-req-form .ac-anexo-btn{flex:1 1 150px;min-width:0}.ac-req-form .ac-btn{width:100%}}
 .ac-dropzone{border:1.5px dashed var(--ac-hairline);border-radius:16px;padding:28px 22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--ac-bg)}
 .ac-dropzone-icon{width:44px;height:44px;border-radius:50%;background:var(--ac-surface);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 10px -4px rgba(16,24,40,.1);margin-bottom:4px}
 :root[data-theme="dark"] .ac-dropzone-icon{box-shadow:0 1px 2px rgba(0,0,0,.2),0 4px 10px -4px rgba(0,0,0,.3)}
@@ -250,7 +219,6 @@ a.ac-resumo-row:hover .ac-resumo-label{color:var(--ac-blue)}
 .ac-mv-item:last-child{border-bottom:none;padding-bottom:0}
 .ac-mv-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .ac-mv-amount{font-family:'Fraunces',serif;font-size:16px;flex:none;width:100px}
-.ac-mv-neg{color:var(--ac-text)}
 
 /* Mensagens (cliente ↔ equipa, várias conversas por empresa) */
 .ac-mensagens-lista{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
@@ -282,8 +250,6 @@ a.ac-resumo-row:hover .ac-resumo-label{color:var(--ac-blue)}
 .ac-mensagens-colunas{display:flex;align-items:flex-start;gap:20px}
 .ac-mensagens-col-lista{flex:0 0 320px;display:flex;flex-direction:column;gap:20px;min-width:0}
 .ac-mensagens-col-painel{flex:1;min-width:0}
-.ac-mv-pos{color:var(--ac-badge-green-fg)}
-.ac-mv-line{font-size:12px;color:var(--ac-muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:3px}
 .ac-mv-q{font-size:13.5px;color:var(--ac-text);margin-top:6px;padding:8px 10px;background:var(--ac-bg);border-radius:8px}
 .ac-mv-reply{margin-top:14px;padding-top:14px;border-top:1px dashed var(--ac-line);display:flex;flex-direction:column;gap:10px}
 .ac-mv-reply textarea{width:100%;min-height:64px;resize:vertical}
@@ -293,10 +259,8 @@ form[data-cp-drop]{transition:background-color .15s,box-shadow .15s;border-radiu
 form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(--ac-blue)}
 .ac-anexo-btn{position:relative;padding:7px 12px;font-size:13px;cursor:pointer}
 .ac-anexo-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.ac-anexo-grupo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .ac-anexo-nome{font-size:12.5px;color:var(--ac-text);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac-anexo-nome.is-aviso{color:var(--ac-badge-red-fg);white-space:normal}
-.ac-attach-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ac-muted);background:var(--ac-bg);border:1px solid var(--ac-line);border-radius:999px;padding:5px 10px}
 
 /* Mobile: menu lateral vira painel deslizante aberto por um hambúrguer */
 .ac-sidebar-toggle{display:none;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--ac-line);background:var(--ac-surface);color:var(--ac-text);cursor:pointer;flex:none;padding:0}
@@ -635,36 +599,11 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-vf-ebitda-texto{font-size:12.5px;color:var(--ac-muted);margin-top:4px;line-height:1.45}
 
 /* ─── Pagamentos ao Estado (inc/area-cliente-pagamentos.php) ─── */
-.ac-pag-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
-.ac-pag-lista{display:flex;flex-direction:column;gap:18px;min-width:0}
-.ac-pag-visor{position:sticky;top:18px;padding:16px 18px 18px;display:flex;flex-direction:column;height:min(82vh,900px)}
-.ac-pag-visor-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.ac-pag-visor-corpo{flex:1;min-height:0;border-radius:12px;background:var(--ac-bg);overflow:hidden;display:flex;align-items:center;justify-content:center}
-.ac-pag-visor-corpo iframe{width:100%;height:100%;border:0;border-radius:12px;background:#fff}
-.ac-pag-com-pdf{cursor:pointer}
-.ac-pag-com-pdf:hover td{background:var(--ac-row-hover)}
 .ac-pag-linha.ativa td{background:var(--ac-bg);box-shadow:inset 0 -2px 0 var(--ac-gold)}
-.ac-pag-com-pdf:focus-visible{outline:2px solid var(--ac-gold);outline-offset:-2px}
-.ac-pag-acao{text-align:right;white-space:nowrap}
-.ac-pag-acao form{display:inline-flex;align-items:center;gap:8px;margin:0}
 .ac-pag-btn{padding:6px 12px;font-size:13px}
 .ac-pag-indicado{font-size:12.5px;color:var(--ac-muted)}
 .ac-pag-desfazer{background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--ac-muted);text-decoration:underline;cursor:pointer}
-@media (max-width:980px){
-  .ac-pag-layout{grid-template-columns:1fr}
-  .ac-pag-visor{position:static;height:70vh}
-}
-.ac-pag-tabela td:nth-child(3),.ac-pag-tabela td:nth-child(4){white-space:nowrap}
 @media (max-width:640px){
-  .ac-pag-tabela thead{display:none}
-  .ac-pag-tabela,.ac-pag-tabela tbody{display:block;min-width:0!important;width:100%}
-  .ac-pag-tabela tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 4px;border-bottom:1px solid var(--ac-hairline)}
-  .ac-pag-tabela td{display:block;padding:0;border:0;white-space:normal}
-  .ac-pag-tabela td:nth-child(1){font-weight:600}
-  .ac-pag-tabela td:nth-child(4){grid-column:2;grid-row:1;text-align:right;font-weight:600}
-  .ac-pag-tabela td:nth-child(2),.ac-pag-tabela td:nth-child(3){grid-column:1 / -1;color:var(--ac-muted);font-size:13px}
-  .ac-pag-tabela td:nth-child(3)::before{content:"Prazo: "}
-  .ac-pag-tabela td.ac-pag-acao{grid-column:1 / -1;text-align:left;margin-top:6px}
   .ac-pag-linha.ativa td{box-shadow:none}
   .ac-pag-linha.ativa{box-shadow:inset 3px 0 0 var(--ac-gold)}
 }
@@ -805,23 +744,12 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-app a,.ac-app button,.ac-app input,.ac-app select,.ac-app textarea,.ac-app label{touch-action:manipulation}
 @media (pointer:coarse){
 	.ac-app .ac-card:hover{transform:none}
-	.ac-app a.ac-card,.ac-app .ac-btn,.ac-app .ac-tabbar-item,.ac-app .ac-mais-item,.ac-app .ac-resumo-row,.ac-app .ac-fab{transition:transform .12s ease,background .15s ease}
-	.ac-app a.ac-card:active,.ac-app .ac-btn:active,.ac-app .ac-mais-item:active,.ac-app .ac-resumo-row:active,.ac-app .ac-fab:active{transform:scale(.97)}
+	.ac-app a.ac-card,.ac-app .ac-btn,.ac-app .ac-tabbar-item,.ac-app .ac-mais-item,.ac-app .ac-fab{transition:transform .12s ease,background .15s ease}
+	.ac-app a.ac-card:active,.ac-app .ac-btn:active,.ac-app .ac-mais-item:active,.ac-app .ac-fab:active{transform:scale(.97)}
 	.ac-app .ac-tabbar-item:active .ac-tabbar-icone{transform:scale(.9)}
 }
 @media (display-mode:standalone){.ac-app{overscroll-behavior-y:none}}
 
-/* Próximo prazo em destaque (dashboard, todos os tamanhos) */
-.ac-prazo-destaque{display:flex;align-items:center;gap:16px;padding:16px 20px;color:inherit;border-left:4px solid var(--ac-gold)}
-.ac-prazo-destaque:hover{color:inherit}
-.ac-prazo-data{flex:none;width:56px;height:56px;border-radius:14px;background:var(--ac-bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ac-prazo-dia{font-family:'Fraunces',serif;font-size:22px;line-height:1;color:var(--ac-text)}
-.ac-prazo-mes{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--ac-muted);margin-top:3px}
-.ac-prazo-texto{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ac-prazo-label{font-size:12px;font-weight:600;color:var(--ac-muted);text-transform:uppercase;letter-spacing:.03em}
-.ac-prazo-destaque.is-urgente .ac-prazo-label{color:var(--ac-badge-amber-fg)}
-.ac-prazo-titulo{font-size:16px;font-weight:600;color:var(--ac-text)}
-.ac-prazo-ref{font-size:13px;color:var(--ac-muted)}
 
 /* Ecrã "Mais" */
 .ac-mais-lista{padding:6px 8px;display:flex;flex-direction:column;max-width:640px}
@@ -895,22 +823,10 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 	.ac-app .ac-table-cartoes td.ac-c-vazio{display:none}
 	.ac-app .ac-table-cartoes td.ac-c-fim{order:2;margin-left:auto;flex:none}
 	.ac-app .ac-table-cartoes td.ac-c-acao{order:3;flex:1 0 100%;margin-top:10px}
-	.ac-app .ac-table-cartoes td.ac-c-resposta{order:2;padding:8px 12px!important;border-radius:10px;background:var(--ac-bg)!important;color:var(--ac-text)}
 	.ac-app .ac-table-cartoes .ac-badge{font-size:11.5px}
 	/* Linhas antigas do calendário ficam esbatidas pelo style inline (opacity). */
 	.ac-app .ac-cal-tabela td.ac-c-titulo div:first-child{font-weight:600}
 	.ac-app .ac-cal-tabela td.ac-c-titulo div+div{font-weight:400}
-	/* Documentos em falta: formulário de carregar em largura total. */
-	.ac-app .ac-df-tabela .ac-req-form{flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px;width:100%}
-	.ac-app .ac-df-tabela .ac-req-form>.ac-badge{display:none}
-	.ac-app .ac-df-tabela .ac-req-form .ac-anexo-btn{flex:1 1 auto;justify-content:center;min-height:42px}
-	.ac-app .ac-df-tabela .ac-req-form .ac-btn-primary{flex:0 0 auto;min-height:42px;padding:0 18px!important}
-	/* Movimentos: caixa de justificação em largura total, botões grandes. */
-	.ac-app .ac-mv-linha-form{flex-wrap:wrap!important;gap:8px}
-	.ac-app .ac-mv-linha-form textarea{flex-basis:100%!important;max-width:none!important;min-height:76px!important;height:76px;font-size:16px!important;padding:10px 12px!important}
-	.ac-app .ac-mv-linha-form .ac-anexo-grupo{margin-left:0!important;flex:1 1 auto}
-	.ac-app .ac-mv-linha-form .ac-anexo-btn,.ac-app .ac-mv-linha-form .ac-btn-primary{min-height:42px;font-size:14px!important;padding:0 16px!important}
-	.ac-app .ac-mv-pos{color:var(--ac-badge-green-fg)}
 	/* Cartões das vistas: menos margem lateral. */
 	.ac-app .ac-content>.ac-card[style*="padding:22px"]{padding:16px!important}
 	.ac-app .ac-tabs{margin:-6px -16px 8px;padding:0 16px}
@@ -973,26 +889,9 @@ form[data-cp-drop].is-arrastar{background:var(--ac-bg);box-shadow:0 0 0 2px var(
 .ac-conversa-voltar{display:none}
 
 @media (max-width:860px){
-	/* Pagamentos: lista em cartões tocáveis; o visor de PDF sai. */
-	.ac-app .ac-pag-visor{display:none}
-	.ac-app .ac-pag-tabela thead{display:none}
-	.ac-app .ac-pag-tabela,.ac-app .ac-pag-tabela tbody{display:block;min-width:0!important;width:100%}
-	.ac-app .ac-pag-tabela tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:14px 16px;border-bottom:1px solid var(--ac-hairline);cursor:pointer}
-	.ac-app .ac-pag-tabela tr:last-child{border-bottom:none}
-	.ac-app .ac-pag-tabela td{display:block;padding:0;border:0;white-space:normal}
-	.ac-app .ac-pag-tabela td:nth-child(1){font-weight:600;font-size:15px}
-	.ac-app .ac-pag-tabela td:nth-child(4){grid-column:2;grid-row:1;text-align:right;font-weight:600;font-size:15px}
-	.ac-app .ac-pag-tabela td:nth-child(2){display:none}
-	.ac-app .ac-pag-tabela td:nth-child(3){grid-column:1;color:var(--ac-muted);font-size:13px}
-	.ac-app .ac-pag-tabela td:nth-child(3)::before{content:"Prazo: "}
-	.ac-app .ac-pag-tabela td.ac-pag-acao{grid-column:2;grid-row:2;text-align:right;margin-top:0}
-	.ac-app .ac-pag-tabela .ac-pag-btn{padding:5px 11px;font-size:12.5px}
 	.ac-app .ac-pag-linha.ativa td{box-shadow:none;background:none}
 	.ac-app .ac-pag-linha.ativa{box-shadow:none}
 	.ac-app .ac-pag-linha:active{background:var(--ac-row-hover)}
-	.ac-app .ac-pag-lista>.ac-card{padding:16px 0 4px!important}
-	.ac-app .ac-pag-lista .ac-sec-head{padding:0 16px}
-	.ac-app .ac-pag-lista .ac-table-wrap{box-shadow:none;border-radius:0;background:none}
 
 	/* Conta corrente: saldo em destaque, os outros dois lado a lado. */
 	.ac-app .ac-cc-resumo{grid-template-columns:1fr 1fr!important;gap:12px!important}

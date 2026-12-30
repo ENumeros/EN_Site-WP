@@ -33,6 +33,7 @@ require_once get_template_directory() . '/inc/area-cliente-movel-pagar.php';
 require_once get_template_directory() . '/inc/area-cliente-movel-docs.php';
 require_once get_template_directory() . '/inc/area-cliente-movel-conversas.php';
 require_once get_template_directory() . '/inc/area-cliente-movel-equipa.php';
+require_once get_template_directory() . '/inc/area-cliente-pc.php';
 
 // ─── Barra de admin do WP: desligada em todo o site público ──────────────
 // A Área de Cliente/Backoffice têm a sua própria topbar (ac-topbar) e no
@@ -163,6 +164,20 @@ function cp_enqueue_assets() {
             '1.0.0-' . filemtime( get_template_directory() . '/assets/css/area-cliente-movel.css' )
         );
         if ( is_page( 'area-de-cliente' ) && is_user_logged_in() ) {
+            // Computador (inc/area-cliente-pc.php).
+            wp_enqueue_style(
+                'cp-area-cliente-pc',
+                get_template_directory_uri() . '/assets/css/area-cliente-pc.css',
+                [ 'cp-area-cliente-movel' ],
+                '1.0.0-' . filemtime( get_template_directory() . '/assets/css/area-cliente-pc.css' )
+            );
+            wp_enqueue_script(
+                'cp-ac-pc',
+                get_template_directory_uri() . '/assets/js/ac-pc.js',
+                [ 'cp-ac-fab' ],
+                '1.0.0-' . filemtime( get_template_directory() . '/assets/js/ac-pc.js' ),
+                true
+            );
             wp_enqueue_script(
                 'cp-ac-movel',
                 get_template_directory_uri() . '/assets/js/ac-movel.js',

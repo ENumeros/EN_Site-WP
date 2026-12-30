@@ -143,19 +143,19 @@
 /* ─── Regras comuns ao cliente e à equipa (v2.11) ───────────────────────── */
 @media (max-width:860px){
 	/* Escala de letra: classes de area-cliente.css e tamanhos no próprio HTML. */
-	.ac-movel-novo .ac-badge,.ac-movel-novo .ac-table th,.ac-movel-novo .ac-table tr.ac-month-divider td,.ac-movel-novo .ac-extratos-tabela td[data-conta]::before,
+	.ac-movel-novo .ac-badge,.ac-movel-novo .ac-table th,.ac-movel-novo .ac-table tr.ac-month-divider td,
 	.ac-movel-novo .ac-field label,.ac-movel-novo .ac-doc-campo span,.ac-movel-novo .ac-doc-grupo-n,.ac-movel-novo .ac-doc-cab,
 	.ac-movel-novo .ac-config-note,.ac-movel-novo .ac-mensagem-meta,.ac-movel-novo .ac-conversa-badge,.ac-movel-novo .ac-tl-date .mon,
 	.ac-movel-novo .ac-vf-trilho-mes,.ac-movel-novo .ac-vf-mapa th,.ac-movel-novo .ac-vf-mapa-parcela .nota,.ac-movel-novo .ac-vf-vendas-mes-label,
 	.ac-movel-novo .ac-vf-cx-eixo span,.ac-movel-novo .ac-vf-cx-rot,.ac-movel-novo .ac-vf-cx-nomes span,.ac-movel-novo .ac-vf-cx-nomes small,
 	.ac-movel-novo .ac-vf-estado-tipo small,.ac-movel-novo .ac-pm-q,.ac-movel-novo .ac-fat-linhas-cab,.ac-movel-novo .ac-vf-regua-etiq,
 	.ac-movel-novo .ac-vf-ponte-nome,.ac-movel-novo .ac-vf-prox-data span,.ac-movel-novo .ac-vf-prox-est,.ac-movel-novo .ac-vf-setor-fonte,
-	.ac-movel-novo .ac-vf-legenda,.ac-movel-novo .ac-prazo-mes,.ac-movel-novo .ac-table-cartoes .ac-badge,.ac-movel-novo.ac-equipa .ac-pm-celula::before{font-size:12px}
-	.ac-movel-novo .ac-user-name,.ac-movel-novo .ac-stat-vazio span,.ac-movel-novo .ac-resumo-value,.ac-movel-novo .ac-cc-link,
+	.ac-movel-novo .ac-vf-legenda,.ac-movel-novo .ac-table-cartoes .ac-badge,.ac-movel-novo.ac-equipa .ac-pm-celula::before{font-size:12px}
+	.ac-movel-novo .ac-user-name,.ac-movel-novo .ac-stat-vazio span,
 	.ac-movel-novo .ac-sec-sub,.ac-movel-novo .ac-todo-title,.ac-movel-novo .ac-todo-desc,.ac-movel-novo .ac-dropzone-escolher,
 	.ac-movel-novo .ac-dropzone-lista,.ac-movel-novo .ac-doc-grupo-head,.ac-movel-novo .ac-doc-nome-texto,.ac-movel-novo .ac-doc-dado,
 	.ac-movel-novo .ac-status-sub,.ac-movel-novo .ac-mensagens-vazio,.ac-movel-novo .ac-mensagem-texto,.ac-movel-novo .ac-conversa-assunto,
-	.ac-movel-novo .ac-mv-q,.ac-movel-novo .ac-anexo-btn,.ac-movel-novo .ac-anexo-nome,.ac-movel-novo .ac-attach-chip,
+	.ac-movel-novo .ac-mv-q,.ac-movel-novo .ac-anexo-btn,.ac-movel-novo .ac-anexo-nome,
 	.ac-movel-novo .ac-trend,.ac-movel-novo .ac-pwa-instrucoes,.ac-movel-novo .ac-pwa-aviso-texto,.ac-movel-novo .ac-pwa-aviso-texto strong,
 	.ac-movel-novo .ac-pwa-aviso-passos,.ac-movel-novo .ac-vf-pv-aviso-texto,.ac-movel-novo .ac-vf-mapa-exp td,.ac-movel-novo .ac-vf-mapa-parcela td,
 	.ac-movel-novo .ac-vf-mapa td,.ac-movel-novo .ac-vf-vista button,.ac-movel-novo .ac-vf-cx-detalhe,.ac-movel-novo .ac-vf-cx-exp,
@@ -163,16 +163,16 @@
 	.ac-movel-novo .ac-vf-detalhe-linha,.ac-movel-novo .ac-doc-viewer-acoes .ac-btn,.ac-movel-novo .ac-tab,.ac-movel-novo .ac-bo-chip,
 	.ac-movel-novo .ac-bo-matriz-tabela .ac-pm-cliente,.ac-movel-novo .ac-pm-chip,.ac-movel-novo .ac-bo-kpi .ac-stat-vazio span,.ac-movel-novo .ac-info-tip,
 	.ac-movel-novo .ac-vf-ebitda-acum,.ac-movel-novo .ac-vf-ebitda-texto,.ac-movel-novo .ac-pag-btn,.ac-movel-novo .ac-pag-indicado,
-	.ac-movel-novo .ac-pag-desfazer,.ac-movel-novo .ac-pag-tabela td:nth-child(2),.ac-movel-novo .ac-pag-tabela td:nth-child(3),.ac-movel-novo .ac-pre-visualizacao-faixa,
+	.ac-movel-novo .ac-pag-desfazer,.ac-movel-novo .ac-pre-visualizacao-faixa,
 	.ac-movel-novo .ac-fat-cliente>label,.ac-movel-novo .ac-fat-cliente-ficha,.ac-movel-novo .ac-fat-total-linha,.ac-movel-novo .ac-vf-revisto,
 	.ac-movel-novo .ac-vf-emp-fim,.ac-movel-novo .ac-vf-prox-titulo,.ac-movel-novo .ac-vf-prox-valor,.ac-movel-novo .ac-vf-setor-nome,
-	.ac-movel-novo .ac-vf-setor-frase,.ac-movel-novo .ac-vf-pme li,.ac-movel-novo .ac-prazo-ref,.ac-movel-novo .ac-mais-estado,
-	.ac-movel-novo .ac-table-cartoes td.ac-c-meta,.ac-movel-novo .ac-pag-copiar,.ac-movel-novo .ac-pag-tabela .ac-pag-btn,.ac-movel-novo .ac-conversa-resumo,
+	.ac-movel-novo .ac-vf-setor-frase,.ac-movel-novo .ac-vf-pme li,.ac-movel-novo .ac-mais-estado,
+	.ac-movel-novo .ac-table-cartoes td.ac-c-meta,.ac-movel-novo .ac-pag-copiar,.ac-movel-novo .ac-conversa-resumo,
 	.ac-movel-novo.ac-equipa .ac-bo-matriz-tabela .ac-pm-chip,.ac-movel-novo.ac-equipa .cp-bocc-cc .ac-table td,.ac-movel-novo.ac-equipa .cp-rec .ac-table td,.ac-movel-novo.ac-equipa .cp-bo-env td,
 	.ac-movel-novo.ac-equipa .cp-bocc-cc .ac-table td:nth-child(2),.ac-movel-novo.ac-equipa .cp-bocc-cc .ac-table td:nth-child(3),.ac-movel-novo.ac-equipa .cp-rec .ac-table td:nth-child(2),.ac-movel-novo.ac-equipa .cp-bo-env td:nth-child(1){font-size:14px}
 	.ac-movel-novo .ac-fab-menu-item{font-size:15px}
 	.ac-movel-novo .ac-tl-date .day,.ac-movel-novo .ac-vf-prox-data strong,.ac-movel-novo.ac-conversa-aberta #cp-conversa-painel-titulo{font-size:18px}
-	.ac-movel-novo .ac-cc-amount,.ac-movel-novo .ac-bo-kpi-num,.ac-movel-novo .ac-prazo-dia,.ac-movel-novo .ac-cc-resumo>.ac-card:not(:first-child) div[style*="font-size:37px"]{font-size:24px}
+	.ac-movel-novo .ac-bo-kpi-num,.ac-movel-novo .ac-cc-resumo>.ac-card:not(:first-child) div[style*="font-size:37px"]{font-size:24px}
 	.ac-movel-novo .ac-vf-destaque-val{font-size:34px}
 	.ac-movel-novo .ac-content [style*="font-size:11px"],.ac-movel-novo .ac-content [style*="font-size:11.5px"]{font-size:12px!important}
 	.ac-movel-novo .ac-content [style*="font-size:12.5px"],.ac-movel-novo .ac-content [style*="font-size:13px"],.ac-movel-novo .ac-content [style*="font-size:13.5px"],.ac-movel-novo .ac-content [style*="font-size:14.5px"]{font-size:14px!important}
@@ -188,7 +188,7 @@
 	.ac-movel-novo .ac-conversa-btn,.ac-movel-novo .ac-mv-q,.ac-movel-novo form[data-cp-drop],.ac-movel-novo .ac-pwa-instrucoes,
 	.ac-movel-novo .ac-pwa-aviso-icone,.ac-movel-novo .ac-fab-menu-item,.ac-movel-novo .ac-vf-cx-detalhe,.ac-movel-novo .ac-info-tip,
 	.ac-movel-novo .ac-fat-cliente-escolha,.ac-movel-novo .ac-fat-cliente-ficha,.ac-movel-novo .ac-fat-novo,.ac-movel-novo .ac-fat-linha,
-	.ac-movel-novo .ac-vf-prox.is-estimativa,.ac-movel-novo .ac-prazo-data,.ac-movel-novo .ac-pag-folha-dados{border-radius:12px}
+	.ac-movel-novo .ac-vf-prox.is-estimativa,.ac-movel-novo .ac-pag-folha-dados{border-radius:12px}
 	.ac-movel-novo .ac-table-wrap,.ac-movel-novo .ac-dropzone{border-radius:20px}
 	.ac-movel-novo .ac-content [style*="border-radius:8px"],.ac-movel-novo .ac-content [style*="border-radius:10px"]{border-radius:12px!important}
 	.ac-app.ac-movel-novo :is(.ac-modal:not(.ac-modal-doc),.ac-fab-menu){border-radius:20px 20px 0 0}

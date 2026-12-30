@@ -88,7 +88,6 @@ else :
 	// ─── 4. Dashboard — app shell com nav filtrada pela matriz ─────────────
 	else :
 		$ferramentas       = cp_ac_ferramentas();
-		$houve_ferramenta  = false;
 		$vista_pedida      = isset( $_GET['vista'] ) ? sanitize_key( wp_unslash( $_GET['vista'] ) ) : '';
 		$vista             = ( '' !== $vista_pedida && isset( $ferramentas[ $vista_pedida ] ) && cp_ac_tem_ferramenta( $vista_pedida ) ) ? $vista_pedida : '';
 		// "Mais" não é uma ferramenta: é a Conta, no telemóvel (cp_ac_vista_conta()).
@@ -99,9 +98,8 @@ else :
 			$ac_hub = cp_ac_calc_hub_da_vista( cp_ac_movel_dados()['hubs'], 'empresa' );
 			if ( $ac_hub ) $vista = $ac_hub['destino'];
 		}
-		// Atalhos de página inteira (botão "+" e dropdown do utilizador) —
-		// válidos em qualquer vista, por isso calculados aqui e não dentro
-		// de cp_ac_vista_dashboard().
+		// Atalhos de página inteira (topo, botão "+" e dropdown do
+		// utilizador): válidos em qualquer vista.
 		$tem_documentos    = cp_ac_tem_ferramenta( 'documentos' );
 		$tem_mensagens     = cp_ac_tem_ferramenta( 'mensagens' );
 		// Contagens para a barra de baixo e para o número no ícone da app
@@ -116,35 +114,7 @@ else :
 					<div class="ac-sidebar-word"><?php bloginfo( 'name' ); ?><small><?php esc_html_e( 'Área de Cliente', 'contabilidade-pro' ); ?></small></div>
 				</div>
 
-				<div class="ac-nav-group">
-					<a class="ac-nav-link<?php echo '' === $vista ? ' active' : ''; ?>" href="<?php echo esc_url( get_permalink() ); ?>">
-						<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"></path><path d="M5.5 10v9a1 1 0 0 0 1 1H9.5v-6h5v6H17.5a1 1 0 0 0 1-1v-9"></path></svg>
-						<?php esc_html_e( 'Dashboard', 'contabilidade-pro' ); ?>
-					</a>
-					<?php
-					$ac_grupo_atual = null;
-					foreach ( $ferramentas as $chave => $info ) :
-						if ( ! cp_ac_tem_ferramenta( $chave ) ) continue;
-						$houve_ferramenta = true;
-						// Lembretes e Mensagens não têm entrada própria no menu nem
-						// página só sua — geridos diretamente no Dashboard
-						// (cp_ac_vista_dashboard()).
-						if ( in_array( $chave, [ 'tarefas', 'mensagens' ], true ) ) continue;
-						$ac_grupo = isset( $info['grupo'] ) ? $info['grupo'] : '';
-						if ( '' !== $ac_grupo && $ac_grupo !== $ac_grupo_atual ) :
-							?>
-							<div class="ac-nav-section-label"><?php echo esc_html( $ac_grupo ); ?></div>
-							<?php
-						endif;
-						$ac_grupo_atual = $ac_grupo;
-						?>
-						<a class="ac-nav-link<?php echo $vista === $chave ? ' active' : ''; ?>" href="<?php echo esc_url( cp_ac_vista_url( $chave ) ); ?>">
-							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo isset( $info['icon'] ) ? $info['icon'] : ''; ?></svg>
-							<?php echo esc_html( $info['label'] ); ?>
-							<?php echo cp_bo_marca_ferramenta( $chave ); // phpcs:ignore WordPress.Security.EscapeOutput -- markup fixo ?>
-						</a>
-					<?php endforeach; ?>
-				</div>
+				<?php cp_ac_pc_render_menu( $vista ); ?>
 
 				<div class="ac-sidebar-foot">
 					<a class="ac-nav-link" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
@@ -162,7 +132,8 @@ else :
 							<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
 						</button>
 						<?php if ( count( $empresas_user ) > 1 ) : ?>
-							<a class="ac-empresa-chip" href="<?php echo esc_url( add_query_arg( 'cp_trocar', '1', get_permalink() ) ); ?>" title="<?php esc_attr_e( 'Trocar de empresa', 'contabilidade-pro' ); ?>">
+							<?php cp_ac_pc_render_empresas( $empresas_user, $empresa_ativa, $vista ); ?>
+							<a class="ac-empresa-chip acm-so-movel" href="<?php echo esc_url( add_query_arg( 'cp_trocar', '1', get_permalink() ) ); ?>" title="<?php esc_attr_e( 'Trocar de empresa', 'contabilidade-pro' ); ?>">
 								<?php echo esc_html( get_the_title( $empresa_ativa ) ); ?> <?php echo cp_ac_svg( '<path d="m8 9 4-4 4 4M8 15l4 4 4-4"></path>', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							</a>
 						<?php else : ?>
@@ -176,6 +147,7 @@ else :
 					$ac_initials   = cp_ac_calc_iniciais( $ac_user_name );
 					?>
 					<div class="ac-user">
+						<?php cp_ac_pc_render_topo( $vista ); ?>
 						<button type="button" class="ac-theme-toggle ac-push-toggle" id="cp-push-btn" aria-pressed="false" aria-label="<?php esc_attr_e( 'Ativar notificações', 'contabilidade-pro' ); ?>" title="<?php esc_attr_e( 'Ativar notificações', 'contabilidade-pro' ); ?>" hidden>
 								<svg class="ac-push-toggle__on" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
 								<svg class="ac-push-toggle__off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/></svg>
@@ -233,7 +205,7 @@ else :
 					if ( '' === $vista ) {
 						cp_ac_movel_inicio( $ac_user_name );
 						echo '<div class="acm-so-computador">';
-						cp_ac_vista_dashboard( $ac_user_name, $ferramentas );
+						cp_ac_pc_inicio( $ac_user_name );
 						echo '</div>';
 					} elseif ( 'mais' === $vista ) {
 						cp_ac_vista_conta( $ac_user_name, $empresas_user );

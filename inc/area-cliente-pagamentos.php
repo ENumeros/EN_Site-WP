@@ -410,10 +410,9 @@ function cp_ac_handle_pagamento_indicar() {
 add_action( 'admin_post_cp_pagamento_indicar', 'cp_ac_handle_pagamento_indicar' );
 
 // ─── Vista ──────────────────────────────────────────────────────────────────
-// Lista à esquerda, visor à direita (por baixo no telemóvel). Tocar numa
-// linha carrega a guia no visor; no Android (sem PDF embutido) abre noutro
-// separador, como o visor dos Documentos. Sem coluna de estado: se está pago
-// ou não fica do nosso lado; o cliente só indica "Já paguei".
+// No computador, lista à esquerda e guia à direita (cp_ac_pc_pagamentos()).
+// Sem coluna de estado: se está pago ou não fica do nosso lado; o cliente só
+// indica "Já paguei".
 
 function cp_ac_vista_pagamentos() {
 	$empresa_id = cp_ac_empresa_ativa();
@@ -429,151 +428,10 @@ function cp_ac_vista_pagamentos() {
 		if ( $mudou ) cp_ac_pagamentos_gravar( $empresa_id, $dados );
 	}
 
-	// Guia a mostrar logo: a pedida (?guia=AAAA-MM|id, ex. depois de "Já
-	// paguei") ou a primeira com PDF do mês mais recente.
-	$pedida  = isset( $_GET['guia'] ) ? sanitize_text_field( wp_unslash( $_GET['guia'] ) ) : '';
-	$inicial = null;
-	foreach ( $dados['meses'] as $chave => $m ) {
-		foreach ( (array) ( $m['guias'] ?? [] ) as $g ) {
-			if ( empty( $g['anexo_url'] ) ) continue;
-			if ( $pedida === $chave . '|' . $g['id'] ) { $inicial = [ $chave, $g ]; break 2; }
-			if ( ! $inicial ) $inicial = [ $chave, $g ];
-		}
-	}
-	$titulo_guia = function ( $chave, $g ) {
-		list( $ano, $mes ) = array_map( 'intval', explode( '-', $chave ) );
-		return ( $g['nome'] ?: $g['imposto'] ) . ' — ' . cp_ac_pag_nome_mes( $mes ) . ' ' . $ano;
-	};
+	// Guia a mostrar logo, ex. depois de "Já paguei": ?guia=AAAA-MM|id.
+	$pedida = isset( $_GET['guia'] ) ? sanitize_text_field( wp_unslash( $_GET['guia'] ) ) : '';
 	cp_ac_movel_pagamentos( $empresa_id, $dados['meses'], $pedida );
-	?>
-	<div class="acm-so-computador">
-	<div>
-		<h1 style="font-size:23px"><?php esc_html_e( 'Pagamentos ao Estado', 'contabilidade-pro' ); ?></h1>
-		<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Impostos e Segurança Social a pagar em cada mês. Toque num pagamento para ver a guia.', 'contabilidade-pro' ); ?></div>
-	</div>
-
-	<?php if ( isset( $_GET['cp_erro'] ) && 'pagamento_invalido' === $_GET['cp_erro'] ) : ?>
-		<div class="ac-card" style="padding:14px 18px;color:var(--ac-badge-red-fg)"><?php esc_html_e( 'Não foi possível registar. Atualize a página e tente outra vez.', 'contabilidade-pro' ); ?></div>
-	<?php endif; ?>
-
-	<?php if ( empty( $dados['meses'] ) ) : ?>
-		<?php cp_ac_vazio( __( 'Sem pagamentos publicados', 'contabilidade-pro' ), __( 'Quando houver pagamentos ao Estado a fazer, aparecem aqui com a referência e a guia.', 'contabilidade-pro' ) ); ?>
-		</div>
-		<?php return; ?>
-	<?php endif; ?>
-
-	<div class="ac-pag-layout">
-		<div class="ac-pag-lista">
-		<?php foreach ( $dados['meses'] as $chave => $m ) :
-			list( $ano, $mes ) = array_map( 'intval', explode( '-', $chave ) );
-			$guias = (array) ( $m['guias'] ?? [] );
-			$total = array_sum( array_map( function ( $g ) { return (float) $g['montante']; }, $guias ) );
-			?>
-			<div class="ac-card" style="padding:22px">
-				<div class="ac-sec-head">
-					<h3 style="font-size:16px"><?php echo esc_html( ucfirst( cp_ac_pag_nome_mes( $mes ) ) . ' ' . $ano ); ?></h3>
-					<?php if ( $guias ) : ?>
-						<span class="ac-badge ac-badge-blue"><?php echo esc_html( sprintf( __( 'Total: %s', 'contabilidade-pro' ), cp_ac_pag_euros( $total ) ) ); ?></span>
-					<?php endif; ?>
-				</div>
-				<?php if ( ! $guias ) : ?>
-					<div style="color:var(--ac-muted);font-size:14px"><?php esc_html_e( 'Não há pagamentos ao Estado neste mês.', 'contabilidade-pro' ); ?></div>
-				<?php else : ?>
-				<div class="ac-table-wrap">
-					<table class="ac-table ac-pag-tabela">
-						<thead>
-							<tr>
-								<th><?php esc_html_e( 'Pagamento', 'contabilidade-pro' ); ?></th>
-								<th><?php esc_html_e( 'Entidade / Referência', 'contabilidade-pro' ); ?></th>
-								<th><?php esc_html_e( 'Prazo', 'contabilidade-pro' ); ?></th>
-								<th style="text-align:right"><?php esc_html_e( 'Valor', 'contabilidade-pro' ); ?></th>
-								<th></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $guias as $g ) :
-								$tem_pdf = ! empty( $g['anexo_url'] );
-								$ativa   = $inicial && $inicial[0] === $chave && $inicial[1]['id'] === $g['id'];
-								?>
-								<tr class="ac-pag-linha<?php echo $tem_pdf ? ' ac-pag-com-pdf' : ''; ?><?php echo $ativa ? ' ativa' : ''; ?>"
-									<?php if ( $tem_pdf ) : ?>tabindex="0" data-pdf="<?php echo esc_url( $g['anexo_url'] ); ?>" data-titulo="<?php echo esc_attr( $titulo_guia( $chave, $g ) ); ?>"<?php endif; ?>>
-									<td><?php echo esc_html( $g['nome'] ?: $g['imposto'] ); ?></td>
-									<td style="font-variant-numeric:tabular-nums">
-										<?php if ( ! empty( $g['entidade'] ) ) : ?><div><?php echo esc_html( sprintf( __( 'Entidade %s', 'contabilidade-pro' ), $g['entidade'] ) ); ?></div><?php endif; ?>
-										<div><?php echo esc_html( $g['referencia'] ); ?></div>
-									</td>
-									<td><?php echo esc_html( cp_ac_pag_data( $g['data_limite'] ) ); ?></td>
-									<td style="text-align:right;font-variant-numeric:tabular-nums"><?php echo esc_html( cp_ac_pag_euros( $g['montante'] ) ); ?></td>
-									<td class="ac-pag-acao">
-										<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-											<?php wp_nonce_field( 'cp_pagamento_indicar', 'cp_pagamento_nonce' ); ?>
-											<input type="hidden" name="action" value="cp_pagamento_indicar">
-											<input type="hidden" name="empresa_id" value="<?php echo esc_attr( $empresa_id ); ?>">
-											<input type="hidden" name="mes" value="<?php echo esc_attr( $chave ); ?>">
-											<input type="hidden" name="guia_id" value="<?php echo esc_attr( $g['id'] ); ?>">
-											<?php if ( empty( $g['cliente_pago_em'] ) ) : ?>
-												<input type="hidden" name="pago" value="1">
-												<button type="submit" class="ac-btn ac-btn-ghost ac-pag-btn"><?php esc_html_e( 'Já paguei', 'contabilidade-pro' ); ?></button>
-											<?php else : ?>
-												<span class="ac-pag-indicado"><?php echo esc_html( sprintf( __( 'Pago em %s', 'contabilidade-pro' ), mysql2date( 'd/m', $g['cliente_pago_em'] ) ) ); ?></span>
-												<button type="submit" class="ac-pag-desfazer" title="<?php esc_attr_e( 'Desfazer', 'contabilidade-pro' ); ?>"><?php esc_html_e( 'Desfazer', 'contabilidade-pro' ); ?></button>
-											<?php endif; ?>
-										</form>
-									</td>
-								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
-				</div>
-				<?php endif; ?>
-			</div>
-		<?php endforeach; ?>
-		</div>
-
-		<div class="ac-card ac-pag-visor" id="cp-pag-visor">
-			<div class="ac-pag-visor-cab">
-				<h3 class="ac-pag-visor-titulo" style="font-size:15px"><?php echo $inicial ? esc_html( $titulo_guia( $inicial[0], $inicial[1] ) ) : esc_html__( 'Guia de pagamento', 'contabilidade-pro' ); ?></h3>
-				<div class="ac-doc-viewer-acoes">
-				<a class="ac-btn ac-btn-ghost ac-pag-visor-descarregar" href="<?php echo $inicial ? esc_url( $inicial[1]['anexo_url'] ) : '#'; ?>" download<?php echo $inicial ? '' : ' hidden'; ?>><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 20h16"></path></svg><?php esc_html_e( 'Descarregar', 'contabilidade-pro' ); ?></a>
-				<a class="ac-btn ac-btn-ghost ac-pag-visor-abrir" href="<?php echo $inicial ? esc_url( $inicial[1]['anexo_url'] ) : '#'; ?>" target="_blank" rel="noopener"<?php echo $inicial ? '' : ' hidden'; ?>><?php esc_html_e( 'Abrir noutro separador', 'contabilidade-pro' ); ?></a>
-				</div>
-			</div>
-			<div class="ac-pag-visor-corpo">
-				<?php if ( $inicial ) : ?>
-					<iframe src="<?php echo esc_url( $inicial[1]['anexo_url'] ); ?>" title="<?php echo esc_attr( $titulo_guia( $inicial[0], $inicial[1] ) ); ?>"></iframe>
-				<?php else : ?>
-					<div style="color:var(--ac-muted);font-size:14px;padding:24px;text-align:center"><?php esc_html_e( 'As guias ainda não estão disponíveis.', 'contabilidade-pro' ); ?></div>
-				<?php endif; ?>
-			</div>
-		</div>
-	</div>
-	<script>
-	(function () {
-		var visor = document.getElementById('cp-pag-visor');
-		if (!visor) return;
-		var corpo = visor.querySelector('.ac-pag-visor-corpo'), titulo = visor.querySelector('.ac-pag-visor-titulo'), abrir = visor.querySelector('.ac-pag-visor-abrir'), descarregar = visor.querySelector('.ac-pag-visor-descarregar');
-		var android = /Android/i.test(navigator.userAgent);
-		function mostrar(linha) {
-			var url = linha.getAttribute('data-pdf');
-			if (android) { window.open(url, '_blank', 'noopener'); return; }
-			document.querySelectorAll('.ac-pag-linha.ativa').forEach(function (l) { l.classList.remove('ativa'); });
-			linha.classList.add('ativa');
-			titulo.textContent = linha.getAttribute('data-titulo');
-			abrir.href = url; abrir.hidden = false;
-			descarregar.href = url; descarregar.hidden = false;
-			corpo.innerHTML = '';
-			var el = document.createElement('iframe');
-			el.title = linha.getAttribute('data-titulo');
-			el.src = url;
-			corpo.appendChild(el);
-			if (window.matchMedia('(max-width: 980px)').matches) visor.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		}
-		document.querySelectorAll('.ac-pag-com-pdf').forEach(function (linha) {
-			linha.addEventListener('click', function (e) { if (!e.target.closest('form')) mostrar(linha); });
-			linha.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostrar(linha); } });
-		});
-	})();
-	</script>
-	</div>
-	<?php
+	echo '<div class="acm-so-computador">';
+	cp_ac_pc_pagamentos( $empresa_id, $dados['meses'], $pedida );
+	echo '</div>';
 }

@@ -187,6 +187,11 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   partilhado por toda a equipa. Os eventos anteriores a esta data contam
   como tratados; os por tratar nunca são cortados do feed
   (`cp_bo_calc_aparar_eventos()`).
+- **Lembretes da equipa** (`inc/area-cliente-lembretes-equipa.php`, v2.13.1):
+  só da equipa, com data e hora, criados pela Work
+  (`POST /cp/v1/lembretes-equipa`, a lista completa por origem). À hora sai
+  um push próprio, fora do aviso em bloco; a hora garante-se pelo WP-Cron e
+  pelo pedido da Work de 5 em 5 minutos. O "Feito" volta à Work na resposta.
 - **Lembretes** (`inc/area-cliente-tarefas.php`): ao contrário das outras
   ferramentas, não é "Work escreve, cliente responde" — é uma lista
   partilhada que tanto o cliente como a equipa podem escrever

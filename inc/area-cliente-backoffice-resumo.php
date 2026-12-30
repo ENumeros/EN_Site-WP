@@ -325,6 +325,13 @@ function cp_bo_resumo() {
 		}
 	}
 
+	// Lembretes da equipa (sem empresa): contam quando chega a hora.
+	foreach ( cp_lembretes_equipa_calc_abertos( cp_lembretes_equipa() ) as $l ) {
+		if ( $l['quando'] > time() ) continue;
+		$r['lembretes']++;
+		$r['lembretes_lista'][] = [ 'titulo' => $l['titulo'], 'empresa_id' => 0, 'empresa' => __( 'Equipa', 'contabilidade-pro' ), 'por' => 'equipa', 'em' => wp_date( 'Y-m-d H:i:s', $l['quando'] ) ];
+	}
+
 	// Ordem pela ação: mensagens primeiro, depois quem tem mais à espera.
 	usort( $r['empresas'], function ( $a, $b ) {
 		return [ $b['mensagens'], $b['documentos'] + $b['respostas'] ] <=> [ $a['mensagens'], $a['documentos'] + $a['respostas'] ];
@@ -367,6 +374,7 @@ function cp_bo_ha( $mysql ) {
 }
 
 function cp_bo_url_empresa( $empresa_id, $ancora = 'cp-backoffice-tarefas', $extra = [] ) {
+	if ( ! $empresa_id ) return add_query_arg( 'vista', 'empresa', get_permalink() ) . '#' . $ancora;
 	return add_query_arg( array_merge( [ 'empresa_id' => (int) $empresa_id ], $extra ), get_permalink() ) . '#' . $ancora;
 }
 

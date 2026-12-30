@@ -199,6 +199,7 @@ else :
 					<div class="acm-nao-movel">
 						<h1 style="font-size:23px"><?php esc_html_e( 'Lembretes', 'contabilidade-pro' ); ?></h1>
 						<div style="color:var(--ac-muted);font-size:14px;margin-top:6px"><?php esc_html_e( 'Deixe uma nota rápida para um cliente, ou conclua um lembrete dele.', 'contabilidade-pro' ); ?></div>
+						<?php if ( ! $bo_empresa_ok ) cp_lembretes_equipa_render(); ?>
 					</div>
 
 					<div class="ac-card acm-nao-movel" style="padding:22px;margin-top:18px">

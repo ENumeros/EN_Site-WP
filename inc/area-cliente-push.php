@@ -189,7 +189,7 @@ function cp_push_cifrar( $payload_json, array $subscricao ) {
 
 // ─── Envio ao serviço de push do browser ───────────────────────────────────
 
-function cp_push_enviar_subscricao( $user_id, array $subscricao, $payload_json ) {
+function cp_push_enviar_subscricao( $user_id, array $subscricao, $payload_json, $urgencia = 'normal' ) {
 	$corpo = cp_push_cifrar( $payload_json, $subscricao );
 	if ( null === $corpo ) return false;
 
@@ -202,7 +202,7 @@ function cp_push_enviar_subscricao( $user_id, array $subscricao, $payload_json )
 			'Content-Type'     => 'application/octet-stream',
 			'Content-Encoding' => 'aes128gcm',
 			'TTL'              => (string) DAY_IN_SECONDS,
-			'Urgency'          => 'normal',
+			'Urgency'          => $urgencia,
 			'Authorization'    => 'vapid t=' . $jwt . ', k=' . $chaves['public'],
 		],
 		'body'    => $corpo,

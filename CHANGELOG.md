@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-30 — v2.13.1 · Lembretes da equipa com data e hora
+
+- v2.13.1 · Lembretes só da equipa, com data e hora, que a Work cria (`POST /cp/v1/lembretes-equipa`). À hora marcada sai uma notificação própria no telemóvel, fora do aviso em bloco de hora a hora. Aparecem em Backoffice › Lembretes, em "Da equipa", com o botão "Feito"; o cliente nunca os vê. Primeiro uso: partilhar o post na story.
+
 ## 2026-12-29 — v2.12.5 · Interruptor da contingência no wp-admin
 
 - v2.12.5 · wp-admin → Área de Cliente → Ligação à Work liga e desliga a contingência, só para administradores. Substitui a constante `CP_AUTH_CONTINGENCIA` do `wp-config.php`, que deixa de ser lida. Desligada por omissão.

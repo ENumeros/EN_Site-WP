@@ -375,6 +375,7 @@ function cp_ac_movel_bo_lembretes() {
 		<?php cp_ac_movel_voltar( add_query_arg( 'vista', 'mais', get_permalink() ), __( 'Mais', 'contabilidade-pro' ) ); ?>
 		<h1><?php esc_html_e( 'Lembretes', 'contabilidade-pro' ); ?></h1>
 		<?php if ( $n ) : ?><p class="acm-sub"><?php echo esc_html( sprintf( /* translators: %d: quantos */ __( '%d em aberto', 'contabilidade-pro' ), $n ) ); ?></p><?php endif; ?>
+		<?php cp_lembretes_equipa_render(); ?>
 		<?php cp_ac_movel_bo_lembrete_novo(); ?>
 		<?php foreach ( $grupos as $id => $lembretes ) : ?>
 			<section>

@@ -254,7 +254,8 @@ Na dúvida, perguntar. É a mesma regra da app Work (ficheiro `VERSAO`).
   por outro lado. A correspondência ficheiro ↔ linha é por regras no
   browser (nunca IA) e testa-se com `node tests/js/ac-pc.test.js`.
   Motivos sem ficheiro (`cp_ac_pendente_motivos()`: `sem_fatura`,
-  `nao_reconhece`, `pessoal`) só se mostram com `_cp_pendentes_aceita_motivos`,
+  `nao_reconhece`, `pessoal`), no computador e no telemóvel
+  (`cp_ac_movel_pedido()`), só se mostram com `_cp_pendentes_aceita_motivos`,
   que a Work liga com `aceita_motivos` em `POST cp/v1/pendentes`. As chaves
   têm de ser iguais às de `MOTIVOS_SEM_FATURA` na Work.
 - **Área de Cliente no telemóvel (v2.4.1):** abaixo de 860px tudo o que é

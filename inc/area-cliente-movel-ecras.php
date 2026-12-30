@@ -64,7 +64,7 @@ function cp_ac_pedidos_itens( $empresa_id, array $ligadas ) {
 		$docs = [];
 		foreach ( cp_ac_pendentes_documentos( $empresa_id ) as $doc ) {
 			$r = cp_ac_pendente_resposta_do_item( $empresa_id, $doc['id'] );
-			$docs[ $doc['id'] ] = [ 'estado' => $r ? 'enviado' : 'pendente', 'anexo_url' => $r['anexo_url'] ?? '' ] + $doc;
+			$docs[ $doc['id'] ] = [ 'estado' => $r ? 'enviado' : 'pendente', 'anexo_url' => $r['anexo_url'] ?? '', 'motivo' => $r['motivo'] ?? '' ] + $doc;
 		}
 		foreach ( cp_ac_pendentes_documentos_tratados( $empresa_id ) as $doc ) {
 			if ( ! isset( $docs[ $doc['id'] ] ) ) $docs[ $doc['id'] ] = $doc;
@@ -82,6 +82,7 @@ function cp_ac_pedidos_itens( $empresa_id, array $ligadas ) {
 				'valor'      => isset( $doc['valor'] ) ? cp_ac_movel_euros( $doc['valor'], 2 ) : '',
 				'estado'     => $doc['estado'],
 				'anexo_url'  => $doc['anexo_url'] ?? '',
+				'motivo'     => 'enviado' === $doc['estado'] ? cp_ac_pendente_motivos()[ $doc['motivo'] ?? '' ] ?? '' : '',
 			];
 		}
 	}
@@ -118,6 +119,7 @@ function cp_ac_movel_pedidos( $vista ) {
 	$f          = cp_ac_ferramentas();
 	$ligadas    = array_values( array_intersect( cp_ac_pedidos_ferramentas(), cp_ac_movel_dados()['ativas'] ) );
 	$varias     = count( $ligadas ) > 1;
+	$com_motivos = cp_ac_pendentes_aceita_motivos( $id );
 	$itens      = cp_ac_pedidos_itens( $id, $ligadas );
 	$p          = cp_ac_calc_pedidos(
 		$itens,
@@ -160,7 +162,7 @@ function cp_ac_movel_pedidos( $vista ) {
 				?>
 				<section>
 					<?php if ( $varias ) : ?><h2 class="acm-titulo"><?php echo esc_html( $f[ $ferramenta ]['label'] ); ?></h2><?php endif; ?>
-					<div class="ac-card acm-cartao"><?php foreach ( $grupo as $item ) cp_ac_movel_pedido( $item ); ?></div>
+					<div class="ac-card acm-cartao"><?php foreach ( $grupo as $item ) cp_ac_movel_pedido( $item, $com_motivos ); ?></div>
 				</section>
 			<?php endforeach; ?>
 		<?php endif; ?>
@@ -169,12 +171,13 @@ function cp_ac_movel_pedidos( $vista ) {
 }
 
 /** Um pedido: por enviar abre o formulário ali mesmo; entregue mostra o estado. */
-function cp_ac_movel_pedido( $item ) {
-	$texto = '<span class="acm-texto"><b>' . esc_html( $item['titulo'] ) . '</b>' . ( '' !== $item['detalhe'] ? '<span>' . esc_html( $item['detalhe'] ) . '</span>' : '' ) . ( '' !== $item['valor'] ? '<span class="acm-pedido-valor">' . esc_html( $item['valor'] ) . '</span>' : '' ) . '</span>';
+function cp_ac_movel_pedido( $item, $com_motivos = false ) {
+	$motivo = $item['motivo'] ?? '';
+	$texto  = '<span class="acm-texto"><b>' . esc_html( $item['titulo'] ) . '</b>' . ( '' !== $item['detalhe'] ? '<span>' . esc_html( $item['detalhe'] ) . '</span>' : '' ) . ( '' !== $item['valor'] ? '<span class="acm-pedido-valor">' . esc_html( $item['valor'] ) . '</span>' : '' ) . ( '' !== $motivo ? '<span class="acm-resposta">' . esc_html( $motivo ) . '</span>' : '' ) . '</span>';
 	// phpcs:disable WordPress.Security.EscapeOutput -- $texto já vem escapado
 	if ( 'pendente' !== $item['estado'] ) {
 		list( $rotulo, $cor ) = [
-			'enviado'   => [ __( 'Enviado', 'contabilidade-pro' ), 'blue' ],
+			'enviado'   => [ '' !== $motivo ? __( 'Respondido', 'contabilidade-pro' ) : __( 'Enviado', 'contabilidade-pro' ), 'blue' ],
 			'recebido'  => [ __( 'Recebido', 'contabilidade-pro' ), 'green' ],
 			'tratado'   => [ __( 'Tratado', 'contabilidade-pro' ), 'green' ],
 			'sem_dados' => [ __( 'Sem dados', 'contabilidade-pro' ), 'blue' ],
@@ -199,6 +202,14 @@ function cp_ac_movel_pedido( $item ) {
 			<button class="ac-btn ac-btn-primary" type="submit"><?php esc_html_e( 'Enviar', 'contabilidade-pro' ); ?></button>
 			<?php if ( 'documento' !== $item['tipo'] ) : ?>
 				<button class="ac-btn ac-btn-ghost" type="submit" name="sem_dados" value="1"><?php echo 'extrato' === $item['tipo'] ? esc_html__( 'Não houve movimento', 'contabilidade-pro' ) : esc_html__( 'Sem SAF-T este mês', 'contabilidade-pro' ); ?></button>
+			<?php elseif ( $com_motivos ) : ?>
+				<details class="acm-motivos">
+					<summary><?php esc_html_e( 'Não tem esta fatura?', 'contabilidade-pro' ); ?></summary>
+					<p><?php esc_html_e( 'Escolha uma resposta. Segue logo para a nossa equipa.', 'contabilidade-pro' ); ?></p>
+					<?php foreach ( cp_ac_pendente_motivos() as $chave => $rotulo ) : ?>
+						<button class="ac-btn ac-btn-ghost" type="submit" name="motivo" value="<?php echo esc_attr( $chave ); ?>"><?php echo esc_html( $rotulo ); ?></button>
+					<?php endforeach; ?>
+				</details>
 			<?php endif; ?>
 		</form>
 	</details>

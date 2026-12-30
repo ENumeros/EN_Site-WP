@@ -12,6 +12,8 @@ use Brain\Monkey\Functions;
  * @covers cp_ac_calc_recibos_por_mes
  * @covers cp_ac_vista_documentos_em_falta
  * @covers cp_ac_pendente_gravar_resposta
+ * @covers cp_ac_pedidos_itens
+ * @covers cp_ac_movel_pedido
  */
 final class AreaClientePcTest extends TestCase {
 
@@ -131,6 +133,26 @@ final class AreaClientePcTest extends TestCase {
 		ob_start();
 		cp_ac_vista_documentos_em_falta();
 		return ob_get_clean();
+	}
+
+	public function test_motivos_no_telemovel(): void {
+		$this->metas = [
+			'_cp_pendentes_documentos' => [ [ 'id' => '1', 'titulo' => 'Por enviar' ], [ 'id' => '2', 'titulo' => 'Respondida' ] ],
+			'_cp_pendentes_respostas'  => [ [ 'item_id' => '2', 'tipo' => 'documento', 'motivo' => 'pessoal' ] ],
+		];
+		foreach ( [ 'esc_url', 'esc_attr', 'esc_html', 'admin_url' ] as $fn ) Functions\when( $fn )->returnArg( 1 );
+		Functions\when( 'cp_ac_envio_limites' )->justReturn( [ 'ficheiro' => 1, 'pedido' => 1 ] );
+		Functions\when( 'wp_nonce_field' )->justReturn( '' );
+		Functions\when( 'size_format' )->justReturn( '1 MB' );
+		Functions\when( 'wp_json_encode' )->alias( 'json_encode' );
+		$html = function ( $item, $com_motivos ) { ob_start(); cp_ac_movel_pedido( $item, $com_motivos ); return ob_get_clean(); };
+
+		list( $falta, $respondida ) = cp_ac_pedidos_itens( 5, [ 'documentos_em_falta' ] );
+		self::assertSame( 3, substr_count( $html( $falta, true ), 'name="motivo"' ) );
+		self::assertStringNotContainsString( 'name="motivo"', $html( $falta, false ), 'Sem a Work saber dos motivos não se oferecem.' );
+		self::assertStringNotContainsString( 'name="motivo"', $html( [ 'tipo' => 'extrato' ] + $falta, true ) );
+		self::assertStringContainsString( 'É uma despesa pessoal', $html( $respondida, true ) );
+		self::assertStringContainsString( 'Respondido', $html( $respondida, true ) );
 	}
 
 	public function test_motivo_so_em_documentos_e_com_a_work_a_saber(): void {

@@ -111,6 +111,10 @@
 	.acm-abre-corpo{display:flex;flex-direction:column;gap:8px;margin:0;padding:2px 14px 16px}
 	.acm-abre-corpo .ac-btn{justify-content:center;min-height:46px;font-size:15px}
 	.acm-abre-corpo .ac-anexo-nome{max-width:100%;font-size:14px}
+	.acm-motivos summary{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--ac-text);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+	.acm-motivos p{margin:0 0 8px;font-size:14px;text-align:center;color:var(--ac-muted)}
+	.acm-motivos .ac-btn{width:100%}
+	.acm-motivos .ac-btn+.ac-btn{margin-top:8px}
 	.acm-sublista{background:var(--ac-bg);border-top:1px solid var(--ac-hairline)}
 	.acm-nota-fim{flex:none;font-size:14px;color:var(--ac-muted)}
 	.acm-ficha{margin:0;padding:2px 14px 14px;font-size:14px}

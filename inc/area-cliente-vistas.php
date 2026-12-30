@@ -431,8 +431,8 @@ function cp_ac_render_anexo_pendente_script() {
 				if (fs.length > 1) nome.textContent = nome.title = fs[0].name + ' · ' + TXT.um;
 			});
 			form.addEventListener('submit', function (e) {
-				// "Sem dados este mês" / "Não houve movimento" não precisam de ficheiro.
-				if (e.submitter && e.submitter.name === 'sem_dados') return;
+				// "Não houve movimento" e "Não tenho esta fatura" não precisam de ficheiro.
+				if (e.submitter && (e.submitter.name === 'sem_dados' || e.submitter.name === 'motivo')) return;
 				if (input.hasAttribute('data-cp-drop-obrigatorio') && !input.files.length) { e.preventDefault(); mostrar(TXT.nenhum); }
 			});
 		}

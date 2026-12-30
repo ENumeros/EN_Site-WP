@@ -3,6 +3,10 @@
 Cada commit sobe a versão do `style.css` (ver "Versão" no `CLAUDE.md`).
 Mais recente primeiro.
 
+## 2026-12-30 — v2.14.1 · Respostas sem fatura também no telemóvel
+
+- v2.14.1 · Em Pedidos, um documento em falta aberto no telemóvel tem agora "Não tem esta fatura?", com "Não tenho esta fatura", "Não reconheço esta fatura" e "É uma despesa pessoal". Segue ao primeiro toque, sem ficheiro. Em "Entregues" aparece como "Respondido", com o motivo. Tal como no computador, só depois de a Work dizer que aceita (v5.22.43).
+
 ## 2026-12-30 — v2.14.0 · Área de Cliente mais simples no computador
 
 Só acima de 860px; o telemóvel e o Backoffice não mudam.
